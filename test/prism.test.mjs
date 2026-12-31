@@ -367,9 +367,11 @@ test("cost label has no estimate markers and expired details windows are filtere
   };
   const mb = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 485695, maxTokens: 1048576 }, stats });
   const mByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s.tokens]));
-  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "reserve", "free"]) {
+  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "subagents", "reserve", "free"]) {
     assert.ok(mByKey[k] > 0, `expected positive slice for ${k}`);
   }
+  assert.equal(mByKey.mcp, undefined, "MCP tools load on-demand in Claude Code 2.1.358; MCP calls roll into Messages");
+  assert.equal(mByKey.mcpInstructions, undefined, "no MCP server instructions are available in a T3 projection");
   for (const k of ["toolCalls", "toolOutput", "reasoning", "plugins", "other", "compaction"]) {
     assert.equal(mByKey[k], undefined, `${k} is not a Claude Code category`);
   }
@@ -381,7 +383,7 @@ test("cost label has no estimate markers and expired details windows are filtere
   assert.equal(sliceByKey.reserve.off, true);
   assert.equal(sliceByKey.reserve.tokens, 3000);
   assert.deepEqual(mb.slices.map((s) => s.key),
-    ["systemPrompt", "systemTools", "mcp", "subagents", "rules", "skills", "messages", "reserve", "free"]);
+    ["systemPrompt", "systemTools", "subagents", "rules", "skills", "messages", "reserve", "free"]);
   // Used + autocompact buffer + free space always add up to the window.
   const buffered = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 700, maxTokens: 1000 }, stats, autoCompactPct: 90 });
   assert.equal(buffered.reserveTokens, 100);
@@ -403,10 +405,12 @@ test("cost label has no estimate markers and expired details windows are filtere
   const multiCard = JSON.stringify(rt.T3ContextPopoverCard({ usage: { usedTokens: 485695, maxTokens: 1048576 }, loc: "en-US", control: null }));
   assert.equal((multiCard.match(/"className":"t3e-ctxwin-grid"/g) || []).length, 1);
   assert.equal((multiCard.match(/"className":"t3e-ctxwin-cell"/g) || []).length, 50);
-  assert.match(multiCard, /Context Usage/);
-  assert.match(multiCard, /Estimated usage by category/);
-  assert.match(multiCard, /Compact buffer: 3k tokens \(0\.3%\)/);
-  assert.ok((multiCard.match(/"className":"t3e-ctxwin-row"/g) || []).length >= 9);
+  assert.match(multiCard, /"t3e-ctxwin-title","children":"Context usage"/);
+  assert.match(multiCard, /Estimated tokens by category/);
+  assert.match(multiCard, /Compact buffer: 3k \(0\.3%\)/);
+  assert.doesNotMatch(multiCard, /(?:System prompt|System tools|Compact buffer|Free space): [^"]* tokens/,
+    "Claude Code 2.1.358 names the unit once in the legend title");
+  assert.ok((multiCard.match(/"className":"t3e-ctxwin-row"/g) || []).length >= 8);
   assert.doesNotMatch(multiCard, /≈|\best\.|t3e-ctxwin-badge|Estimated cost|费用估算/i);
 
   const expiredOnly = rt.T3DetailsUsageRings({
@@ -420,6 +424,33 @@ test("cost label has no estimate markers and expired details windows are filtere
     sources: [],
   });
   assert.equal(expiredOnly, null);
+});
+
+test("context grid matches Claude Code 2.1.358 percentage-cell allocation and compact-buffer glyph", () => {
+  const slices = [
+    { key: "systemPrompt", tokens: 2400, color: "#8A8A8A" },
+    { key: "systemTools", tokens: 12400, color: "#5F5F5F" },
+    { key: "mcpInstructions", tokens: 671, color: "#197F32" },
+    { key: "subagents", tokens: 46, color: "#4C4CEE" },
+    { key: "rules", tokens: 20900, color: "#B24C33" },
+    { key: "skills", tokens: 9900, color: "#804C00" },
+    { key: "messages", tokens: 2000, color: "#8019A3" },
+    { key: "reserve", tokens: 33000, color: "#5F5F5F", off: false },
+    { key: "free", tokens: 318600 },
+  ];
+  const cells = ui.t3CtxGridCells(slices, 400000, false);
+  assert.equal(cells.length, 50);
+  const counts = {};
+  for (const c of cells) counts[c.key] = (counts[c.key] || 0) + 1;
+  assert.deepEqual(counts, { systemPrompt: 1, systemTools: 3, mcpInstructions: 1, subagents: 1,
+    rules: 5, skills: 2, messages: 1, free: 28, reserve: 8 });
+  assert.deepEqual(cells.filter((c) => c.fullness < 0.7).map((c) => c.key),
+    ["systemPrompt", "mcpInstructions", "subagents", "messages"]);
+  assert.equal(cells.filter((c) => c.kind === "buffer").length, 8);
+  // Compact buffer with auto-compact off is still drawn as a buffer (2.1.334 fix), not used space.
+  const off = ui.t3CtxGridCells([...slices.slice(0, 7), { key: "reserve", tokens: 33000, off: true }], 400000, false);
+  assert.equal(off.filter((c) => c.kind === "buffer").length, 8);
+  assert.equal(off.filter((c) => c.kind === "used" && c.key === "reserve").length, 0);
 });
 
 test("preventDefault skips touch pointers and preserves mouse pointers", async () => {

@@ -2348,26 +2348,27 @@ function t3SliceColor(base) {
   if (base === "#3B82F6") return "var(--app-theme-accent, var(--primary))";
   return "color-mix(in oklab, " + base + " 69%, var(--foreground))";
 }
-// Claude Code `/context` categories, order, names and theme colors (claude-code 2.1.81,
-// dark theme). Tool calls/results, thinking and compaction summaries belong to Messages,
-// exactly like Claude Code; plugin overhead sits in System tools.
+// Claude Code `/context` categories, order, names and theme colors (claude-code 2.1.358,
+// captured from the CLI's truecolor /context panel). Tool calls/results, thinking and
+// compaction summaries belong to Messages; MCP server instructions are their own row and
+// MCP tools are loaded on-demand (no longer a context category of their own).
 const T3_CTX_CATEGORIES = [
-  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#999999",
+  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#8A8A8A",
     hint: "Base instructions sent to the model", hintZh: "发给模型的基础指令" },
-  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#666666",
+  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#5F5F5F",
     hint: "Built-in tool definitions (command, read, edit, …)", hintZh: "内置工具定义（命令执行、读写文件等）" },
-  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#0891B2",
-    hint: "MCP server tool definitions and calls", hintZh: "MCP 服务器提供的工具定义与调用" },
-  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#5769F7",
+  { key: "mcpInstructions", zh: "MCP 服务器说明", en: "MCP server instructions", color: "#197F32",
+    hint: "Instructions provided by connected MCP servers", hintZh: "已连接 MCP 服务器下发的说明" },
+  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#4C4CEE",
     hint: "Subagent definitions and delegated results", hintZh: "子智能体定义与委派结果" },
-  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#D77757",
+  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#B24C33",
     hint: "AGENTS.md / CLAUDE.md and other memory or rule files", hintZh: "AGENTS.md、CLAUDE.md 等规则与记忆文件" },
-  { key: "skills", zh: "技能", en: "Skills", color: "#966C1E",
+  { key: "skills", zh: "技能", en: "Skills", color: "#804C00",
     hint: "Loaded SKILL.md skill instructions", hintZh: "已加载的 SKILL.md 技能说明" },
-  { key: "messages", zh: "对话消息", en: "Messages", color: "#9333EA",
+  { key: "messages", zh: "对话消息", en: "Messages", color: "#8019A3",
     hint: "User messages, assistant replies, tool calls/results and attachments", hintZh: "用户消息、助手回复、工具调用与结果、附件等" },
 ];
-const T3_CTX_RESERVE_COLOR = "#666666";
+const T3_CTX_RESERVE_COLOR = "#5F5F5F";
 const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2720 };
 const T3_CTX_COMPACT_BUFFER = 3000; // Claude Code `Compact buffer` when auto-compact is off
 
@@ -2520,28 +2521,28 @@ function t3AggregateTurnUsage(providerTurns, activeProviderThreadId, items) {
   return out;
 }
 
-// Claude Code grid builder for the narrow (5 × 10) layout: every visible category claims at
-// least one square, Free space fills the blanks up to `total − bufferSquares`, and the buffer
-// (Autocompact buffer, or Compact buffer when auto-compact is off) is drawn last.
+// Claude Code 2.1.358 grid builder for the narrow (5 × 10) layout: each category claims
+// round(percentage) squares (at least one; categories under 1% draw a half square ⛀), the
+// buffer (Autocompact buffer, or Compact buffer when auto-compact is off) claims
+// round(buffer%) squares as ⛝, and Free space fills every remaining square (⛶).
 export function t3CtxGridCells(slices, maxTokens, unknown) {
   const total = 50;
   const cells = [];
   if (!Array.isArray(slices) || unknown || !Number.isFinite(maxTokens) || maxTokens <= 0) return cells;
   const buffer = slices.find((s) => s.key === "reserve");
-  const push = (s, kind, count) => {
-    const raw = (s.tokens / maxTokens) * total;
-    const full = Math.floor(raw), frac = raw - full;
+  const push = (s, kind, count, fullness) => {
     for (let i = 0; i < count && cells.length < total; i++) {
-      cells.push({ key: s.key, kind, color: s.color || "", fullness: i === full && frac > 0 ? frac : 1 });
+      cells.push({ key: s.key, kind, color: s.color || "", fullness: fullness ?? 1 });
     }
   };
   for (const s of slices) {
     if (s.key === "free" || s.key === "reserve" || !(s.tokens > 0)) continue;
-    push(s, "used", Math.max(1, Math.round((s.tokens / maxTokens) * total)));
+    const pct = (s.tokens / maxTokens) * 100;
+    push(s, "used", Math.max(1, Math.round(pct)), pct < 1 ? 0.5 : 1);
   }
-  const bufferSquares = buffer ? Math.max(1, Math.round((buffer.tokens / maxTokens) * total)) : 0;
+  const bufferSquares = buffer ? Math.max(1, Math.round((buffer.tokens / maxTokens) * 100)) : 0;
   while (cells.length < total - bufferSquares) cells.push({ key: "free", kind: "free", color: "", fullness: 1 });
-  if (buffer) push(buffer, buffer.off ? "used" : "buffer", bufferSquares);
+  if (buffer) push(buffer, "buffer", bufferSquares, 1);
   return cells;
 }
 
@@ -2667,13 +2668,12 @@ export function t3ContextBreakdownFrom(input = {}) {
           const payload = t3Jsonish([it.input, it.output]);
           if (/skill/.test(name) || skillRe.test(inputStr)) add("skills", payload);
           else if (ruleRe.test(inputStr)) add("rules", payload);
-          else if (/mcp/.test(name)) add("mcp", payload);
           else if (/subagent|spawn|delegate|collab|agent/.test(name)) add("subagents", payload);
           else add("messages", payload);
           continue;
         }
         if (type === "mcp_tool_call") {
-          add("mcp", t3Jsonish([it.toolName, it.input, it.output]));
+          add("messages", t3Jsonish([it.toolName, it.input, it.output]));
           continue;
         }
         if (type === "collab_agent_tool_call") {
@@ -2732,7 +2732,7 @@ export function t3ContextBreakdownFrom(input = {}) {
         estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
         const rest = gap - sysAdd;
         if (rest > 0) {
-          const obsKeys = ["messages", "skills", "rules", "subagents", "mcp"];
+          const obsKeys = ["messages", "skills", "rules", "subagents"];
           const obsSum = obsKeys.reduce((sum, k) => sum + (buckets[k] || 0), 0);
           if (obsSum > 0) {
             for (const k of obsKeys) {
@@ -3923,7 +3923,7 @@ export function createUsageRingsRuntime(host) {
           jsxs("div", {
             className: "t3e-ctxwin-head",
             children: [
-          jsx("span", { className: "t3e-ctxwin-title", children: isZh ? "上下文用量" : "Context Usage" }),
+          jsx("span", { className: "t3e-ctxwin-title", children: isZh ? "上下文用量" : "Context usage" }),
           jsx("span", {
             className: "t3e-ctxwin-sub t3e-ctxwin-counts",
             title: maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
@@ -3943,23 +3943,22 @@ export function createUsageRingsRuntime(host) {
                     className: "t3e-ctxwin-cell",
                     "data-key": cell.key,
                     "data-kind": cell.kind,
-                    style: { color: cell.kind === "free" ? "var(--muted-foreground)" : (cell.color || "var(--muted-foreground)") },
+                    style: { color: cell.kind === "free" ? T3_CTX_RESERVE_COLOR : (cell.color || T3_CTX_RESERVE_COLOR) },
                     children: cell.kind === "free" ? "⛶" : cell.kind === "buffer" ? "⛝" : cell.fullness >= 0.7 ? "⛁" : "⛀",
                   }, i)
                 ),
               })
             : null,
-          jsx("div", { className: "t3e-ctxwin-legend-title", children: isZh ? "按类别估算用量" : "Estimated usage by category" }),
+          jsx("div", { className: "t3e-ctxwin-legend-title", children: isZh ? "按类别估算令牌" : "Estimated tokens by category" }),
           jsx("div", {
             className: "t3e-ctxwin-list",
             children: slices.map((s) => {
               const isFree = s.key === "free";
               const isCompact = s.key === "reserve" && s.off === true;
-              const isAuto = s.key === "reserve" && !isCompact;
-              const glyph = isFree ? "⛶" : isAuto ? "⛝" : "⛁";
+              const glyph = isFree ? "⛶" : s.key === "reserve" ? "⛝" : "⛁";
               const name = isZh ? s.labelZh : s.label;
-              const tokensText = isFree ? `${Math.round(s.tokens / 1000)}k` : `${t3FormatCtxK(s.tokens)} tokens`;
-              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${s.pct.toFixed(1)}%)`;
+              const tokensText = t3FormatCtxK(s.tokens);
+              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${t3FormatCtxPct(s.pct)})`;
               const hint = s.key === "reserve"
                 ? (isCompact
                     ? (isZh ? "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" : "Compact buffer reserved when auto-compact is off (3,000 tokens)")
@@ -3975,7 +3974,7 @@ export function createUsageRingsRuntime(host) {
                 children: [
                   jsx("span", {
                     className: "t3e-ctxwin-symbol",
-                    style: { color: isFree ? "var(--muted-foreground)" : (s.color || "var(--muted-foreground)") },
+                    style: { color: isFree ? T3_CTX_RESERVE_COLOR : (s.color || T3_CTX_RESERVE_COLOR) },
                     children: glyph,
                   }),
                   jsx("span", { className: "t3e-ctxwin-legend-text", children: `${name}: ${tokensText}${pctLabel}` }),
