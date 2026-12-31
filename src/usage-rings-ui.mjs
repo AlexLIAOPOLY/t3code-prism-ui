@@ -7421,10 +7421,13 @@ export function createUsageRingsRuntime(host) {
 export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
   petSize:"m", petMotion:true, petWhere:"all",
+  greeting:"default", name:"", petName:"", petTalk:true, petHex:"#e0785a", petPos:-1,
+  heatmap:true, footer:true,
 });
 const T3_LANDING_CHOICES = {
   range:["all","30d","7d"], heat:["theme","blue","green","orange","purple"],
-  petKind:["crab","cat","ghost","robot"], petColor:["coral","theme","blue","green","gray"],
+  petKind:["crab","cat","dog","bunny","penguin","ghost","robot"],
+  petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"],
   petSize:["s","m","l"], petWhere:["all","new"],
 };
 const T3_LANDING_KEY = "t3e-prism-landing";
@@ -7441,7 +7444,12 @@ export function t3LandingSettings(raw) {
   try { data = JSON.parse(raw); } catch { return out; }
   for (const [k,v] of Object.entries(data ?? {})) {
     if (!(k in out)) continue;
-    if (T3_LANDING_CHOICES[k] ? T3_LANDING_CHOICES[k].includes(v) : typeof v === "boolean") out[k] = v;
+    const valid = T3_LANDING_CHOICES[k] ? T3_LANDING_CHOICES[k].includes(v)
+      : k === "name" || k === "petName" ? typeof v === "string" && v.length <= 24
+      : k === "petHex" ? /^#[0-9a-f]{6}$/i.test(v)
+      : k === "petPos" ? Number.isFinite(v) && (v === -1 || (v >= 0 && v <= 1))
+      : typeof v === "boolean";
+    if (valid) out[k] = v;
   }
   return out;
 }
@@ -7498,10 +7506,36 @@ export function t3LandingHeat(stats, weeks = 26, now = new Date()) {
   return cells;
 }
 
+export function t3Greeting(name, zh = false, now = new Date()) {
+  const h = now.getHours();
+  const [en,cn] = h < 5 ? ["Still up","夜深了"] : h < 12 ? ["Good morning","早上好"]
+    : h < 18 ? ["Good afternoon","下午好"] : ["Good evening","晚上好"];
+  const who = String(name ?? "").trim();
+  return zh ? cn + (who ? "，" + who : "") : en + (who ? ", " + who : "");
+}
+
+// Everything the pet says comes from the clock or this computer's own counts.
+export function t3PetLines(stats, settings, zh = false, now = new Date()) {
+  const lines = [t3Greeting(settings?.name, zh, now) + (zh ? "！" : "!")];
+  if (settings?.petName) lines.push(zh ? "我是" + settings.petName : "I'm " + settings.petName);
+  if (stats?.days) {
+    const s = t3LandingSummary(stats,"all",now), today = stats.days[t3DayKey(now)]?.messages ?? 0;
+    lines.push(zh ? "今天 " + today + " 条消息" : today + " messages today");
+    if (s.streak > 1) lines.push(zh ? "已经连续 " + s.streak + " 天啦" : s.streak + " days in a row");
+    if (s.tokens) lines.push(zh ? "累计 " + t3LandingCount(s.tokens) + " 令牌" : t3LandingCount(s.tokens) + " tokens so far");
+  }
+  const h = now.getHours();
+  if (h >= 23 || h < 5) lines.push(zh ? "早点休息" : "Get some rest");
+  return lines;
+}
+
 // Pixel art: X body, o eye, . empty. Row 0 is the top.
 const T3_PETS = {
   crab:["..XXXXXXXX..","..XoXXXXoX..","XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..X.X..X.X..","..X.X..X.X.."],
   cat:[".X......X...",".XX....XX...",".XXXXXXXX...",".XoXXXXoX...",".XXXXXXXX..X","..XXXXXXXXXX","..X.X..X.X.."],
+  dog:["XX.......XX.","XXXXXXXXXXX.",".XoXXXXXoX..",".XXXX..XXX..",".XXXXXXXXX.X","..XXXXXXXXXX","..X.X..X.X.."],
+  bunny:["..XX....XX..","..XX....XX..","..XXXXXXXX..","..XoXXXXoX..",".XXXXXXXXXX.","..XXXXXXXX..","..XX....XX.."],
+  penguin:["....XXXX....","...XXXXXX...","...XoXXoX...","..XXX..XXX..",".XXX....XXX.","..XX....XX..","..XXX..XXX.."],
   ghost:["...XXXXXX...","..XXXXXXXX..",".XXoXXXXoXX.",".XXXXXXXXXX.",".XXXXXXXXXX.",".XXXXXXXXXX.",".X.XX..XX.X."],
   robot:[".....XX.....","..XXXXXXXX..","..XoXXXXoX..","..XXXXXXXX..","XXXX....XXXX","..XXXXXXXX..","...XX..XX..."],
 };
@@ -7566,16 +7600,29 @@ const T3_LANDING_CSS = `
 .t3e-prefs-row>div:first-child{min-width:180px;flex:1}
 .t3e-prefs-row small{display:block;color:var(--muted-foreground);font-size:12px}
 .t3e-prefs-group{display:flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px}
+.t3e-nc-hero-title[data-t3e-greet]{font-size:0!important}
+.t3e-nc-hero-title[data-t3e-greet]::after{content:attr(data-t3e-greet);font-size:var(--t3e-greet-size)}
+.t3e-pet{touch-action:none}
+.t3e-pet-say{position:fixed;z-index:7;max-width:220px;padding:5px 10px;border-radius:10px;border:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--foreground);pointer-events:none;background-color:color-mix(in srgb,var(--popover,var(--background)) 94%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
+.t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
+.t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
+.t3e-prefs-reset{margin-top:8px;text-align:right}
 .t3e-prefs-pet{display:inline-block;width:36px;height:21px;vertical-align:middle;margin-right:10px}
 `;
 
 const T3_PREF_ROWS = [
+  ["greeting","New chat greeting","新会话问候语","By time of day, with your name","按时间问好，带上你的称呼",[["default","Original","原样"],["time","By time","按时间"],["off","Hidden","隐藏"]]],
+  ["name","Your name","你的称呼","Used in the greeting and by the pet","用在问候语和桌宠对话里","text"],
   ["card","New chat stats card","新会话统计卡片","Activity on this computer","这台电脑上的使用记录",[[true,"On","开"],[false,"Off","关"]]],
   ["range","Default range","默认时间范围","","",[["all","All","全部"],["30d","30d","30天"],["7d","7d","7天"]]],
   ["heat","Heatmap color","热力图颜色","Theme follows your current theme","“主题”跟随当前主题色",[["theme","Theme","主题"],["blue","Blue","蓝"],["green","Green","绿"],["orange","Orange","橙"],["purple","Purple","紫"]]],
-  ["pet","Desk pet","桌宠","Sits on the message box. Hops while a reply is running and naps when idle.","趴在输入框上，回复进行中会蹦跳，闲置时打盹",[[true,"On","开"],[false,"Off","关"]]],
-  ["petKind","Character","形象","","",[["crab","Crab","小螃蟹"],["cat","Cat","小猫"],["ghost","Ghost","幽灵"],["robot","Robot","机器人"]]],
-  ["petColor","Pet color","桌宠颜色","","",[["theme","Theme","主题"],["coral","Coral","珊瑚"],["blue","Blue","蓝"],["green","Green","绿"],["gray","Gray","灰"]]],
+  ["heatmap","Heatmap","热力图","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["footer","Footer line","卡片底部说明","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["pet","Desk pet","桌宠","Drag it along the message box; click to hear from it","可以沿输入框拖动，点一下会说话",[[true,"On","开"],[false,"Off","关"]]],
+  ["petKind","Character","形象","","",[["crab","Crab","螃蟹"],["cat","Cat","猫"],["dog","Dog","狗"],["bunny","Bunny","兔子"],["penguin","Penguin","企鹅"],["ghost","Ghost","幽灵"],["robot","Robot","机器人"]]],
+  ["petName","Pet name","桌宠名字","","","text"],
+  ["petTalk","Speech bubbles","桌宠说话","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["petColor","Pet color","桌宠颜色","","",[["theme","Theme","主题"],["coral","Coral","珊瑚"],["blue","Blue","蓝"],["green","Green","绿"],["gray","Gray","灰"],["custom","Custom","自定义"]]],
   ["petSize","Size","大小","","",[["s","S","小"],["m","M","中"],["l","L","大"]]],
   ["petMotion","Animation","动画","Also off when the system reduces motion","系统开启“减弱动态效果”时也会关闭",[[true,"On","开"],[false,"Off","关"]]],
   ["petWhere","Show pet in","桌宠显示在","","",[["all","All chats","所有会话"],["new","New chat only","仅新会话"]]],
@@ -7587,6 +7634,7 @@ export function t3StartLanding(win = globalThis.window) {
   win.__t3ePrismLanding = true;
   let settings, stats = null, fetchedAt = 0, busy = false, tab = "overview", range = null, drawn = "";
   let lastInput = Date.now(), jumpUntil = 0, walkAt = 0, walk = 0;
+  let drag = null, sayUntil = 0, sayIndex = 0;
   const load = () => { try { settings = t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)); } catch { settings = t3LandingSettings(); } };
   load();
   const zh = () => String(doc.documentElement.lang || "").toLowerCase().startsWith("zh");
@@ -7605,9 +7653,35 @@ export function t3StartLanding(win = globalThis.window) {
   const style = el("style"); style.textContent = T3_LANDING_CSS; doc.head.appendChild(style);
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
-  pet.addEventListener("click",() => { lastInput = Date.now(); jumpUntil = Date.now()+550; tick(); });
-  card.hidden = pet.hidden = true;
-  doc.body.append(card,pet);
+  const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
+  const poke = () => {
+    lastInput = Date.now(); jumpUntil = Date.now()+550;
+    if (settings.petTalk) {
+      refresh();
+      const lines = t3PetLines(stats,settings,zh());
+      bubble.textContent = lines[sayIndex++ % lines.length];
+      sayUntil = Date.now()+3500;
+    }
+    tick();
+  };
+  pet.addEventListener("pointerdown",e => { drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId); });
+  pet.addEventListener("pointermove",e => {
+    if (!drag || (!drag.moved && Math.abs(e.clientX-drag.x) < 5)) return;
+    drag.moved = true;
+    const form = doc.querySelector("[data-chat-composer-form]");
+    const r = (form?.closest('[data-slot="composer-shell"]') ?? form)?.getBoundingClientRect();
+    if (!r) return;
+    const w = pet.offsetWidth;
+    drag.pos = Math.min(1,Math.max(0,(e.clientX - r.left - w/2)/Math.max(1,r.width-w)));
+    tick();
+  });
+  const drop = () => { if (drag?.moved) { const pos = drag.pos; drag.done = true; save("petPos",pos); } };
+  pet.addEventListener("pointerup",drop);
+  pet.addEventListener("pointercancel",() => { drag = null; tick(); });
+  // A click follows every pointer release; only an unmoved one is a poke.
+  pet.addEventListener("click",() => { const moved = drag?.moved; drag = null; if (!moved) poke(); else tick(); });
+  card.hidden = pet.hidden = bubble.hidden = true;
+  doc.body.append(card,pet,bubble);
 
   const timeout = ms => win.AbortSignal?.timeout?.(ms);
   const refresh = async () => {
@@ -7627,7 +7701,7 @@ export function t3StartLanding(win = globalThis.window) {
 
   const draw = () => {
     const shown = range ?? settings.range;
-    const signature = JSON.stringify([tab,shown,settings.heat,zh(),fetchedAt,t3DayKey(new Date())]);
+    const signature = JSON.stringify([tab,shown,settings.heat,settings.heatmap,settings.footer,zh(),fetchedAt,t3DayKey(new Date())]);
     if (signature === drawn) return;
     drawn = signature;
     const s = t3LandingSummary(stats,shown), num = n => n.toLocaleString("en-US");
@@ -7673,11 +7747,25 @@ export function t3StartLanding(win = globalThis.window) {
     }
     // The Dune trilogy opener is about 188k words, roughly 250k tokens.
     const times = Math.floor(s.tokens / 250000);
-    card.append(tiles, heat, el("div","t3e-landing-foot",
+    card.append(tiles);
+    if (settings.heatmap) card.append(heat);
+    if (settings.footer) card.append(el("div","t3e-landing-foot",
       times >= 2 ? t("This computer · about "+num(times)+"× more tokens than Dune","这台电脑 · 约等于 "+num(times)+" 本《沙丘》的令牌量")
                  : t("Activity on this computer","这台电脑上的使用记录")));
   };
 
+  const petColor = () => settings.petColor === "custom" ? settings.petHex : T3_PET_COLORS[settings.petColor];
+  // The greeting is drawn with CSS so React keeps owning the title's text.
+  const greet = title => {
+    if (!title) return;
+    if (settings.greeting === "default") { title.removeAttribute("data-t3e-greet"); title.style.removeProperty("visibility"); return; }
+    if (settings.greeting === "off") { title.removeAttribute("data-t3e-greet"); title.style.visibility = "hidden"; return; }
+    title.style.removeProperty("visibility");
+    if (!title.hasAttribute("data-t3e-greet"))
+      title.style.setProperty("--t3e-greet-size",win.getComputedStyle(title).fontSize);
+    const text = t3Greeting(settings.name,zh());
+    if (title.getAttribute("data-t3e-greet") !== text) title.setAttribute("data-t3e-greet",text);
+  };
   const drawPrefs = () => {
     const onPage = win.location.pathname.endsWith("/settings/appearance");
     let box = doc.querySelector(".t3e-prefs");
@@ -7700,17 +7788,34 @@ export function t3StartLanding(win = globalThis.window) {
       group.setAttribute("role","group"); group.setAttribute("aria-label",t(en,cn));
       if (key === "petKind") {
         const preview = el("span","t3e-prefs-pet"); preview.innerHTML = t3PetSvg(settings.petKind);
-        preview.style.color = T3_PET_COLORS[settings.petColor]; label.append(preview);
+        preview.style.color = petColor(); label.append(preview);
       }
       label.append(doc.createTextNode(t(en,cn)));
       if (hintEn) label.append(el("small","",t(hintEn,hintCn)));
+      if (choices === "text") {
+        const input = el("input"); input.type = "text"; input.maxLength = 24; input.value = settings[key];
+        input.dataset.pref = key; input.setAttribute("aria-label",t(en,cn));
+        input.addEventListener("change",() => save(key,input.value.trim()));
+        row.append(label,input); rows.append(row);
+        continue;
+      }
       for (const [value,a,b] of choices) {
         const choice = button(t(a,b),settings[key] === value,() => save(key,value));
         choice.dataset.pref = key+":"+value; group.append(choice);
       }
+      if (key === "petColor") {
+        const picker = el("input"); picker.type = "color"; picker.value = settings.petHex;
+        picker.dataset.pref = "petHex"; picker.setAttribute("aria-label",t("Custom pet color","自定义桌宠颜色"));
+        picker.addEventListener("change",() => { settings = { ...settings, petColor:"custom" }; save("petHex",picker.value); });
+        group.append(picker);
+      }
       row.append(label,group); rows.append(row);
     }
-    box.append(el("h2","","Prism"), rows);
+    const reset = el("div","t3e-prefs-reset");
+    reset.append(button(t("Restore defaults","恢复默认"),false,() => {
+      settings = { ...T3_LANDING_DEFAULTS }; range = null; save("petPos",-1);
+    }));
+    box.append(el("h2","","Prism"), rows, reset);
     host.append(box);
     if (focused) box.querySelector('[data-pref="'+focused+'"]')?.focus();
   };
@@ -7723,7 +7828,9 @@ export function t3StartLanding(win = globalThis.window) {
       const form = doc.querySelector("[data-chat-composer-form]");
       const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
       const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
-      const hero = visible(doc.querySelector(".t3e-nc-hero-title"));
+      const title = doc.querySelector(".t3e-nc-hero-title");
+      greet(title);
+      const hero = visible(title);
       // Stats card: only on the empty new-chat screen, between the title and the composer.
       if (!blocked && settings.card && hero && shell) refresh();
       let showCard = !blocked && settings.card && hero && shell && stats;
@@ -7747,12 +7854,15 @@ export function t3StartLanding(win = globalThis.window) {
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
       pet.hidden = !showPet;
-      if (!showPet) return;
+      if (!showPet) { bubble.hidden = true; return; }
       const scale = { s:3, m:4, l:5 }[settings.petSize], w = 12*scale, h = 7*scale;
       if (pet.dataset.kind !== settings.petKind) { pet.innerHTML = t3PetSvg(settings.petKind); pet.dataset.kind = settings.petKind; }
-      pet.setAttribute("aria-label",t("Desk pet","桌宠"));
-      pet.style.color = T3_PET_COLORS[settings.petColor];
-      Object.assign(pet.style,{ width:w+"px", height:h+"px", left:Math.round(shell.right - w - 28)+"px", top:Math.round(shell.top - h + 1)+"px" });
+      pet.setAttribute("aria-label",settings.petName || t("Desk pet","桌宠"));
+      pet.title = settings.petName;
+      pet.style.color = petColor();
+      Object.assign(pet.style,{ width:w+"px", height:h+"px", left:Math.round((drag?.moved && !drag.done ? drag.pos : settings.petPos) >= 0
+        ? shell.left + (drag?.moved && !drag.done ? drag.pos : settings.petPos) * (shell.width - w)
+        : shell.right - w - 28)+"px", top:Math.round(shell.top - h + 1)+"px" });
       pet.toggleAttribute("data-motion",settings.petMotion);
       const now = Date.now();
       const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
@@ -7760,8 +7870,17 @@ export function t3StartLanding(win = globalThis.window) {
       if (pet.dataset.state !== state) pet.dataset.state = state;
       if (!settings.petMotion || state === "sleep") walk = 0;
       else if (now - walkAt > 9000) { walkAt = now; walk = -Math.floor(Math.random()*Math.min(120, shell.width/5)); }
+      // A pet the user placed stays where it was put.
+      if (settings.petPos >= 0 || drag) walk = 0;
+      pet.style.transition = drag ? "none" : "";
       pet.style.transform = "translateX("+walk+"px)";
-    } catch { card.hidden = pet.hidden = true; }
+      bubble.hidden = now >= sayUntil;
+      if (!bubble.hidden) {
+        const r = pet.getBoundingClientRect();
+        bubble.style.left = Math.round(Math.max(8,Math.min(win.innerWidth - bubble.offsetWidth - 8, r.left + r.width/2 - bubble.offsetWidth/2)))+"px";
+        bubble.style.top = Math.round(r.top - bubble.offsetHeight - 8)+"px";
+      }
+    } catch { card.hidden = pet.hidden = bubble.hidden = true; }
   };
 
   const touch = () => { lastInput = Date.now(); };
@@ -7771,7 +7890,7 @@ export function t3StartLanding(win = globalThis.window) {
   win.addEventListener("storage",e => { if (e.key === T3_LANDING_KEY) { load(); drawn = ""; tick(); } });
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); card.remove(); pet.remove(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); card.remove(); pet.remove(); bubble.remove(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
