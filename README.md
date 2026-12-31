@@ -146,6 +146,12 @@ Everything lives in **Settings → Appearance → Prism** (see the table in [Set
 - **Corners** (theme / sharp / soft / round) and **your messages** bubble style (theme / outline / tint / plain).
 - **Wallpaper** — your own picture (under 2 MB) with a dim slider.
 - **Custom CSS** — up to 8,000 characters, applied on this device only.
+- **Theme store** — preview cards for the classic Prism palettes and the Borealis ceramic pack; theme decorations stay.
+- **Model keyboard** (flat or 3D keycaps, `Alt+M`) — every model as a key grid; it switches through T3's own picker.
+- **Prism dock** (`Alt+P`) — a right-side drawer with the theme store and these settings.
+- **Video wallpaper** — MP4/WebM under 80 MB, kept in this browser, muted and looping.
+- **Turn jumping** (`Alt+↑/↓`) and a **sticky code header**.
+- The right panel and in-app browser are T3's own (**Settings → Browser → Open links in**); the dock links there.
 - **Settings file** — export `prism-settings.json` and import it on another computer; **Restore extras** returns everything to defaults.
 
 ### Cache-busting import map helper
@@ -321,6 +327,12 @@ Open **Settings → Appearance → Prism**. The first group controls the card, p
 | Corners | Theme / Sharp / Soft / Round | Theme | |
 | Your messages | Theme / Outline / Tint / Plain | Theme | Bubble style for your own messages |
 | Wallpaper | image + dim slider | none | Image must be under 2 MB |
+| Theme store | preview cards | Current theme | Light themes apply in light mode, dark ones in dark mode |
+| Model keyboard | Off / Flat / 3D keys | Off | `Alt+M` |
+| Prism dock | On / Off | Off | `Alt+P` |
+| Jump between turns | On / Off | Off | `Alt+↑` / `Alt+↓` |
+| Sticky code header | On / Off | Off | |
+| Video wallpaper | MP4 / WebM file | none | Under 80 MB; not included in the settings file |
 | Custom CSS | textarea | empty | Up to 8,000 characters; applied on this device only |
 | Settings file | Export / Import | — | Exports `prism-settings.json` (`{ prism, extras }`); import reloads the page |
 | Restore extras | button | — | Resets the extras group to defaults |

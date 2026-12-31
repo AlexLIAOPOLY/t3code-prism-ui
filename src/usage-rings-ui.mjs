@@ -7962,13 +7962,16 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   ripple:false, streamFade:false, scrollSmooth:false, middleScroll:false, strictFocus:false,
   drafts:false, stickyCode:false, quietDiff:false, outline:false, sideStage:false,
   motion:"full", snow:false, chime:false,
+  modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false,
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
   codeFont:["default","menlo","monaco","jetbrains","fira"], corners:["default","sharp","soft","round"],
   bubble:["default","outline","tint","plain"],
-  palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night"],
+  palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night",
+    "terracottaNight","terracottaDay","jadeNight","jadeDay","violetNight","violetDay","oceanNight","oceanDay"],
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
+  modelKeys:["off","flat","deep"],
 };
 const T3_EXTRA_KEY = "t3e-prism-extras";
 const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
@@ -8003,7 +8006,20 @@ const T3_PALETTES = {
   porcelain:["#F5F6F7","#E9ECEF","#FFFFFF","#1E252B","#D8DDE2","#3E7C8C"],
   lilac:["#F4F2F9","#E9E5F4","#FFFFFF","#252036","#D9D3EA","#7A63C9"],
   night:["#0B1020","#070B18","#131A2E","#DCE4F7","#232C47","#7FA2FF"],
+  terracottaNight:["#1C1816","#151211","#26211E","#F1E6DE","#302723","#E6915C"],
+  terracottaDay:["#F8F5F0","#EFE9E2","#FFFFFF","#2B231E","#ECE3D9","#C25E28"],
+  jadeNight:["#161D1B","#101514","#202A27","#E2F0EB","#24312D","#5EC4A6"],
+  jadeDay:["#F4F8F6","#E8F0ED","#FFFFFF","#1B2925","#DDE9E4","#1D836B"],
+  violetNight:["#1A1721","#131118","#24202E","#EAE6F5","#2A2437","#A98EF5"],
+  violetDay:["#F7F5FB","#EDE9F5","#FFFFFF","#241F33","#E4DDF2","#7350C4"],
+  oceanNight:["#171B22","#101318","#212733","#E0EAF2","#252E3C","#4FC3E8"],
+  oceanDay:["#F4F7FA","#E9EEF4","#FFFFFF","#1B2530","#DDE6F0","#2B76A8"],
 };
+const T3_LIGHT_PALETTES = ["crystal","alabaster","porcelain","lilac","terracottaDay","jadeDay","violetDay","oceanDay"];
+export const T3_THEME_STORE = [
+  ["Classic","经典",[["theme","Current theme","当前主题"],["obsidian","Obsidian","曜石黑"],["warm","Warm black","暖黑"],["night","Night","夜蓝"],["terracotta","Terracotta","陶土"],["crystal","Crystal","水晶"],["alabaster","Alabaster","象牙"],["porcelain","Porcelain","瓷白"],["lilac","Lilac","丁香"]]],
+  ["Borealis ceramic","Borealis 陶瓷",[["terracottaNight","Terracotta dark","赤陶·深"],["jadeNight","Jade dark","青瓷·深"],["violetNight","Violet dark","紫釉·深"],["oceanNight","Deep sea","深海·深"],["terracottaDay","Terracotta light","赤陶·浅"],["jadeDay","Jade light","青瓷·浅"],["violetDay","Violet light","紫釉·浅"],["oceanDay","Deep sea light","深海·浅"]]],
+];
 export function t3PaletteCss(name, accent = "") {
   const out = [], p = T3_PALETTES[name];
   if (p) {
@@ -8014,7 +8030,7 @@ export function t3PaletteCss(name, accent = "") {
       accent:`color-mix(in srgb,${primary} 16%,transparent)`, "app-theme-accent":primary, primary, ring:primary };
     // A light palette under a dark theme (or the reverse) would leave unreadable text,
     // so each palette only applies in its own mode.
-    const light = ["crystal","alabaster","porcelain","lilac"].includes(name);
+    const light = T3_LIGHT_PALETTES.includes(name);
     const root = light ? "html:root:not(.dark)" : "html:root.dark";
     out.push(`${root}{${Object.entries(vars).map(([k,v]) => `--${k}:${v}!important`).join(";")}}`,
       `${root},${root} body{background-color:${bg}!important}`);
@@ -8033,6 +8049,8 @@ export function t3ExtraCss(s) {
   if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
   if (s.rim) css.push(`[data-slot="composer-shell"]{position:relative}[data-slot="composer-shell"]::marker{content:none}.t3e-rim{position:fixed;pointer-events:none;z-index:7;border-radius:18px;padding:1px;background:radial-gradient(180px 90px at var(--x,-999px) var(--y,-999px),var(--primary),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}`);
   if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
+  // With contained long code the header already sits above the scrolling box.
+  if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
   if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}`);
   if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
@@ -8051,6 +8069,27 @@ export function t3ExtraCss(s) {
   if (s.wallpaper) css.push(`.t3e-wall{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("${s.wallpaper}") center/cover no-repeat;opacity:${(100 - s.wallDim) / 400}}`);
   if (s.css) css.push(s.css);
   return css.join("\n");
+}
+
+// Two-letter keycap symbol, like an element in a periodic table.
+export function t3ModelSymbol(name) {
+  const words = String(name ?? "").replace(/^(claude|gpt|gemini)[\s-]+/i,"").split(/[^a-z0-9.]+/i).filter(Boolean);
+  const word = words.find(w => /^[a-z]/i.test(w)) ?? words[0] ?? "?";
+  const version = words.join(" ").match(/\d+(\.\d+)?/)?.[0];
+  return version ? word[0].toUpperCase() + version : word[0].toUpperCase() + (word[1] ?? "").toLowerCase();
+}
+export function t3ModelKeys(props, query = "") {
+  const q = String(query).trim().toLowerCase(), groups = [];
+  for (const entry of props?.instanceEntries ?? []) {
+    if (entry.enabled === false || entry.isAvailable === false || (entry.status && entry.status !== "ready" && entry.status !== "warning")) continue;
+    // A running thread may only switch within its own provider, exactly as T3's picker does.
+    if (props.lockedProvider && entry.driverKind !== props.lockedProvider) continue;
+    if (props.lockedContinuationGroupKey && entry.continuationGroupKey !== props.lockedContinuationGroupKey) continue;
+    const models = (props.modelOptionsByInstance?.get?.(entry.instanceId) ?? []).filter(m =>
+      !m.isLegacy && !m.isUnavailable && (!q || `${m.name} ${m.slug} ${entry.displayName}`.toLowerCase().includes(q)));
+    if (models.length) groups.push({ id:entry.instanceId, name:entry.displayName ?? entry.instanceId, models });
+  }
+  return groups;
 }
 
 export const t3QuoteText = selection => {
@@ -8076,12 +8115,47 @@ const T3_EXTRA_STYLE = `
 .t3e-outline button:hover{background:color-mix(in srgb,var(--foreground) 9%,transparent);color:var(--foreground)}
 .t3e-stage{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--background) 88%,transparent);cursor:zoom-out}
 .t3e-stage img{max-width:94vw;max-height:94vh;border-radius:8px;box-shadow:0 20px 60px #0008}
+.t3e-wall-video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:2147483000;pointer-events:none}
+.t3e-keys{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:#0006;padding:24px}
+.t3e-keys[hidden],.t3e-dock[hidden],.t3e-keys-open[hidden],.t3e-dock-tab[hidden]{display:none}
+.t3e-keys-panel{display:flex;flex-direction:column;gap:10px;width:min(980px,100%);max-height:80vh;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--popover,var(--background));color:var(--foreground);box-shadow:0 24px 70px #0007}
+.t3e-keys input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit}
+.t3e-keys-grid{overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 4px 8px}
+.t3e-keys h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted-foreground)}
+.t3e-keys-row{display:flex;flex-wrap:wrap;gap:8px}
+.t3e-key{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:104px;height:76px;padding:8px;font:inherit;text-align:start;cursor:pointer;color:inherit;border-radius:10px;border:1px solid color-mix(in srgb,hsl(var(--h) 70% 55%) 45%,var(--border));background:color-mix(in srgb,hsl(var(--h) 70% 55%) 13%,var(--background))}
+.t3e-key b{font-size:20px;line-height:1.1}
+.t3e-key span{font-size:10.5px;line-height:1.25;max-height:2.5em;overflow:hidden;overflow-wrap:anywhere}
+.t3e-key:hover,.t3e-key:focus-visible{border-color:var(--primary);outline:2px solid var(--primary);outline-offset:1px}
+.t3e-key[aria-current=true]{background:color-mix(in srgb,var(--primary) 34%,var(--background));border-color:var(--primary)}
+.t3e-key:disabled{opacity:.4;cursor:default}
+.t3e-keys[data-look=deep] .t3e-keys-grid{perspective:1200px}
+.t3e-keys[data-look=deep] .t3e-keys-row{transform:rotateX(12deg);transform-origin:top}
+.t3e-keys[data-look=deep] .t3e-key{border-width:1px 1px 6px;border-bottom-color:color-mix(in srgb,hsl(var(--h) 60% 35%) 70%,var(--background));box-shadow:inset 0 1px 0 #fff3,0 5px 9px #0005}
+.t3e-keys[data-look=deep] .t3e-key:active{transform:translateY(4px);border-bottom-width:2px;box-shadow:none}
+.t3e-keys-open{position:fixed;z-index:7;width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
+.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:10px 4px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid var(--border);border-right:0;border-radius:8px 0 0 8px;background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
+.t3e-dock{position:fixed;top:0;right:0;bottom:0;z-index:2147481000;width:min(440px,100vw);display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);box-shadow:-16px 0 40px #0004}
+.t3e-dock header{display:flex;justify-content:space-between;align-items:center;padding:44px 14px 8px}
+.t3e-dock nav{display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap}
+.t3e-dock header button,.t3e-dock nav button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer}
+.t3e-dock-body{overflow:auto;padding:0 14px 24px;-webkit-app-region:no-drag}
+.t3e-dock .t3e-prefs-row{flex-direction:column;align-items:stretch;gap:6px}
+.t3e-store h3{margin:8px 0 6px;font-size:12px;color:var(--muted-foreground)}
+.t3e-store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.t3e-store-grid button{display:flex;flex-direction:column;gap:5px;padding:5px;font:inherit;font-size:11.5px;color:inherit;background:transparent;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+.t3e-store-grid button[aria-pressed=true]{border-color:var(--primary);outline:2px solid var(--primary)}
+.t3e-store-art{display:grid;grid-template-columns:1fr 2fr 8px;gap:4px;height:44px;padding:5px;border:1px solid var(--border);border-radius:7px}
+.t3e-store-art i{border-radius:3px}
 .t3e-prefs textarea{width:100%;min-height:72px;font:12px var(--font-mono);color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px}
 .t3e-prefs input[type=range]{width:160px;accent-color:var(--primary)}
 `;
 
 const T3_EXTRA_ROWS = [
-  ["palette","Palette","配色","From Obsidian Prism. Light ones apply in light mode, dark ones in dark mode","来自 Obsidian Prism。浅色配色在浅色模式生效，深色配色在深色模式生效",[["theme","Theme","主题"],["obsidian","Obsidian","曜石"],["warm","Warm","暖炭"],["crystal","Crystal","晨晶"],["alabaster","Alabaster","雪花石"],["terracotta","Terracotta","陶土"],["porcelain","Porcelain","瓷白"],["lilac","Lilac","丁香"],["night","Deep night","深夜"]]],
+  ["modelKeys","Model keyboard","模型键盘","A key grid of every model. Open with Alt+M or the button beside the message box","所有模型排成键盘，按 Alt+M 或点输入框旁的按钮打开",[["off","Off","关"],["flat","Flat","平面"],["deep","3D keys","立体键帽"]]],
+  ["dock","Prism dock","Prism 侧边面板","A right-side drawer with themes and these settings (Alt+P)","右侧抽屉：主题商店和这些设置（Alt+P）",[[true,"On","开"],[false,"Off","关"]]],
+  ["turnKeys","Jump between turns","轮次跳转","Alt+↑ / Alt+↓ moves between your messages","Alt+↑ / Alt+↓ 在你的提问之间跳转",[[true,"On","开"],[false,"Off","关"]]],
+  ["codeHeader","Sticky code header","代码头部吸顶","The language and copy bar stays in view while you scroll long code","滚动长代码时语言和复制栏保持可见",[[true,"On","开"],[false,"Off","关"]]],
   ["rim","Prism rim","棱镜边框","The message box edge lights up near the pointer","指针靠近时输入框边缘发光",[[true,"On","开"],[false,"Off","关"]]],
   ["ripple","Click ripple","点击水波","A ripple where you click on the new chat screen","新会话页点击处泛起水波",[[true,"On","开"],[false,"Off","关"]]],
   ["snow","Falling snow","飘雪","Light snow over the window; theme decorations stay","窗口上的轻雪，主题装饰保留",[[true,"On","开"],[false,"Off","关"]]],
@@ -8328,12 +8402,169 @@ export function t3StartExtras(win = globalThis.window) {
     } catch {}
   };
 
+  // Video wallpaper: the file stays in this browser's IndexedDB, never uploaded.
+  const videoStore = mode => new Promise((resolve,reject) => {
+    const open = win.indexedDB.open("t3e-prism",1);
+    open.onupgradeneeded = () => open.result.createObjectStore("media");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => { const tx = open.result.transaction("media",mode); tx.oncomplete = () => open.result.close(); resolve(tx.objectStore("media")); };
+  });
+  const request = r => new Promise((resolve,reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+  let video = null, videoUrl = "", videoLoading = false;
+  const dropVideo = () => { video?.remove(); video = null; if (videoUrl) win.URL.revokeObjectURL(videoUrl); videoUrl = ""; };
+  const syncVideo = () => {
+    if (!s.wallVideo) { if (video) dropVideo(); return; }
+    if (!video) {
+      if (videoLoading) return;
+      videoLoading = true;
+      videoStore("readonly").then(store => request(store.get("video"))).then(blob => {
+        if (!blob || !s.wallVideo || video) return;
+        videoUrl = win.URL.createObjectURL(blob);
+        video = el("video","t3e-wall-video"); video.muted = true; video.loop = true; video.playsInline = true; video.src = videoUrl;
+        video.setAttribute("aria-hidden","true"); doc.body.append(video);
+      }).catch(() => {}).finally(() => { videoLoading = false; });
+      return;
+    }
+    video.style.opacity = String((100 - s.wallDim) / 400);
+    // Hidden windows and reduced motion hold a still frame.
+    if (doc.hidden || still()) { if (!video.paused) video.pause(); } else if (video.paused) video.play?.()?.catch(() => {});
+  };
+  const chooseVideo = async file => {
+    if (!file) return;
+    if (file.size > 80_000_000) return win.alert(t("Use a video under 80 MB.","请用 80 MB 以内的视频。"));
+    try { await request((await videoStore("readwrite")).put(file,"video")); }
+    catch { return win.alert(t("The video could not be saved on this device.","视频无法保存到本机。")); }
+    dropVideo(); save("wallpaper",""); save("wallVideo",true);
+  };
+  const removeVideo = () => { save("wallVideo",false); dropVideo(); videoStore("readwrite").then(store => store.delete("video")).catch(() => {}); };
+
+  // Model keyboard: reads T3's own picker props and calls its own change handler.
+  const pickerProps = () => {
+    const node = doc.querySelector("[data-chat-provider-model-picker]");
+    let fiber = node?.[Object.keys(node).find(k => k.startsWith("__reactFiber$"))];
+    for (let depth = 0; fiber && depth < 40; depth++, fiber = fiber.return) {
+      const p = fiber.memoizedProps;
+      if (p?.modelOptionsByInstance && p.instanceEntries && (p.onInstanceModelChange || p.onProviderModelSelect)) return p;
+    }
+    return null;
+  };
+  const keys = el("div","t3e-keys"); keys.hidden = true; keys.setAttribute("role","dialog"); keys.setAttribute("aria-modal","true"); doc.body.append(keys);
+  const keysButton = el("button","t3e-keys-open","⌨"); keysButton.type = "button"; keysButton.hidden = true; doc.body.append(keysButton);
+  const closeKeys = () => { keys.hidden = true; keys.replaceChildren(); };
+  const openKeys = () => {
+    const props = pickerProps();
+    if (!props) return false;
+    const panel = el("div","t3e-keys-panel"), search = el("input"), grid = el("div","t3e-keys-grid");
+    keys.dataset.look = s.modelKeys; keys.setAttribute("aria-label",t("Model keyboard","模型键盘"));
+    search.type = "search"; search.placeholder = t("Search models","搜索模型"); search.setAttribute("aria-label",search.placeholder);
+    const draw = () => {
+      grid.replaceChildren(...t3ModelKeys(props,search.value).map((group,g) => {
+        const block = el("section"), caps = el("div","t3e-keys-row"); block.style.setProperty("--h",String((g*47+205)%360));
+        block.append(el("h3","",group.name),caps);
+        for (const model of group.models) {
+          const reason = props.getModelDisabledReason?.(group.id,model.slug);
+          const cap = el("button","t3e-key"); cap.type = "button";
+          cap.append(el("b","",t3ModelSymbol(model.shortName ?? model.name)),el("span","",model.shortName ?? model.name));
+          cap.title = reason ? `${model.name} — ${reason}` : model.name;
+          cap.disabled = Boolean(reason);
+          if (group.id === props.activeInstanceId && model.slug === props.model) cap.setAttribute("aria-current","true");
+          cap.addEventListener("click",() => { closeKeys(); (props.onInstanceModelChange ?? props.onProviderModelSelect)(group.id,model.slug); });
+          caps.append(cap);
+        }
+        return block;
+      }));
+      if (!grid.childElementCount) grid.append(el("p","",t("No matching model","没有匹配的模型")));
+    };
+    search.addEventListener("input",draw);
+    panel.append(search,grid); keys.replaceChildren(panel); keys.hidden = false; draw(); search.focus();
+    return true;
+  };
+  keys.addEventListener("click",e => { if (e.target === keys) closeKeys(); });
+  keys.addEventListener("keydown",e => {
+    const caps = [...keys.querySelectorAll(".t3e-key:not(:disabled)")], at = caps.indexOf(doc.activeElement);
+    const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key];
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeKeys(); }
+    else if (step && caps.length && (at >= 0 || e.key === "ArrowDown")) { e.preventDefault(); caps[(at < 0 ? 0 : at + step + caps.length) % caps.length].focus(); }
+    else if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); caps[0]?.click(); }
+  });
+  keysButton.addEventListener("click",openKeys);
+
+  // Prism dock: a drawer holding the same extras section as the settings page.
+  const dock = el("aside","t3e-dock"); dock.hidden = true; doc.body.append(dock);
+  const dockTab = el("button","t3e-dock-tab","Prism"); dockTab.type = "button"; dockTab.hidden = true; doc.body.append(dockTab);
+  const dockBody = el("div","t3e-dock-body");
+  const go = path => { dock.hidden = true; win.history.pushState({},"",path); win.dispatchEvent(new win.PopStateEvent("popstate")); };
+  const toggleDock = open => {
+    dock.hidden = !(open ?? dock.hidden);
+    if (dock.hidden) return;
+    const head = el("header"), links = el("nav");
+    head.append(el("strong","","Prism"),button("✕",false,() => toggleDock(false)));
+    for (const [en,cn,path] of [["Appearance","外观","/settings/appearance"],["Built-in browser","内置浏览器","/settings/browser"],["Usage","用量","/usage"]])
+      links.append(button(t(en,cn),false,() => go(path)));
+    dock.replaceChildren(head,links,dockBody); drawPrefs();
+  };
+  dockTab.addEventListener("click",() => toggleDock());
+
+  // The timeline only renders what is near the screen, so scroll until the next message appears.
+  let jumping = false;
+  const jumpTurn = async direction => {
+    const scroller = doc.querySelector(".messages-timeline-scroll");
+    if (!scroller || jumping) return;
+    jumping = true;
+    for (let step = 0; step < 60; step++) {
+      const top = scroller.getBoundingClientRect().top;
+      const turns = [...doc.querySelectorAll('[data-message-role="user"]')];
+      const next = direction < 0 ? turns.filter(n => n.getBoundingClientRect().top < top - 8).pop() : turns.find(n => n.getBoundingClientRect().top > top + 80);
+      if (next) { next.scrollIntoView({ block:"start" }); break; }
+      const before = scroller.scrollTop;
+      scroller.scrollBy(0,direction * scroller.clientHeight * 0.8);
+      await new Promise(done => win.setTimeout(done,90));
+      if (scroller.scrollTop === before) break;
+    }
+    jumping = false;
+  };
+
+  // Alt+M keyboard, Alt+P dock, Alt+arrows between your messages.
+  const onKey = e => {
+    if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.code === "KeyM" && s.modelKeys !== "off") { e.preventDefault(); e.stopPropagation(); keys.hidden ? openKeys() : closeKeys(); }
+    else if (e.code === "KeyP" && s.dock) { e.preventDefault(); e.stopPropagation(); toggleDock(); }
+    else if (s.turnKeys && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      // Alt+arrows keep their word-jump meaning while you are writing.
+      if (e.target.closest?.("input,textarea,[contenteditable=true]") && e.target.textContent?.trim()) return;
+      e.preventDefault(); e.stopPropagation(); jumpTurn(e.key === "ArrowUp" ? -1 : 1);
+    }
+  };
+  doc.addEventListener("keydown",onKey,true);
+
+  const themeStore = own => {
+    const box = el("div","t3e-store");
+    for (const [en,cn,themes] of T3_THEME_STORE) {
+      box.append(el("h3","",t(en,cn)));
+      const list = el("div","t3e-store-grid");
+      for (const [name,a,b] of themes) {
+        const p = T3_PALETTES[name], card = button("",s.palette === name,() => save("palette",name)); card.dataset.pref = "palette:"+name;
+        const art = el("span","t3e-store-art");
+        if (p) Object.assign(art.style,{ background:p[0], borderColor:p[4] }), art.append(...[p[1],p[2],p[5]].map(color => { const i = el("i"); i.style.background = color; return i; }));
+        const tone = p && !/dark|light/i.test(a) ? (T3_LIGHT_PALETTES.includes(name) ? t(" · light"," · 浅色") : t(" · dark"," · 深色")) : "";
+        card.append(art,el("span","",t(a,b)+tone));
+        list.append(card);
+      }
+      box.append(list);
+    }
+    own.append(el("h2","",t("Theme store","主题商店")),el("p","",t("Light themes apply in light mode, dark themes in dark mode. Theme decorations stay.","浅色主题在浅色模式生效，深色主题在深色模式生效，主题装饰保留。")),box);
+  };
+
   const drawPrefs = () => {
-    const prism = doc.querySelector(".t3e-prefs");
-    let own = doc.querySelector(".t3e-prefs-extra");
-    if (!prism) { own?.remove(); return; }
+    const prism = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
+    const inPage = [...doc.querySelectorAll(".t3e-prefs-extra")].find(n => n.parentElement !== dockBody);
+    if (!prism) inPage?.remove(); else drawSection(own => prism.after(own),inPage,prism);
+    // Redrawing must not throw the drawer back to the top.
+    if (!dock.hidden) { const at = dockBody.scrollTop; drawSection(own => { dockBody.replaceChildren(own); dockBody.scrollTop = at; },dockBody.firstElementChild); }
+  };
+  const drawSection = (mount,own,after) => {
     const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },zh()]);
-    if (own && own.previousElementSibling === prism && own.dataset.sig === signature) return;
+    if (own && (!after || own.previousElementSibling === after) && own.dataset.sig === signature) return;
     if (own && own.contains(doc.activeElement) && doc.activeElement.tagName === "TEXTAREA") return;
     const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
     own?.remove();
@@ -8364,13 +8595,20 @@ export function t3StartExtras(win = globalThis.window) {
       const reader = new win.FileReader();
       reader.onload = () => {
         const valid = t3ExtraSettings(JSON.stringify({ wallpaper:reader.result })).wallpaper;
+        if (s.wallVideo) removeVideo();
         if (!valid || !save("wallpaper",valid)) { save("wallpaper",""); win.alert(t("That picture is too large. Use one under 2 MB.","图片太大，请用 2 MB 以内的。")); }
       };
       reader.readAsDataURL(picked);
     });
     controls.append(button(t("Choose…","选择…"),false,() => file.click()), button(t("Remove","移除"),false,() => save("wallpaper","")), file);
     wall.append(controls);
-    if (s.wallpaper) {
+    const movie = row("Video wallpaper","视频壁纸","MP4 or WebM, kept on this device, muted and looping","MP4 或 WebM，只存在本机，静音循环");
+    const films = el("div","t3e-prefs-group");
+    const pick = el("input"); pick.type = "file"; pick.accept = "video/mp4,video/webm,video/quicktime"; pick.hidden = true;
+    pick.addEventListener("change",() => chooseVideo(pick.files?.[0]));
+    films.append(button(t("Choose…","选择…"),false,() => pick.click()), button(t("Remove","移除"),false,removeVideo), pick);
+    movie.append(films);
+    if (s.wallpaper || s.wallVideo) {
       const range = el("input"); range.type = "range"; range.min = 0; range.max = 95; range.value = s.wallDim; range.dataset.pref = "wallDim";
       range.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
       range.addEventListener("change",() => save("wallDim",Number(range.value)));
@@ -8398,8 +8636,9 @@ export function t3StartExtras(win = globalThis.window) {
     }), button(t("Import","导入"),false,() => load2.click()), load2,
       button(t("Restore extras","恢复默认"),false,() => { s = { ...T3_EXTRA_DEFAULTS }; save("css",""); }));
     share.append(io);
+    themeStore(own);
     own.append(el("h2","",t("Prism extras","Prism 扩展")), rows);
-    prism.after(own);
+    mount(own);
     if (focused) own.querySelector('[data-pref="'+focused+'"]')?.focus();
   };
 
@@ -8417,6 +8656,14 @@ export function t3StartExtras(win = globalThis.window) {
       rim.hidden = !(s.rim && !blocked && rect?.width);
       if (!rim.hidden) Object.assign(rim.style,{ left:(rect.left-1)+"px", top:(rect.top-1)+"px", width:(rect.width+2)+"px", height:(rect.height+2)+"px" });
       if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
+      try { syncVideo(); } catch { dropVideo(); }
+      try {
+        const composer = !blocked && rect?.width;
+        keysButton.hidden = !(s.modelKeys !== "off" && composer);
+        if (!keysButton.hidden) { keysButton.title = t("Model keyboard (Alt+M)","模型键盘（Alt+M）"); keysButton.setAttribute("aria-label",keysButton.title); Object.assign(keysButton.style,{ left:Math.round(rect.right + 8 > win.innerWidth - 36 ? rect.right - 34 : rect.right + 8)+"px", top:Math.round(rect.right + 8 > win.innerWidth - 36 ? rect.top - 34 : rect.bottom - 34)+"px" }); }
+        if (s.modelKeys === "off" && !keys.hidden) closeKeys();
+        dockTab.hidden = !s.dock || !dock.hidden; if (!s.dock) dock.hidden = true;
+      } catch { keys.hidden = keysButton.hidden = true; }
       toggleControllers();
       keepDraft();
       drawOutline(blocked);
@@ -8429,7 +8676,7 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("storage",e => { if (e.key === T3_EXTRA_KEY) { load(); apply(); tick(); } });
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); dropVideo(); keys.remove(); keysButton.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     scroller?.destroy?.(); focusGuard?.destroy?.();
     doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); doc.removeEventListener("input",onType,true);
     doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
