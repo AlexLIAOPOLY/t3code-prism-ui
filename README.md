@@ -1,89 +1,400 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="t3code-prism-ui logo" width="76" height="76" />
+</p>
+
 # t3code-prism-ui
 
-Obsidian Prism / Antigravity-style composer **Context window** breakdown, **Throughput** popover, **multi-pool concentric quota rings**, **per-thread auto-compact controls**, **usage-limit reset recovery**, and **`/usage` account overview** overlay for [T3 Code](https://github.com/pingdotgg/t3code) (applied on top of [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer)).
+**Claude Desktop–style context meter, pooled quota rings, live throughput, a local new-chat dashboard and desk companions — as a theme-aware overlay for [T3 Code](https://github.com/pingdotgg/t3code).**
 
-> **Privacy & scope**: This repository contains only the generic UI/UX overlay for T3 Code. It contains zero personal credentials, tokens, custom provider bridges, or local host configuration.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0-6c47ff?style=flat-square" alt="License: MIT + GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/T3%20Code-0.1.18-4c8bf5?style=flat-square" alt="T3 Code 0.1.18" />
+  <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
+  <img src="https://img.shields.io/badge/tests-13%20passing-2ea44f?style=flat-square" alt="Tests: 13 passing" />
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
+  <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/hero-dark.png" alt="T3 Code new-chat screen with the Prism stats card, Obsidian Prism companions and the message box" width="880" />
+</p>
+<p align="center"><sub>A real T3 Code session: new-chat stats card, companions on the message box and composer. <a href="docs/assets/hero-light.png">Open the light-theme capture →</a></sub></p>
 
 ---
 
-## Quick start / 快速上手
+<a id="toc"></a>
+## Table of contents
+
+- [Why t3code-prism-ui?](#why)
+- [Screenshots & demos](#demos)
+- [Features](#features)
+- [Installation](#installation)
+  - [Option A — install with an AI assistant](#ai-install)
+  - [Option B — one-command install](#one-command)
+  - [Option C — manual install](#manual)
+  - [Verify, update, restore, uninstall](#maintenance)
+- [Settings](#settings)
+- [How it works](#how-it-works)
+- [Privacy, compatibility & upgrades](#privacy)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+- [Credits](#credits)
+- [License](#license)
+
+<a id="why"></a>
+## Why t3code-prism-ui?
+
+T3 Code is fast, local-first and extensible. What it does not ship is the *usage cockpit* many Claude Desktop users are used to: a context-window breakdown with real numbers, per-turn throughput, pooled quota rings, auto-compact controls and a sense of how much you have been working this week.
+
+**t3code-prism-ui** adds exactly those pieces as an overlay on top of [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer):
+
+- **Measured, never guessed.** Token counts come from what the provider actually reports. Missing data stays pending (`—`) instead of being estimated, and suspect/clamped usage reports are ignored.
+- **At home in your theme.** Every panel derives its colours from the active theme's CSS variables and keeps the theme's own ornaments (snow caps, garlands, trees…) intact — the overlay coexists with them instead of replacing them.
+- **Local by design.** Settings live in `localStorage`; the new-chat dashboard is computed by a loopback-only service that returns counts, never message text.
+- **Safe to upgrade.** If a future T3 Code moves the page anchors, the card, pets and settings panel simply do not render — T3 Code itself keeps working.
+
+<a id="demos"></a>
+## Screenshots & demos
+
+<p align="center">
+  <img src="docs/assets/demo-context.gif" alt="Opening the Context card, expanding Messages and Token details" width="340" />
+</p>
+<p align="center"><sub><b>Context card</b> — click a category to expand its activity, and <i>Token details</i> for exact counts.</sub></p>
+
+| Context — dark | Context — light | Remaining quota — dark | Remaining quota — light |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/assets/context-dark.png" width="170" alt="Context card in dark theme" /> | <img src="docs/assets/context-light.png" width="170" alt="Context card in light theme" /> | <img src="docs/assets/quota-dark.png" width="190" alt="Remaining quota popover in dark theme" /> | <img src="docs/assets/quota-light.png" width="190" alt="Remaining quota popover in light theme" /> |
+
+<p align="center">
+  <img src="docs/assets/demo-home.gif" alt="Companions animating on the message box while idle" width="700" />
+</p>
+<p align="center"><sub>Desk companions on the composer: idle motion, reactions while a turn is streaming, drag to reposition.</sub></p>
+
+<details>
+<summary><b>Appearance → Prism settings panel (dark / light)</b></summary>
+<p align="center">
+  <img src="docs/assets/settings-dark.png" alt="Prism settings in the Appearance page, dark theme" width="380" />
+  <img src="docs/assets/settings-light.png" alt="Prism settings in the Appearance page, light theme" width="380" />
+</p>
+<p align="center">
+  <img src="docs/assets/extras-dark.png" alt="Prism extras settings, dark theme" width="380" />
+  <img src="docs/assets/extras-light.png" alt="Prism extras settings, light theme" width="380" />
+</p>
+</details>
+
+> Screenshots & GIFs are captures of a real T3 Code session. Product/model names in the hero image are blurred on purpose.
+
+<a id="features"></a>
+## Features
+
+### Context window card
+
+The header of the context popover is a Claude Desktop–style segmented meter, followed by a category list, turn statistics and the auto-compact controls.
+
+- **Measured-only breakdown.** Categories (Messages, Memory files, System tools, Skills, MCP tools, System prompt, MCP server instructions, Custom agents, deferred groups, Free space…) show measured tokens when the provider reports them, otherwise recorded event counts with units (`4 messages`, `9 calls`, `0 reads`). Unreported rows show `—`; nothing is estimated from text length or guessed from a model name.
+- **Expandable activity.** Click a category to reveal its activity inline; expand **Token details** for exact counts (`Context in use`, `Free space`, …). **Turns & steps** and **Turn duration** live below (live-ticking while a turn runs).
+- **Explicit cache scope.** Per-step reports are labelled **Cached context / New input**; cumulative multi-turn aggregates are labelled **Total cached input / Total new input**. Corrupted or clamped ACP `turnTokenUsage` values (for example `cachedInputTokens === inputTokens` or `reasoningTokens === outputTokens` on a text reply) are detected and suppressed so fake 100 % cache hits never appear.
+- **Compaction-aware.** After a compaction, pre-compaction snapshots are excluded and stale entries are dropped from the session's turn history.
+
+### Throughput popover
+
+Live step-level speed sampling, completed turns (including `partial` reports that pass sanity checks), a 5-turn rolling window, overall weighted rate, per-turn TTFT and cache hit rate. Empty cells are hidden instead of showing `—`.
+
+### Multi-pool concentric quota rings
+
+Dual concentric SVG rings for short/long (`5h` / `7d`) pairs, a separate row per quota pool (for example a Gemini pool and a shared Claude/GPT pool), and an **Active** / **当前** badge on the pool in use. Colours follow the theme; container queries keep everything readable down to narrow composer widths; popovers open with `initialFocus: false` so no stray focus ring appears.
+
+### Per-thread auto-compact controls
+
+At the bottom of the context card: thresholds `Auto`, `75 %`, `80 %`, `85 %`, `90 %` stored per thread in `localStorage`, plus a queueable **Compact now** button wired to T3's native `/compact` queue. `Auto` follows the provider's own default; a local threshold only fires on real provider-reported usage. When the current provider does not support compaction, the status reads `Unavailable` and the controls are disabled gracefully.
+
+### Usage-limit reset fallback & `/usage` overview
+
+- When a usage-limit banner arrives with `resetAt: null`, the expected reset time is filled in from the provider's own active quota windows.
+- `src/usage-by-account-ui.mjs` upgrades the `/usage` page: numeric epoch-millisecond `resetsAt` values, untouched 100 % pools labelled `满额（使用后计时）`, best-account recommendation and a responsive layout.
+
+### New-chat stats card
+
+A quiet card on the new-chat screen summarising this computer's T3 Code activity: **Sessions, Messages, Total tokens, Active days, Current streak, Longest streak, Peak hour, Favorite model**, plus a heatmap. Switch between **Overview** and **Models**, and between **All / 30d / 7d**. The numbers are computed on demand by `server/prism_stats.py` from the local T3 database — read-only, counts only, never message text. Hide the card, the heatmap or the footer line in settings.
+
+### Desk pet & Obsidian Prism companions
+
+<p align="center">
+  <img src="docs/assets/hero-dark.png" alt="Companions on the message box" width="640" />
+</p>
+
+- **Companions** vendored from [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi) (GPL-3.0): `Clawd + Cat`, `Clawd`, `Cat`, `Dragon`, `Whale`, `All four`, `Four + minis`, or the classic `Simple` pixel pet. They sit on the message box, animate while idle and while a turn is streaming, can be dragged, and respect the system *reduce motion* preference.
+- **Classic pixel pet**: crab, cat, dog, bunny, penguin, ghost or robot; choose theme/coral/blue/green/gray/custom colour, `S / M / L` size, animation on/off. Drag it along the message box and click it to hear a line; give it a name and choose whether speech bubbles are shown, or show it on every chat / new chat only.
+- **Personal touches**: time-of-day greeting with your name, or original T3 title; UI language follows the app, 中文 or English.
+
+### Appearance settings & Prism extras
+
+Everything lives in **Settings → Appearance → Prism** (see the table in [Settings](#settings)). Panels, controls and category colours are built from the current theme's variables, so they match dark, light and custom themes.
+
+**Extras** are all off by default and can be mixed freely:
+
+- **Aura** — a soft glow behind the message box (Obsidian Prism), off / while replying / always.
+- **Smooth caret** — the text cursor glides inside the message box.
+- **Quote selection** — select text in a chat to quote it into the composer.
+- **Chat font** (default / system / serif / rounded / mono) and **code font** (Menlo / Monaco / JetBrains Mono / Fira Code, if installed).
+- **Corners** (theme / sharp / soft / round) and **your messages** bubble style (theme / outline / tint / plain).
+- **Wallpaper** — your own picture (under 2 MB) with a dim slider.
+- **Custom CSS** — up to 8,000 characters, applied on this device only.
+- **Settings file** — export `prism-settings.json` and import it on another computer; **Restore extras** returns everything to defaults.
+
+### Cache-busting import map helper
+
+`src/apply-prism-importmap.cjs` is an optional ASAR post-processing helper that injects a `<script type="importmap" data-t3e-prism>` for `ChatView-*.js` and `usagePagePreferences-*.js`, so cached browser/desktop tabs pick up rebuilt chunks immediately.
+
+<a id="installation"></a>
+## Installation
+
+> **What this repository is:** an overlay for [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer), installed by copying its source files into an enhancer source directory and rebuilding/re-applying the enhancer bundle. It is **not** a standalone T3 Code plugin and it does not replace T3 Code or the enhancer.
+
+### Prerequisites
+
+- **T3 Code** desktop app (currently aligned with **0.1.18**).
+- A local **t3code-enhancer** source directory (download a release from [Barometer-2002/t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer) and follow its README if you have not installed it yet). The enhancer version must match your T3 Code version.
+- **Node.js 18+**, **Python 3.9+** (local stats service), and a POSIX shell for `install.sh` (macOS, Linux, or Git Bash on Windows).
+- No credentials, API keys, provider bridges or host configuration are needed or stored.
+
+The installer is designed to be run before you re-apply the enhancer bundle:
+
+1. Have `t3code-enhancer` installed or unpacked somewhere your user can write to.
+2. Put the overlay into the enhancer source directory.
+3. **Quit T3 Code completely** (including the tray icon), re-apply the enhancer bundle, then relaunch T3 Code.
+
+<a id="ai-install"></a>
+### Option A — install with an AI assistant (recommended)
+
+Copy the prompt below and hand it to your coding agent (Claude Code, Codex, Cursor, Windsurf, Zhanlu, …). It already contains the order of operations and the safety rules. Translations of this prompt (简体中文, 繁體中文, 日本語, 한국어) are in [`docs/ai-install.md`](docs/ai-install.md).
+
+```text
+Install the t3code-prism-ui overlay for T3 Code on this computer.
+
+Context: t3code-prism-ui is an overlay for t3code-enhancer, not a replacement for T3 Code or the
+enhancer. Work carefully and report what you changed.
+
+1. Read this repository's README and install.sh first.
+2. Check prerequisites: Node.js 18+, Python 3.9+, T3 Code desktop, and a local t3code-enhancer
+   source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
+   installed T3 Code version). If the enhancer is not installed yet, install it first following
+   its README, then continue here.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 13 tests pass.
+4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
+   `--no-companions` only if I explicitly ask for the MIT-only install without the GPL-3.0
+   Obsidian Prism assets.
+5. On macOS the installer registers the loopback-only stats service (127.0.0.1:18482) as a
+   LaunchAgent. On other systems start `python3 server/prism_stats.py` in the background or add
+   it to my autostart.
+6. To apply the overlay, make sure T3 Code is fully quit (including the tray icon), then in the
+   enhancer source directory run `node cli.cjs install` (or `node cli.cjs repair` for an existing
+   installation), and relaunch T3 Code.
+7. Verify: `node scripts/install-overlay.mjs --enhancer-dir <path> --check` must print `OK` for
+   all four files (add `--no-companions` if you installed that way). Then open T3 Code →
+   Settings → Appearance and confirm the "Prism" section appears at the bottom.
+
+Do not edit ~/.t3/userdata/settings.json or any T3 Code provider settings. Do not overwrite
+non-Prism local changes in the enhancer directory; keep the timestamped backups in
+.prism-ui-backups/. If an upgrade or rebuild step needs a decision, ask me instead of forcing it.
+```
+
+<a id="one-command"></a>
+### Option B — one-command install (macOS / Linux / Git Bash)
 
 ```bash
 git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
 cd t3code-prism-ui
-./install.sh /path/to/t3code-enhancer     # add --no-companions to skip the GPL companions
-# then rebuild/apply your t3code-enhancer bundle
+./install.sh /path/to/t3code-enhancer
 ```
 
-需要 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer)、Node.js 18+、Python 3.9+。安装后在“设置 → 外观 → Prism”里调整。T3 或 enhancer 升级后重新运行同一条命令即可。卸载：`node scripts/install-overlay.mjs --enhancer-dir <dir> --restore` 和 `python3 server/install_service.py --uninstall`。
+`install.sh` checks that `node` and `python3` exist, runs the unit tests, then:
 
-Re-run the same command after upgrading T3 or the enhancer. If a future T3 changes its page structure, the card, pet and settings simply do not appear.
+- copies the four overlay files into the enhancer source directory, keeping a timestamped backup of the previous files in `.prism-ui-backups/`;
+- applies the GPL-3.0 companions from `vendor/obsidian-prism/` while installing (pass `--no-companions` to leave them out);
+- writes `local-overlay.json` next to the enhancer directory (outside it) as a protection manifest for wrapper scripts (`--protect`);
+- on macOS, installs the stats service LaunchAgent `io.github.t3code-prism-ui.stats` (loopback `127.0.0.1:18482`). Elsewhere, start it yourself with `python3 server/prism_stats.py`.
 
-### New chat card, companions and settings
-
-- Stats card on the new-chat screen (sessions, messages, tokens, streaks, models, heatmap), computed on your computer by `server/prism_stats.py`, which listens on `127.0.0.1` only and returns counts, never message text. Browsers on other devices cannot reach it.
-- Desk companions from [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi), GPL-3.0 (see `vendor/obsidian-prism/`). An install that includes them is covered by GPL-3.0; this repository's own code stays MIT.
-- Appearance settings: language, greeting, pet, colors, card content. Panels follow your theme, including its trim.
-- Extras, all off by default: Obsidian Prism aura and smooth caret, quote-a-selection, chat and code fonts, corner and bubble styles, wallpaper, custom CSS, settings export and import.
-- Not ported: Obsidian Prism features tied to Antigravity (theme gallery, model picker, workbench, built-in browser) and features that send chat text to another service (thought translation, prompt enhancer).
-
-## Features (English)
-
-- **Context window card** (`src/usage-rings-ui.mjs`):
-  - Select a category to open its activity details. Rows show measured tokens when available, otherwise recorded events with units. A dash indicates an unreported value. The disclosure count is the number of distinct entries. Expand Token details for exact counts. The segmented meter uses measured token counts, explicit compaction reserves and remaining capacity. Missing reports stay pending.
-  - Explicit cache scope labeling: shows **Cached context / New input** for per-step reports and **Total cached input / Total new input** for cumulative multi-turn aggregates.
-  - Guards against corrupted/clamped ACP `turnTokenUsage` (e.g., `cachedInputTokens === inputTokens` or `reasoningTokens === outputTokens` on text replies) so bogus cumulative totals, fake 100% cache hit rates, and skewed tok/s figures are never shown.
-  - Accurate turn counting (`user_message` vs non-rolled-back runs), live-ticking duration for running turns, and hides empty `—` cells cleanly.
-- **Throughput popover**:
-  - Live step-level speed sampling, completed turns (including `partial` reports that pass sanity checks), 5-turn rolling window rate, overall weighted rate, per-turn TTFT cache, and cache hit rate.
-- **Multi-pool concentric quota rings**:
-  - Dual concentric SVG rings for short/long (5h / 7d) pairs and separate rows per quota pool (e.g., Gemini pool + Claude/GPT shared pool), highlighting the active pool with an `Active` / `当前` badge.
-  - Theme-matched colors across light and dark themes, responsive container queries down to narrow composer widths (no icon overlap), and `initialFocus: false` on popovers to avoid misleading focus rings.
-- **Per-thread auto-compact controls**:
-  - Threshold selector (`75%`, `80%`, `85%`, `90%`, `Auto`) stored per thread in `localStorage` (Auto follows the provider by default. A local threshold fires only on real provider-reported usage) and a queueable **Compact now** button wired to T3's native `/compact` queue.
-- **Usage-limit banner reset fallback**:
-  - When the server reports `resetAt: null` on a usage-limit banner, fills the expected reset time from the provider's own active quota windows.
-- **`/usage` account overview** (`src/usage-by-account-ui.mjs`):
-  - Handles numeric epoch millisecond `resetsAt` values, labels untouched 100% pools cleanly (`满额（使用后计时）`), recommends the best account to use next, and adapts responsively.
-- **Cache-busting import map** (`src/apply-prism-importmap.cjs`):
-  - Optional ASAR post-processing helper that injects a `<script type="importmap" data-t3e-prism>` for `ChatView-*.js` and `usagePagePreferences-*.js` so cached tabs immediately pick up rebuilt chunks.
-
-## Installation
+Then **fully quit T3 Code** and re-apply the enhancer bundle from the enhancer source directory:
 
 ```bash
-# 1. Run standalone unit tests (no T3 Code installation required)
-node --test test/prism.test.mjs
-
-# 2. Check diff against your t3code-enhancer source directory
-node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check
-
-# 3. Apply overlay (creates timestamped backups inside .prism-ui-backups/)
-node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --protect
-
-# 4. Restore the latest backup if needed
-node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --restore
+cd /path/to/t3code-enhancer
+node cli.cjs repair        # existing enhancer install
+# or: node cli.cjs install # first-time enhancer install
 ```
 
-Then rebuild/apply your `t3code-enhancer` bundle as usual. Passing `--protect` writes a `local-overlay.json` manifest next to your enhancer source directory so wrapper scripts that honor it can hold automatic upstream overwrites.
+Relaunch T3 Code and open **Settings → Appearance**. The **Prism** sections appear at the bottom.
 
----
+<a id="manual"></a>
+### Option C — manual install (also for Windows PowerShell)
 
-## 功能简介（中文）
+```bash
+# 1. Unit tests (no T3 Code installation required)
+node --test test/prism.test.mjs
 
-面向 [T3 Code](https://github.com/pingdotgg/t3code) 的通用界面增强覆盖层（基于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer)），灵感来自 Obsidian Prism / Antigravity 输入框底栏：
+# 2. Apply the overlay (creates timestamped backups in <enhancer>/.prism-ui-backups/)
+node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --protect
 
-- **上下文窗口详情卡**：按上报数据展示占用、压缩预留和剩余空间；区分**单步缓存**（“缓存复用上下文 / 本步新增输入”）与**累计缓存**（“累计缓存读取 / 累计新增输入”）；自动识别并屏蔽 ACP 被截断/失真的 `turnTokenUsage`（如 `inputTokens === cachedInputTokens` 或正文轮 `reasoningTokens === outputTokens`），避免出现失真的累计令牌数、假 100% 缓存命中或错误吞吐速率。
-- **吞吐速率浮层**：首字延迟（TTFT）、最近速率、5 步滑窗速率、全程加权速率与缓存命中率；支持 `partial` 用量完成轮；缺数据时干净隐藏而非显示“—”。
-- **多配额池同心双环**：自动按 5h / 7d 配对为同心双环，多配额池分别展示并标记“当前”池；浮层默认 `initialFocus: false`，避免打开时按钮误现聚焦框。
-- **自动压缩与立即压缩**：按对话独立保存阈值（默认跟随提供商，本地阈值仅依据提供方真实上报占比触发），“立即压缩”接入 T3 原生 `/compact` 队列，运行中也可随时提交。
-- **限额提示条重置时间补全**：当服务端返回 `resetAt: null` 时，自动从当前提供方的可用配额窗口补全预计重置时间。
-- **`/usage` 用量页优化**：兼容数值型时间戳 `resetsAt`，对未使用的满额窗口显示“满额（使用后计时）”，支持多账号推荐与响应式布局。
-- **独立 ASAR Import Map 刷新脚本**（`src/apply-prism-importmap.cjs`）：避免浏览器/桌面端缓存旧版 `ChatView` 或 `usagePagePreferences`。
+# 3. Stats service for the new-chat card
+python3 server/install_service.py     # macOS only: LaunchAgent at login
+# on Windows / Linux run it in the background or add it to your autostart:
+#   python3 server/prism_stats.py
+```
 
-### 统计口径
+On Windows PowerShell, run the same `node` commands directly (`node .\scripts\install-overlay.mjs --enhancer-dir C:\path\to\t3code-enhancer --apply --protect`) and start `python server\prism_stats.py` in a terminal. Then quit T3 Code and run `node cli.cjs repair` inside the enhancer directory as above.
 
-上下文优先使用当前提供方线程的有效读数。压缩完成后会排除压缩前的旧读数。不根据字符长度分摊令牌，也不从模型名称猜窗口大小。有历史却无法测量时显示“待上报”。未明确上报的预留空间不计入分类。轮次按有效用户消息去重，排除排队、回滚和压缩指令。窗口占用与累计处理量分开显示，缺少币种的费用不显示。
+**Files written into the enhancer source directory**
 
+| This repository | Destination in `t3code-enhancer` | What it provides |
+| --- | --- | --- |
+| `src/usage-rings-ui.mjs` | `lib/runtime/usage-rings-ui.mjs` | Context card, throughput, quota rings, auto-compact, stats card, pets, settings & extras |
+| `src/usage-rings.cjs` | `lib/patches/usage-rings.cjs` | Enhancer patch wiring for the above |
+| `src/usage-by-account-ui.mjs` | `lib/runtime/usage-by-account-ui.mjs` | `/usage` account overview |
+| `src/usage-by-account.cjs` | `lib/patches/usage-by-account.cjs` | Enhancer patch wiring for account usage |
+
+<a id="maintenance"></a>
+### Verify, update, restore, uninstall
+
+```bash
+# Verify the enhancer directory matches this repository
+node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check
+# If you installed with --no-companions, pass the same flag:
+#   node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check --no-companions
+
+# Update the overlay: pull, re-apply, re-apply the enhancer bundle
+git pull
+./install.sh /path/to/t3code-enhancer
+
+# Restore the previous enhancer files from the latest backup
+node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --restore
+
+# Uninstall everything
+node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --restore
+python3 server/install_service.py --uninstall      # macOS stats LaunchAgent
+# then: quit T3 Code, run `node cli.cjs repair` in the enhancer directory, relaunch
+```
+
+- **T3 Code upgrades:** follow the enhancer's own upgrade notes first (`node cli.cjs status`, then `node cli.cjs repair` after quitting T3 Code), then re-run `./install.sh /path/to/t3code-enhancer` if the enhancer source was replaced.
+- **Enhancer upgrades:** re-run `./install.sh` after replacing the enhancer source directory. `--protect` writes the `local-overlay.json` manifest next to the enhancer directory so wrapper scripts that honour it can hold automatic upstream overwrites.
+- **No companion assets:** `./install.sh /path/to/t3code-enhancer --no-companions` (or add `--no-companions` to `install-overlay.mjs`) keeps the GPL-3.0 Obsidian Prism files out of the install; the companions and their depending extras stay unavailable, everything else works.
+
+<a id="settings"></a>
+## Settings
+
+Open **Settings → Appearance → Prism**. The first group controls the card, pets and local language (stored in `localStorage` under `t3e-prism-landing`).
+
+| Setting | Options | Default | Notes |
+| --- | --- | --- | --- |
+| Language | Auto / 中文 / English | Auto | Language of the card, pet and Prism settings |
+| New chat greeting | Original / By time / Hidden | Original | *By time* replaces the new-chat title with a time-of-day greeting and your name |
+| Your name | text | empty | Used in the greeting and by the pet |
+| New chat stats card | On / Off | On | Activity on this computer |
+| Default range | All / 30d / 7d | All | Starting range for the stats card |
+| Heatmap color | Theme / Blue / Green / Orange / Purple | Theme | *Theme* follows the current theme colour |
+| Heatmap | On / Off | On | Show or hide the heatmap inside the card |
+| Footer line | On / Off | On | The small line at the bottom of the card |
+| Desk pet | On / Off | On | Drag along the message box; click to hear from it |
+| Companions | Clawd + Cat / Clawd / Cat / Dragon / Whale / All four / Four + minis / Simple | Clawd + Cat | [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) companions (GPL-3.0); requires an install that includes companions |
+| Character | Crab / Cat / Dog / Bunny / Penguin / Ghost / Robot | Crab | Classic pixel pet (shown when companions are unavailable or set to Simple) |
+| Pet name | text | empty | |
+| Speech bubbles | On / Off | On | |
+| Pet color | Theme / Coral / Blue / Green / Gray / Custom | Theme | Custom colour opens a colour picker |
+| Size | S / M / L | M | |
+| Animation | On / Off | On | Also disabled when the system *reduce motion* setting is on |
+| Show pet in | All chats / New chat only | All chats | |
+
+**Prism extras** live in the second group (stored under `t3e-prism-extras`). All are off/default unless changed:
+
+| Setting | Options | Default | Notes |
+| --- | --- | --- | --- |
+| Aura | Off / While replying / Always | Off | Soft glow behind the message box (Obsidian Prism) |
+| Smooth caret | On / Off | Off | Gliding text cursor in the message box |
+| Quote selection | On / Off | Off | Select text in a chat to quote it into your message |
+| Chat font | Default / System / Serif / Rounded / Mono | Default | |
+| Code font | Default / Menlo / Monaco / JetBrains / Fira | Default | Uses the font if it is installed |
+| Corners | Theme / Sharp / Soft / Round | Theme | |
+| Your messages | Theme / Outline / Tint / Plain | Theme | Bubble style for your own messages |
+| Wallpaper | image + dim slider | none | Image must be under 2 MB |
+| Custom CSS | textarea | empty | Up to 8,000 characters; applied on this device only |
+| Settings file | Export / Import | — | Exports `prism-settings.json` (`{ prism, extras }`); import reloads the page |
+| Restore extras | button | — | Resets the extras group to defaults |
+
+- **Restore defaults** under the first group resets `t3e-prism-landing`.
+- The auto-compact threshold is stored **per thread** in `localStorage`, separately from both groups above.
+- Language names, setting labels and values are translated between English and 中文 automatically.
+
+<a id="how-it-works"></a>
+## How it works
+
+1. `install.sh` / `install-overlay.mjs` composes `src/usage-rings-ui.mjs` with the vendored files from `vendor/obsidian-prism/` (unless `--no-companions`) and writes the result into the matching `lib/runtime` and `lib/patches` slots of the enhancer source directory.
+2. You rebuild/re-apply the enhancer bundle (`node cli.cjs install` or `repair`), which repackages T3 Code's ASAR with the enhancer and this overlay.
+3. At runtime the overlay finds the anchors it needs in T3 Code's DOM (composer, context trigger, usage page, Appearance page). If an anchor is missing — for example after a T3 redesign — that piece simply does not mount.
+4. The new-chat stats card asks `server/prism_stats.py` on `127.0.0.1:18482` (`/activity`) for whole-thread counts. The service reads the local T3 database in read-only mode, checks `Host` and `Origin` and returns counts only — never message bodies. It is bound to loopback, so phones and other devices cannot reach it.
+
+**Repository layout**
+
+```text
+src/        overlay modules (UI + enhancer patch wiring, import-map helper)
+vendor/     Obsidian Prism files (GPL-3.0; LICENSE, NOTICE, THIRD_PARTY_NOTICES preserved)
+server/     loopback-only stats service + macOS LaunchAgent installer
+scripts/    install-overlay.mjs (apply / check / restore)
+test/       standalone unit tests (node --test)
+docs/       AI install prompts and README screenshots
+install.sh  one-command installer
+```
+
+<a id="privacy"></a>
+## Privacy, compatibility & upgrades
+
+- **Local only.** No telemetry, no analytics, no third-party requests. Settings are stored in the browser/desktop `localStorage`; the stats service listens on `127.0.0.1` only and is read-only.
+- **Your data stays yours.** This repository contains no personal credentials, tokens, provider bridges, or host configuration.
+- **Theme aware.** Panels use the active theme's CSS variables and copy the live theme's panel trim (for example a snow cap) so theme ornaments stay visible and are never replaced. Category colours are derived from the theme.
+- **Graceful degradation.** Missing DOM anchors, an older/newer T3 layout or a disabled stats service only hides the affected piece; T3 Code keeps working.
+- **Current alignment:** T3 Code **0.1.18** with the matching `t3code-enhancer` release. After upgrading T3 Code or the enhancer, follow the enhancer's repair flow and re-run this repository's installer.
+- **Companions are GPL-3.0.** See [License](#license) and `vendor/obsidian-prism/NOTICE` for the exact terms.
+
+<a id="troubleshooting"></a>
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| **No Prism section in Appearance** | Was the enhancer bundle re-applied after installing? Fully quit T3 Code (including the tray icon), run `node cli.cjs repair` in the enhancer directory, relaunch. Check `node scripts/install-overlay.mjs --enhancer-dir <dir> --check` prints `OK` for all four files. |
+| **`--check` prints `DIFF` right after a successful install** | Pass the same `--no-companions` flag you installed with. |
+| **New-chat card is missing or shows no numbers** | The stats service is not running. macOS: `python3 server/install_service.py` (or check LaunchAgent `io.github.t3code-prism-ui.stats`). Other systems: `python3 server/prism_stats.py`. The card only reads activity from *this computer*. |
+| **Context card shows `—` / pending** | The current provider has not reported tokens for that category yet; the overlay does not estimate. |
+| **Auto-compact thresholds are greyed out (`Unavailable`)** | The current provider/thread does not support compaction; `Auto` remains valid. |
+| **Companions do not appear** | The install was made with `--no-companions`, or the vendored files are not bundled. Re-run `./install.sh <enhancer-dir>` without that flag. |
+| **Everything vanished after a T3 Code update** | An upstream update usually overwrites the patched app. Quit T3 Code, follow the enhancer's `repair` steps, then re-run this installer. |
+
+<a id="development"></a>
+## Development
+
+```bash
+node --test test/prism.test.mjs                  # 13 tests, no T3 Code needed
+node scripts/install-overlay.mjs --help          # installer options
+```
+
+Tests cover context totals, measured partitions, suspect-usage detection, throughput/TTFT, compaction thresholds and reset fallback, multi-pool rings, `/usage` grouping, turn deduplication and the no-estimate rules. Please keep these passing before opening a PR.
+
+<a id="credits"></a>
+## Credits
+
+- **[t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer)** by Barometer-2002 — the T3 Code UI/UX enhancer this overlay extends.
+- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** by [@RMvdesi](https://github.com/RMvdesi) — companions rig, ripple/aura core and smooth caret, vendored in `vendor/obsidian-prism/` under GPL-3.0. Its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are preserved and its attribution is shown in the Prism settings.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** — the desktop app this overlay targets.
+- Context card layout inspired by Claude Desktop's context meter.
+
+Not affiliated with Anthropic, Google, T3 Code, or t3code-enhancer.
+
+<a id="license"></a>
 ## License
 
-[MIT](./LICENSE)
+- **This repository's original code** is released under the **[MIT License](LICENSE)**.
+- **`vendor/obsidian-prism/`** (dual-mascot rig, ripple/aura core, smooth caret) is **GPL-3.0-only**; see [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE), [`NOTICE`](vendor/obsidian-prism/NOTICE) and [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md).
+- An installation that includes those assets (the default) combines them with the overlay into a work distributed under **GPL-3.0**. Use `./install.sh <enhancer-dir> --no-companions` to install the MIT-only overlay without the GPL-3.0 assets.
