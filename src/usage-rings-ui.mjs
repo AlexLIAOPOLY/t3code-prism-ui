@@ -7422,12 +7422,12 @@ export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
   petSize:"m", petMotion:true, petWhere:"all",
   greeting:"default", name:"", petName:"", petTalk:true, petHex:"#e0785a", petPos:-1,
-  heatmap:true, footer:true, lang:"auto",
+  heatmap:true, footer:true, lang:"auto", companions:"crab",
 });
 const T3_LANDING_CHOICES = {
   range:["all","30d","7d"], heat:["theme","blue","green","orange","purple"],
   petKind:["crab","cat","dog","bunny","penguin","ghost","robot"],
-  petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"], lang:["auto","zh","en"],
+  petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"], lang:["auto","zh","en"], companions:["crab","quad","quad-minis","r:c1","r:k1","r:d1","r:w1","pixel"],
   petSize:["s","m","l"], petWhere:["all","new"],
 };
 const T3_LANDING_KEY = "t3e-prism-landing";
@@ -7542,6 +7542,21 @@ const T3_PETS = {
 const T3_HEAT = { theme:"var(--primary)", blue:"#4f7fe0", green:"#2f9e68", orange:"#d9822b", purple:"#8b5cd6" };
 const T3_PET_COLORS = { coral:"#c4735a", theme:"var(--primary)", blue:"#4f7fe0", green:"#3f9d6b", gray:"var(--muted-foreground)" };
 
+// Themes draw their panel trim (for example a snow cap) as an image on a pseudo
+// element. Copy whatever the live theme uses so our panels wear the same one.
+export function t3ThemeTrim(win, doc) {
+  for (const source of doc.querySelectorAll('aside,[data-slot="composer-shell"] .relative')) {
+    for (const pseudo of ["::after","::before"]) {
+      const s = win.getComputedStyle(source,pseudo);
+      if (!s?.backgroundImage?.includes("url(") || !(parseFloat(s.height) <= 24) || s.backgroundRepeat !== "repeat-x") continue;
+      return '.t3e-landing::after,.t3e-prefs-box::after{content:"";position:absolute;pointer-events:none;top:' + s.top +
+        ';left:' + s.left + ';right:' + s.right + ';height:' + s.height + ';background-image:' + s.backgroundImage +
+        ';background-size:' + s.backgroundSize + ';background-repeat:repeat-x;background-position:' + s.backgroundPosition + '}';
+    }
+  }
+  return "";
+}
+
 export function t3PetSvg(kind) {
   const rows = T3_PETS[kind] ?? T3_PETS.crab;
   let body = "", eyes = "";
@@ -7594,7 +7609,7 @@ const T3_LANDING_CSS = `
 @media (prefers-reduced-motion:reduce){.t3e-pet,.t3e-pet *{animation:none!important;transition:none!important}}
 .t3e-prefs{margin-top:28px;font-size:13px}
 .t3e-prefs h2{font-size:14px;font-weight:600;margin:0 0 8px;padding:0 4px}
-.t3e-prefs-box{border:1px solid var(--border);border-radius:12px;background-color:color-mix(in srgb,var(--popover,var(--background)) 86%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
+.t3e-prefs-box{position:relative;border:1px solid var(--border);border-radius:12px;background-color:color-mix(in srgb,var(--popover,var(--background)) 86%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
 .t3e-prefs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px}
 .t3e-prefs-row+.t3e-prefs-row{border-top:1px solid var(--border)}
 .t3e-prefs-row>div:first-child{min-width:180px;flex:1}
@@ -7603,6 +7618,12 @@ const T3_LANDING_CSS = `
 .t3e-nc-hero-title[data-t3e-greet]{font-size:0!important}
 .t3e-nc-hero-title[data-t3e-greet]::after{content:attr(data-t3e-greet);font-size:var(--t3e-greet-size)}
 .t3e-pet{touch-action:none}
+.t3e-rig{position:fixed;z-index:6;height:84px;pointer-events:none}
+.t3e-rig[hidden]{display:none}
+.t3e-rig *{box-sizing:border-box}
+.t3e-rig .ag-v2-mascot-actor{position:absolute;inset:auto auto 0 0;width:96px;height:84px;pointer-events:auto;cursor:grab;touch-action:none;outline:0}
+.t3e-rig .ag-v2-mascot-canvas{position:relative;z-index:1;width:96px;height:84px;display:block;image-rendering:pixelated;pointer-events:none}
+.t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:none}
 .t3e-pet-say{position:fixed;z-index:7;max-width:220px;padding:5px 10px;border-radius:10px;border:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--foreground);pointer-events:none;background-color:color-mix(in srgb,var(--popover,var(--background)) 94%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
 .t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
 .t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
@@ -7620,6 +7641,7 @@ const T3_PREF_ROWS = [
   ["heatmap","Heatmap","热力图","","",[[true,"On","开"],[false,"Off","关"]]],
   ["footer","Footer line","卡片底部说明","","",[[true,"On","开"],[false,"Off","关"]]],
   ["pet","Desk pet","桌宠","Drag it along the message box; click to hear from it","可以沿输入框拖动，点一下会说话",[[true,"On","开"],[false,"Off","关"]]],
+  ["companions","Companions","伙伴","From Obsidian Prism by @RMvdesi (GPL-3.0). Drag them along the message box.","来自 @RMvdesi 的 Obsidian Prism（GPL-3.0）。可以沿输入框拖动",[["crab","Clawd + Cat","螃蟹和猫"],["r:c1","Clawd","螃蟹"],["r:k1","Cat","猫"],["r:d1","Dragon","龙"],["r:w1","Whale","鲸鱼"],["quad","All four","四只"],["quad-minis","Four + minis","四只加小螃蟹"],["pixel","Simple","简约像素"]]],
   ["petKind","Character","形象","","",[["crab","Crab","螃蟹"],["cat","Cat","猫"],["dog","Dog","狗"],["bunny","Bunny","兔子"],["penguin","Penguin","企鹅"],["ghost","Ghost","幽灵"],["robot","Robot","机器人"]]],
   ["petName","Pet name","桌宠名字","","","text"],
   ["petTalk","Speech bubbles","桌宠说话","","",[[true,"On","开"],[false,"Off","关"]]],
@@ -7681,6 +7703,8 @@ export function t3StartLanding(win = globalThis.window) {
   pet.addEventListener("pointercancel",() => { drag = null; tick(); });
   // A click follows every pointer release; only an unmoved one is a poke.
   pet.addEventListener("click",() => { const moved = drag?.moved; drag = null; if (!moved) poke(); else tick(); });
+  const trim = el("style"); doc.head.appendChild(trim);
+  let trimAt = 0;
   card.hidden = pet.hidden = bubble.hidden = true;
   doc.body.append(card,pet,bubble);
 
@@ -7755,6 +7779,21 @@ export function t3StartLanding(win = globalThis.window) {
                  : t("Activity on this computer","这台电脑上的使用记录")));
   };
 
+  // Obsidian Prism's companions replace the simple pixel pet when the rig is bundled.
+  const rigModule = typeof t3PrismRig !== "undefined" ? t3PrismRig : null;
+  let rig = null, rigHost = null, rigSpec = "";
+  const dropRig = () => { try { rig?.dispose?.(); rig?.destroy?.(); } catch {} rigHost?.remove(); rig = rigHost = null; rigSpec = ""; };
+  const useRig = () => Boolean(rigModule?.mountDualMascotStage && settings.companions !== "pixel");
+  const showRig = (stack,shell,working) => {
+    const winter = doc.documentElement.dataset.themeId?.includes("xmas") || [11,0,1].includes(new Date().getMonth());
+    const state = { mascot:settings.companions, streaming:working, winter, camp:"claude",
+      reducedMotion:!settings.petMotion || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) };
+    if (!rigHost) { rigHost = el("div","t3e-rig"); doc.body.append(rigHost); }
+    Object.assign(rigHost.style,{ left:Math.round(shell.left)+"px", width:Math.round(shell.width)+"px", top:Math.round(stack.top-84+2)+"px" });
+    rigHost.hidden = false;
+    if (!rig) { rig = rigModule.mountDualMascotStage(rigHost,state); rigSpec = JSON.stringify(state); }
+    else if (rigSpec !== JSON.stringify(state)) { rig.setState?.(state); rigSpec = JSON.stringify(state); }
+  };
   const petColor = () => settings.petColor === "custom" ? settings.petHex : T3_PET_COLORS[settings.petColor];
   // The greeting is drawn with CSS so React keeps owning the title's text.
   const greet = title => {
@@ -7824,6 +7863,12 @@ export function t3StartLanding(win = globalThis.window) {
   const visible = n => { const r = n?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
   const tick = () => {
     try {
+      // Re-read the trim every few seconds so a theme switch carries over.
+      if (Date.now() - trimAt > 3000 && !doc.hidden) {
+        trimAt = Date.now();
+        const css = t3ThemeTrim(win,doc);
+        if (trim.textContent !== css) trim.textContent = css;
+      }
       drawPrefs();
       const blocked = doc.hidden || [...doc.querySelectorAll('[role=dialog],[role=alertdialog]')].some(visible);
       const form = doc.querySelector("[data-chat-composer-form]");
@@ -7839,12 +7884,15 @@ export function t3StartLanding(win = globalThis.window) {
         draw();
         card.hidden = false;
         const width = Math.min(560, shell.width);
-        const room = stack.top - hero.bottom - 24 - (settings.pet ? 7*({ s:3, m:4, l:5 }[settings.petSize]) : 0);
+        // Make way for the pet only when it actually stands under the card.
+        const petBox = visible(rigHost?.querySelector(".ag-v2-mascot-actor")) ?? visible(pet), edge = shell.left + (shell.width-width)/2;
+        const under = petBox && petBox.right > edge && petBox.left < edge + width;
+        const room = stack.top - hero.bottom - 24 - (under ? 20 : 0);
         card.style.width = width+"px";
         card.style.left = Math.round(shell.left + (shell.width-width)/2)+"px";
         card.style.transform = "";
         card.removeAttribute("data-compact");
-        if (room < card.offsetHeight * 0.82) card.setAttribute("data-compact","");
+        if (room < card.offsetHeight * 0.76) card.setAttribute("data-compact","");
         const scale = Math.min(1, room / card.offsetHeight);
         if (scale < 0.75) showCard = false;
         else {
@@ -7855,6 +7903,12 @@ export function t3StartLanding(win = globalThis.window) {
       card.hidden = !showCard;
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
+      if (showPet && useRig()) {
+        pet.hidden = true; bubble.hidden = true;
+        showRig(stack,shell,Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]')));
+        return;
+      }
+      if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
       pet.hidden = !showPet;
       if (!showPet) { bubble.hidden = true; return; }
       const scale = { s:3, m:4, l:5 }[settings.petSize], w = 12*scale, h = 7*scale;
@@ -7892,7 +7946,7 @@ export function t3StartLanding(win = globalThis.window) {
   win.addEventListener("storage",e => { if (e.key === T3_LANDING_KEY) { load(); drawn = ""; tick(); } });
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); card.remove(); pet.remove(); bubble.remove(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&

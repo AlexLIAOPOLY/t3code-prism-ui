@@ -1,0 +1,269 @@
+"""Read whole-thread counts on demand without loading earlier messages into the UI."""
+import json
+import re
+import sqlite3
+import time
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HOME = Path.home()
+ORIGINS = {"t3code://app", "http://127.0.0.1:3773", "http://localhost:3773"}
+
+
+def readonly(db):
+    return closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=0.4))
+
+
+class PrismHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    """Loopback only, fixed Host and Origin, small JSON array bodies."""
+
+    def log_message(self, *args):
+        pass
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(4)
+
+    def _origin(self):
+        origin = self.headers.get("Origin", "t3code://app")
+        if (self.path != self.endpoint or origin not in ORIGINS or
+                self.headers.get("Host") != f"127.0.0.1:{self.port}"):
+            self.send_error(403)
+            return None
+        return origin
+
+    def do_OPTIONS(self):
+        origin = self._origin()
+        if not origin:
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_POST(self):
+        origin = self._origin()
+        if not origin:
+            return
+        result = None
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if 0 < size <= 512:
+                args = json.loads(self.rfile.read(size))
+                if isinstance(args, list) and len(args) == 2 and all(isinstance(x, str) for x in args):
+                    result = self.resolve(args)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            pass
+        data = json.dumps(result, allow_nan=False).encode()
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except OSError:
+            pass
+
+TOOLS = ("command_execution", "file_change", "file_search", "web_search", "mcp_tool_call",
+         "dynamic_tool", "dynamic_tool_call", "collab_agent_tool_call", "image_view", "subagent")
+
+
+def counts(db, thread):
+    # A single SQLite snapshot covers all provider changes, even when T3 prunes
+    # the first runs from its browser projection. Only two counts leave SQLite.
+    query = """
+        WITH excluded AS (
+          SELECT run_id FROM orchestration_v2_projection_runs
+          WHERE thread_id=:thread AND (status IN ('rolled_back','queued') OR
+            (status='cancelled' AND json_extract(payload_json,'$.startedAt') IS NULL))
+        ), retired AS (
+          SELECT provider_turn_id FROM orchestration_v2_projection_provider_turns
+          WHERE thread_id=:thread AND json_extract(payload_json,'$.promptDropped')=1
+        )
+        SELECT
+          (SELECT count(DISTINCT message_id) FROM orchestration_v2_projection_messages
+           WHERE thread_id=:thread AND role='user'
+             AND (run_id IS NULL OR run_id NOT IN (SELECT run_id FROM excluded))
+             AND coalesce(json_extract(payload_json,'$.notification'),0)=0
+             AND coalesce(json_extract(payload_json,'$.delegatedCompletion'),0)=0
+             AND lower(substr(trim(coalesce(json_extract(payload_json,'$.text'),'')),1,9))
+                 NOT IN ('/compact','/compact ','/compact'||char(9),'/compact'||char(10),'/compact'||char(13))),
+          (SELECT count(DISTINCT turn_item_id) FROM orchestration_v2_projection_turn_items
+           WHERE thread_id=:thread AND type IN (SELECT value FROM json_each(:tools))
+             AND (run_id IS NULL OR run_id NOT IN (SELECT run_id FROM excluded))
+             AND (provider_turn_id IS NULL OR provider_turn_id NOT IN (SELECT provider_turn_id FROM retired)))
+    """
+    turns, steps = db.execute(query, {"thread":thread, "tools":json.dumps(TOOLS)}).fetchone()
+    return dict(turns=turns, steps=steps)
+
+
+def context_report(db, thread):
+    """Use one active provider thread, even if the client has paged out its turns."""
+    row = db.execute("""
+        SELECT p.provider_thread_id, json_extract(p.payload_json,'$.contextUsage.usedTokens'),
+               json_extract(p.payload_json,'$.contextUsage.maxTokens')
+        FROM orchestration_v2_projection_threads t
+        JOIN orchestration_v2_projection_provider_threads p
+          ON p.thread_id=t.thread_id AND p.provider_thread_id=t.active_provider_thread_id
+        WHERE t.thread_id=? AND t.deleted_at IS NULL
+    """, (thread,)).fetchone()
+    if not row:
+        return {}
+    provider, used, limit = row
+    # Per-category invocation counts only. Keep tool arguments and messages local.
+    groups = {}
+    after = None
+    for kind, name, status, stamp, source in db.execute("""
+        SELECT type, CASE WHEN type IN ('mcp_tool_call','dynamic_tool','dynamic_tool_call')
+            THEN json_extract(payload_json,'$.toolName') END, status, updated_at,
+            CASE WHEN type IN ('command_execution','dynamic_tool','dynamic_tool_call')
+            THEN substr(coalesce(json_extract(payload_json,'$.input.path'),json_extract(payload_json,'$.input.file_path'),
+                        json_extract(payload_json,'$.input')),1,512) END
+        FROM orchestration_v2_projection_turn_items i
+        WHERE thread_id=? AND provider_thread_id=?
+          AND type IN (SELECT value FROM json_each(?))
+          AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_runs r
+              WHERE r.run_id=i.run_id AND r.thread_id=i.thread_id AND (r.status IN ('rolled_back','queued')
+                  OR (r.status='cancelled' AND json_extract(r.payload_json,'$.startedAt') IS NULL)))
+          AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_provider_turns v
+              WHERE v.provider_turn_id=i.provider_turn_id AND v.thread_id=i.thread_id
+                AND json_extract(v.payload_json,'$.promptDropped')=1)
+        ORDER BY ordinal, turn_item_id
+    """, (thread, provider, json.dumps(TOOLS + ("compaction","user_message","assistant_message")))):
+        if kind == "compaction":
+            if status == "completed":
+                groups.clear()
+                after = stamp
+            continue
+        key = kind
+        if isinstance(name, str) and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_.:-]{0,48}", name) and not re.search(
+                r"sk[-_]|token|secret|bearer|[a-zA-Z0-9]{24}", name, re.I):
+            key = name
+        category = None
+        if isinstance(source, str) and (re.match(r"^\s*(cat|head|tail|less|read)\s",source)
+                                        or key in ("read","read_file","read_skill")):
+            rule = re.search(r"(?:^|[\s/])(AGENTS?\.md|CLAUDE\.md|instructions\.md)(?:\s|$|[\"'])",source,re.I)
+            skill = re.search(r"(?:^|[\s/])([a-zA-Z][\w.-]{0,40})/SKILL\.md(?:\s|$|[\"'])",source,re.I)
+            if skill:
+                category, key = "skills", "SKILL.md"
+            elif rule:
+                category, key = "rules", rule[1]
+        pair = (kind, key, category)
+        groups[pair] = groups.get(pair, 0) + 1
+    result = {"providerThreadId": provider, "counts": [
+        dict(type=kind, toolName=name, count=n, **({"category":category} if category else {}))
+        for (kind,name,category),n in groups.items()]}
+    # A projection can retain the total but lose the corresponding per-step split.
+    # Only a matching completed measurement may supply those missing fields.
+    if db.execute("""SELECT 1 FROM orchestration_v2_projection_runs
+                     WHERE thread_id=? AND status='rolled_back' LIMIT 1""", (thread,)).fetchone():
+        # Rollbacks invalidate previous context measurements. Do not reintroduce them.
+        return result
+    recent = []
+    for (raw,) in db.execute("""
+        SELECT json_extract(payload_json,'$.tokenUsage')
+        FROM orchestration_v2_projection_provider_turns
+        WHERE thread_id=? AND provider_thread_id=? AND status='completed'
+          AND coalesce(json_extract(payload_json,'$.promptDropped'),0)=0
+          AND (? IS NULL OR completed_at > ?)
+        ORDER BY completed_at DESC, ordinal DESC LIMIT 5
+    """, (thread,provider,after,after)):
+        report = json.loads(raw) if raw else {}
+        if not isinstance(report, dict) or not isinstance(report.get("updatedAt"),str):
+            continue
+        fields = ("usedTokens","maxTokens","inputTokens","cachedInputTokens","outputTokens","reasoningOutputTokens")
+        safe = {k:report[k] for k in fields if type(report.get(k)) is int and 0 <= report[k] <= 2**53-1}
+        if not safe.get("usedTokens"):
+            continue
+        recent.append(dict(usedTokens=safe["usedTokens"],updatedAt=report["updatedAt"]))
+        if len(recent) == 1 and (not used or used == safe["usedTokens"]) and (not limit or limit == safe.get("maxTokens")):
+            result["report"] = dict(safe, updatedAt=report["updatedAt"], providerThreadId=provider)
+    result["recent"] = recent
+    return result
+
+
+STATS_CACHE = {}
+
+
+def landing_stats(db):
+    """Per-day counts for the new-chat card. No titles, text or ids leave SQLite."""
+    days = {}
+
+    def day(key):
+        return days.setdefault(key, dict(sessions=0, messages=0, tokens=0, turns=0,
+                                         reported=0, hours={}, models={}))
+
+    live = """(SELECT thread_id FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL
+        AND coalesce(json_extract(payload_json,'$.lineage.relationshipToParent'),'')!='subagent')"""
+    for key, n in db.execute(f"""SELECT date(created_at,'localtime'), count(*)
+            FROM orchestration_v2_projection_threads WHERE thread_id IN {live} GROUP BY 1"""):
+        if key:
+            day(key)["sessions"] = n
+    for key, hour, n in db.execute(f"""SELECT date(created_at,'localtime'),
+            CAST(strftime('%H',created_at,'localtime') AS INTEGER), count(*)
+            FROM orchestration_v2_projection_messages WHERE thread_id IN {live} GROUP BY 1,2"""):
+        if key:
+            day(key)["messages"] += n
+            day(key)["hours"][str(hour)] = n
+    # Subagent turns spend real tokens, so token totals cover every thread.
+    for key, model, turns, reported, tokens in db.execute("""
+            SELECT date(coalesce(v.started_at,v.completed_at),'localtime'),
+              coalesce(json_extract(r.payload_json,'$.modelSelection.model'),
+                       json_extract(v.payload_json,'$.model')),
+              count(*),
+              count(json_extract(v.payload_json,'$.turnTokenUsage.inputTokens')),
+              sum(coalesce(json_extract(v.payload_json,'$.turnTokenUsage.inputTokens'),0)
+                + coalesce(json_extract(v.payload_json,'$.turnTokenUsage.outputTokens'),0))
+            FROM orchestration_v2_projection_provider_turns v
+            LEFT JOIN orchestration_v2_projection_run_attempts a ON a.attempt_id=v.run_attempt_id
+            LEFT JOIN orchestration_v2_projection_runs r ON r.run_id=a.run_id
+            GROUP BY 1,2"""):
+        if not key:
+            continue
+        entry = day(key)
+        entry["turns"] += turns
+        entry["reported"] += reported
+        entry["tokens"] += int(tokens or 0)
+        if isinstance(model, str) and model:
+            entry["models"][model[:100]] = [turns, int(tokens or 0)]
+    return dict(days=days)
+
+
+class ActivityHandler(Handler):
+    port = 18482
+    endpoint = "/activity"
+
+    def resolve(self, args):
+        env, thread = args
+        if env != (HOME / ".t3/userdata/environment-id").read_text().strip():
+            return None
+        try:
+            with readonly(HOME / ".t3/userdata/statev2.sqlite") as db:
+                db.execute("BEGIN")
+                if thread == "*stats":
+                    cached = STATS_CACHE.get("value")
+                    if not cached or time.monotonic() - cached[0] > 30:
+                        cached = STATS_CACHE["value"] = (time.monotonic(), landing_stats(db))
+                    return cached[1]
+                data = counts(db, thread)
+                try:
+                    data.update(context_report(db, thread))
+                except (sqlite3.Error, TypeError, ValueError):
+                    pass  # Preserve whole-thread counts on an older schema.
+                return data
+        except sqlite3.Error:
+            return None
+
+
+if __name__ == "__main__":
+    with PrismHTTPServer(("127.0.0.1", ActivityHandler.port), ActivityHandler) as server:
+        server.serve_forever()

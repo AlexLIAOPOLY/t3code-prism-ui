@@ -21,12 +21,28 @@ const MARKER_UPDATES = [
   [/T3_USAGE_BY_ACCOUNT_V\d+/g, "T3_USAGE_BY_ACCOUNT_V4"],
 ];
 
+const RIG = path.join(ROOT, "vendor", "obsidian-prism", "dual-mascot-rig.js");
+const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian-prism) ----\n";
+const END = "// ---- vendor:obsidian-prism end ----\n";
+const MARK = "// ---- Landing stats card";
+
+// The companions are GPL-3.0 code kept apart in vendor/. They are combined with
+// the overlay here, on your machine; --no-companions leaves them out.
+function content(srcRel, companions) {
+  const text = fs.readFileSync(path.join(ROOT, srcRel), "utf8");
+  if (!companions || !srcRel.endsWith("usage-rings-ui.mjs")) return Buffer.from(text);
+  const rig = fs.readFileSync(RIG, "utf8").replace(/^\uFEFF/, "");
+  const at = text.indexOf(MARK);
+  return Buffer.from(text.slice(0, at) + BEGIN + "var t3PrismRig = (function () {\nconst module = { exports: {} };\n" +
+    rig + "\nreturn module.exports;\n})();\n" + END + text.slice(at));
+}
+
 function sha256(filePath) {
   return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
 }
 
 function parseArgs(argv) {
-  const opts = { enhancerDir: "", mode: "check", protect: false };
+  const opts = { enhancerDir: "", mode: "check", protect: false, companions: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--enhancer-dir" && argv[i + 1]) opts.enhancerDir = path.resolve(argv[++i]);
@@ -34,8 +50,9 @@ function parseArgs(argv) {
     else if (a === "--restore") opts.mode = "restore";
     else if (a === "--check") opts.mode = "check";
     else if (a === "--protect") opts.protect = true;
+    else if (a === "--no-companions") opts.companions = false;
     else if (a === "-h" || a === "--help") {
-      console.log("Usage: node scripts/install-overlay.mjs --enhancer-dir <path> [--check|--apply|--restore] [--protect]");
+      console.log("Usage: node scripts/install-overlay.mjs --enhancer-dir <path> [--check|--apply|--restore] [--protect] [--no-companions]");
       process.exit(0);
     }
   }
@@ -86,9 +103,8 @@ if (!fs.existsSync(path.join(opts.enhancerDir, "package.json"))) {
 if (opts.mode === "check") {
   let aligned = true;
   for (const [srcRel, dstRel] of OVERLAY_MAP) {
-    const src = path.join(ROOT, srcRel);
     const dst = path.join(opts.enhancerDir, dstRel);
-    const same = fs.existsSync(dst) && sha256(src) === sha256(dst);
+    const same = fs.existsSync(dst) && content(srcRel, opts.companions).equals(fs.readFileSync(dst));
     if (!same) aligned = false;
     console.log(`${same ? "OK  " : "DIFF"} ${dstRel}`);
   }
@@ -121,12 +137,11 @@ const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const snap = path.join(backupDirFor(opts.enhancerDir), stamp);
 fs.mkdirSync(snap, { recursive: true });
 for (const [srcRel, dstRel] of OVERLAY_MAP) {
-  const src = path.join(ROOT, srcRel);
   const dst = path.join(opts.enhancerDir, dstRel);
   if (fs.existsSync(dst)) fs.copyFileSync(dst, path.join(snap, path.basename(dstRel)));
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   const tmp = `${dst}.prism-tmp`;
-  fs.copyFileSync(src, tmp);
+  fs.writeFileSync(tmp, content(srcRel, opts.companions));
   fs.renameSync(tmp, dst);
   console.log(`Installed ${dstRel} (${sha256(dst).slice(0, 12)})`);
 }

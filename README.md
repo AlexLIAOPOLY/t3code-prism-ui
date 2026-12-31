@@ -6,6 +6,25 @@ Obsidian Prism / Antigravity-style composer **Context window** breakdown, **Thro
 
 ---
 
+## Quick start / 快速上手
+
+```bash
+git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
+cd t3code-prism-ui
+./install.sh /path/to/t3code-enhancer     # add --no-companions to skip the GPL companions
+# then rebuild/apply your t3code-enhancer bundle
+```
+
+需要 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer)、Node.js 18+、Python 3.9+。安装后在“设置 → 外观 → Prism”里调整。T3 或 enhancer 升级后重新运行同一条命令即可。卸载：`node scripts/install-overlay.mjs --enhancer-dir <dir> --restore` 和 `python3 server/install_service.py --uninstall`。
+
+Re-run the same command after upgrading T3 or the enhancer. If a future T3 changes its page structure, the card, pet and settings simply do not appear.
+
+### New chat card, companions and settings
+
+- Stats card on the new-chat screen (sessions, messages, tokens, streaks, models, heatmap), computed on your computer by `server/prism_stats.py`, which listens on `127.0.0.1` only and returns counts, never message text. Browsers on other devices cannot reach it.
+- Desk companions from [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi), GPL-3.0 (see `vendor/obsidian-prism/`). An install that includes them is covered by GPL-3.0; this repository's own code stays MIT.
+- Appearance settings: language, greeting, pet, colors, card content. Panels follow your theme, including its trim.
+
 ## Features (English)
 
 - **Context window card** (`src/usage-rings-ui.mjs`):

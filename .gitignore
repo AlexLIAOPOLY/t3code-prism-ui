@@ -5,3 +5,4 @@ node_modules/
 *.bak
 .prism-ui-backups/
 dist/
+__pycache__/
