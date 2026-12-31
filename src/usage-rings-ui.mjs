@@ -2811,7 +2811,7 @@ export function createUsageRingsRuntime(host) {
     detailsUseAtomValue = null,
     detailsProvidersAtom = null,
     detailsEmptyProviders = null,
-    preventDefault = (e) => e?.preventDefault?.(),
+    preventDefault = (e) => { if (e && e.pointerType !== "touch") e.preventDefault?.(); },
   } = host;
   // The details* bindings above (all optional) mirror the 0.1.17 host usage-details lookup: that component
   // no longer receives `providers` as a prop and reads filter(useAtomValue(providersValueAtom(env)), cwd)

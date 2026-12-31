@@ -356,3 +356,19 @@ test("cost label has no estimate markers and expired details windows are filtere
   });
   assert.equal(expiredOnly, null);
 });
+
+test("preventDefault skips touch pointers and preserves mouse pointers", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  const m = src.match(/preventDefault = (\([^)]*\) => [^,]+),/);
+  assert.ok(m, "preventDefault default handler not found");
+  const fn = new Function(`return (${m[1]});`)();
+  let mouseCalled = 0;
+  let touchCalled = 0;
+  fn({ pointerType: "mouse", preventDefault: () => { mouseCalled += 1; } });
+  fn({ pointerType: "touch", preventDefault: () => { touchCalled += 1; } });
+  fn({ preventDefault: () => { mouseCalled += 1; } });
+  fn(null);
+  assert.equal(mouseCalled, 2);
+  assert.equal(touchCalled, 0);
+});
