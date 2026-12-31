@@ -59,6 +59,10 @@ Then rebuild/apply your `t3code-enhancer` bundle as usual. Passing `--protect` w
 - **`/usage` 用量页优化**：兼容数值型时间戳 `resetsAt`，对未使用的满额窗口显示“满额（使用后计时）”，支持多账号推荐与响应式布局。
 - **独立 ASAR Import Map 刷新脚本**（`src/apply-prism-importmap.cjs`）：避免浏览器/桌面端缓存旧版 `ChatView` 或 `usagePagePreferences`。
 
+### 统计口径
+
+上下文优先使用当前提供方线程的有效读数。压缩完成后会排除压缩前的旧读数。只有可见消息或工具内容时，界面用 ≈ 标明估算，有历史却无法测量时显示“待上报”。未明确上报的预留空间不计入分类。轮次按有效用户消息去重，排除排队、回滚和压缩指令。窗口占用与累计处理量分开显示，缺少币种的费用不显示。
+
 ## License
 
 [MIT](./LICENSE)

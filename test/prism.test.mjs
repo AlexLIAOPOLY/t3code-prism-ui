@@ -248,3 +248,53 @@ test("/usage account grouping and recommendation with numeric epoch resetsAt", (
   assert.equal(groups[0].accounts.length, 2);
   assert.equal(recommendUsageAccount(groups[0].accounts, now)?.name, "c2");
 });
+
+test("zero snapshots, active context, compaction and missing reports", () => {
+  const usage={usedTokens:0,maxTokens:1000000};
+  const stats={activeProviderThreadId:"a",providerTurns:[
+    {id:"other",providerThreadId:"b",tokenUsage:{usedTokens:9999}},
+    {id:"a1",providerThreadId:"a",tokenUsage:{usedTokens:105,updatedAt:30}}],
+    turnItems:[{type:"assistant_message",text:"Hello",ordinal:1,providerThreadId:"a"}]};
+  const read=()=>ui.t3ContextBreakdownFrom({stats,usage});
+  assert.equal(read().usedTokens,105);
+  stats.turnItems.push({type:"compaction",status:"completed",completedAt:40,ordinal:2,afterTokenCount:73});
+  assert.equal(read().usedTokens,73);
+  stats.turnItems.push({type:"user_message",text:"hello again",ordinal:3});
+  assert.ok(read().usedTokens>0 && read().usedTokens<73);
+  assert.equal(read().source,"estimated");
+  assert.equal(read().reserveTokens,0);
+  stats.providerTurns[1].tokenUsage={usedTokens:215,updatedAt:44};
+  assert.equal(read().usedTokens,215);
+  assert.equal(read().totalTokens,null);
+  stats.turnItems=[]; stats.providerTurns=[];
+  stats.messages=[{id:"u",role:"user",text:"Some input",providerThreadId:"a"}];
+  assert.ok(read().usedTokens>0);
+  stats.messages=[]; stats.runs=[{id:"r",status:"running"}];
+  assert.equal(read().unknown,true);
+});
+test("queue, rollback, commands and repeated user ids do not inflate turns",()=>{
+  const runs=[{id:"r",status:"completed"},{id:"q",status:"queued"},{id:"b",status:"rolled_back"}];
+  const messages=["u","u","q","b","c"].map(id=>({role:"user",id,runId:id==="u"?"r":id,text:id==="c"?"/compact instructions":"x"}));
+  const stats={runs,messages,turnItems:[{type:"command_execution",runId:"b"}]};
+  const b=ui.t3ContextBreakdownFrom({stats});
+  assert.equal(b.turns,1);
+  assert.equal(b.toolSteps,0);
+});
+
+test("compaction without ordinals discards old content and stale snapshots", () => {
+  const stats = {turnItems:[
+    {type:"user_message",text:"old input".repeat(1000)},
+    {type:"compaction",status:"completed",completedAt:200,afterTokenCount:120}
+  ]};
+  const usage = {usedTokens:999,maxTokens:1000,updatedAt:100};
+  const read = () => ui.t3ContextBreakdownFrom({stats,usage});
+  assert.equal(read().usedTokens,120);
+  stats.turnItems.push({type:"assistant_message",text:"now"});
+  assert.ok(read().usedTokens < 10);
+  usage.usedTokens = 1024;
+  usage.updatedAt = 210;
+  usage.autoCompactThreshold = 800;
+  assert.equal(read().usedTokens,1024);
+  assert.equal(read().reserveTokens,0);
+  assert.equal(read().remainingTokens,0);
+});

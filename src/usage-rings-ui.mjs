@@ -2363,7 +2363,7 @@ const T3_CTX_CATEGORIES = [
   { key: "other", zh: "其他", en: "Other", color: "#94A3B8" },
 ];
 const T3_CTX_RESERVE_COLOR = "#64748B";
-const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2600, plugins: 120 };
+
 const T3_CTX_TOOL_TYPES = new Set([
   "command_execution",
   "file_change",
@@ -2438,8 +2438,10 @@ export function t3ResolveModelContextInfo(ringsCtx) {
   const names = [];
   if (matched) names.push(matched.name, matched.slug, matched.id, matched.shortName);
   names.push(activeModel);
-  let size = null;
+  let size = [matched?.contextWindowTokens, matched?.contextWindow, matched?.maxContextTokens]
+    .find(n => Number.isFinite(n) && n > 0) ?? null;
   for (const name of names) {
+    if (size !== null) break;
     const n = t3ParseContextWindowSize(typeof name === "string" ? name : "");
     if (n) { size = n; break; }
   }
@@ -2573,15 +2575,18 @@ export function t3ContextBreakdownFrom(input = {}) {
         ? stats.providerTurns
         : [];
     const activeProviderThreadId = proj?.thread?.activeProviderThreadId ?? stats?.activeProviderThreadId ?? null;
-    const items = rawItems.filter((it) => it && (!activeProviderThreadId || !it.providerThreadId || it.providerThreadId === activeProviderThreadId));
-    const providerTurns = rawProviderTurns.filter((t) => t && (!activeProviderThreadId || !t.providerThreadId || t.providerThreadId === activeProviderThreadId));
+    const rawRuns = proj?.runs ?? stats?.runs ?? [];
+    const rawMessages = proj?.messages ?? stats?.messages ?? [];
+    const excluded = new Set(rawRuns.filter(r => r.status === "rolled_back" || r.status === "queued" ||
+      (r.status === "cancelled" && !r.startedAt)).map(r => r.id).filter(Boolean));
+    const dropped = new Set((proj?.attempts ?? stats?.attempts ?? []).filter(a => excluded.has(a.runId)).map(a => a.id));
+    const retired = new Set(rawProviderTurns.filter(t => t?.promptDropped || dropped.has(t?.runAttemptId)).map(t => t.id));
+    const items = rawItems.filter((it) => it && !excluded.has(it.runId) && !retired.has(it.providerTurnId) && (!activeProviderThreadId || !it.providerThreadId || it.providerThreadId === activeProviderThreadId));
+    const providerTurns = rawProviderTurns.filter((t) => t && !retired.has(t.id) && (!activeProviderThreadId || !t.providerThreadId || t.providerThreadId === activeProviderThreadId));
 
     // Content before the latest compaction is no longer part of the live context.
-    let cutoff = null;
-    for (const it of items) {
-      if (it.type === "compaction" && it.status === "completed" && Number.isFinite(it.ordinal) && (cutoff === null || it.ordinal > cutoff)) cutoff = it.ordinal;
-    }
-    const liveItems = cutoff === null ? items : items.filter((it) => !Number.isFinite(it.ordinal) || it.ordinal >= cutoff);
+    const cutoff = items.findLastIndex(it => it.type === "compaction" && it.status === "completed");
+    const liveItems = cutoff < 0 ? items : items.slice(cutoff);
 
     const buckets = {};
     for (const cat of T3_CTX_CATEGORIES) buckets[cat.key] = 0;
@@ -2591,7 +2596,8 @@ export function t3ContextBreakdownFrom(input = {}) {
       if (n > 0) buckets[key] += n;
     };
 
-    let toolSteps = 0;
+    const toolSteps = new Set(rawItems.filter(it => it && T3_CTX_TOOL_TYPES.has(it.type) &&
+      !excluded.has(it.runId) && !retired.has(it.providerTurnId)).map(it => it.id ?? it)).size;
     for (const it of liveItems) {
       const type = String(it.type || "");
       if (type === "user_message" || type === "assistant_message") {
@@ -2602,7 +2608,6 @@ export function t3ContextBreakdownFrom(input = {}) {
       if (type === "reasoning") { add("other", typeof it.text === "string" ? it.text : ""); continue; }
       if (type === "todo_list") { add("other", t3Jsonish([it.explanation, it.steps])); continue; }
       if (type === "command_execution") {
-        toolSteps++;
         const cmd = `${it.input || ""} ${it.description || ""}`;
         const out = typeof it.output === "string" ? it.output : "";
         if (/(?:^|[^\w])(?:AGENTS?\.md|CLAUDE\.md|\.cursorrules|\.github\/copilot-instructions\.md|instructions\.md)(?:[^\w]|$)/i.test(cmd)
@@ -2619,7 +2624,6 @@ export function t3ContextBreakdownFrom(input = {}) {
         continue;
       }
       if (type === "dynamic_tool" || type === "dynamic_tool_call") {
-        toolSteps++;
         const name = String(it.toolName || "").toLowerCase();
         const payload = t3Jsonish([it.input, it.output]);
         if (/skill/.test(name)) add("skills", payload);
@@ -2629,27 +2633,22 @@ export function t3ContextBreakdownFrom(input = {}) {
         continue;
       }
       if (type === "mcp_tool_call") {
-        toolSteps++;
         add("mcp", t3Jsonish([it.toolName, it.input, it.output]));
         continue;
       }
       if (type === "collab_agent_tool_call") {
-        toolSteps++;
         add("subagents", t3Jsonish([it.toolName, it.input, it.output]));
         continue;
       }
       if (type === "subagent") {
-        toolSteps++;
         add("subagents", t3Jsonish([it.prompt, it.result, it.progress]));
         continue;
       }
       if (type === "file_change") {
-        toolSteps++;
         add("toolOutput", t3Jsonish([it.fileName, it.diffStr, it.oldStr, it.newStr, it.changes]));
         continue;
       }
       if (type === "file_search" || type === "web_search" || type === "image_view") {
-        toolSteps++;
         add("toolOutput", t3Jsonish(it.results || it.patterns || it.pattern || it.viewedImagePath || ""));
         continue;
       }
@@ -2664,69 +2663,53 @@ export function t3ContextBreakdownFrom(input = {}) {
     }
 
     const agg = t3AggregateTurnUsage(providerTurns, activeProviderThreadId, items);
-    const realUsed = usage && Number.isFinite(usage.usedTokens) && usage.usedTokens >= 0 ? usage.usedTokens : null;
+    // A zero ACP snapshot can mean "not measured". Never reuse another provider's
+    // usage, a cumulative turn total, or a snapshot from before compaction.
+    const barrier = liveItems.findLast(it => it.type === "compaction" && it.status === "completed");
+    const barrierMs = t3ParseTimestamp(barrier?.completedAt ?? barrier?.updatedAt);
+    const fresh = u => !barrier || (Number.isFinite(barrierMs) && t3ParseTimestamp(u?.updatedAt) >= barrierMs);
+    const active = proj?.providerThreads?.find(p => p.id === activeProviderThreadId);
+    const reported = [usage, ...providerTurns.map(t => t.tokenUsage),
+      active?.contextUsage && { ...active.contextUsage, updatedAt: active.contextUsage.updatedAt ?? active.updatedAt }]
+      .filter(u => Number.isFinite(u?.usedTokens) && u.usedTokens > 0 && fresh(u))
+      .sort((a,b) => (t3ParseTimestamp(b.updatedAt) || 0) - (t3ParseTimestamp(a.updatedAt) || 0))[0];
+    const isUser = m => m?.role === "user" && !m.delegatedCompletion && !m.notification &&
+      !excluded.has(m.runId) && !/^\/compact(?:\s|$)/i.test(String(m.text ?? "").trim());
+    const users = rawMessages.filter(isUser);
+    if (!liveItems.some(it => it.type === "user_message" || it.type === "assistant_message")) {
+      const runs = new Set(rawRuns.filter(r => r.providerThreadId === activeProviderThreadId).map(r => r.id));
+      for (const m of rawMessages) {
+        if (!isUser(m) && m?.role !== "assistant") continue;
+        if (excluded.has(m.runId) || (barrier && !(t3ParseTimestamp(m.createdAt) > barrierMs))) continue;
+        if (activeProviderThreadId && (m.providerThreadId ? m.providerThreadId !== activeProviderThreadId :
+            !runs.has(m.runId) && (proj?.providerThreads?.length > 1 || runs.size))) continue;
+        add("messages", m.text || "");
+      }
+    }
+    const hasContent = Object.values(buckets).some(n => n > 0);
+    const after = barrier?.afterTokenCount;
+    const compactCount = Number.isFinite(after) && after > 0 && liveItems.at(-1) === barrier ? after : null;
+    const realUsed = reported?.usedTokens ?? compactCount ??
+      (!hasContent && usage?.usedTokens === 0 ? 0 : null);
+    if (realUsed === null && !hasContent && !rawRuns.length && !providerTurns.length && !usage) return null;
     const usageMax = usage && Number.isFinite(usage.maxTokens) && usage.maxTokens > 0 ? usage.maxTokens : null;
     const modelInfo = t3ResolveModelContextInfo(ringsCtx);
-    const maxTokens = usageMax ?? modelInfo.maxTokens ?? null;
+    const maxTokens = (reported?.maxTokens > 0 ? reported.maxTokens : usageMax) ?? modelInfo.maxTokens ?? null;
 
-    // Baseline system overhead that never shows up in the visible conversation.
-    let estimated = { ...buckets };
-    for (const [key, value] of Object.entries(T3_CTX_SYSTEM_BASELINE)) {
-      estimated[key] = (estimated[key] || 0) + value;
+    // Only observed text is attributable. Unobserved tokens stay unclassified.
+    const estimated = { ...buckets };
+    const estSum = Object.values(estimated).reduce((a,b) => a+b,0);
+    const usedTokens = Math.round(realUsed ?? Math.min(maxTokens ?? Infinity, estSum));
+    if (estSum > usedTokens) {
+      for (const k of Object.keys(estimated)) estimated[k] = Math.floor(estimated[k] * usedTokens / estSum);
     }
-    let estSum = 0;
-    for (const cat of T3_CTX_CATEGORIES) estSum += estimated[cat.key] || 0;
-
-    const targetUsed = Math.max(0, realUsed ?? estSum);
-    if (targetUsed > 0 && estSum > 0 && Math.abs(targetUsed - estSum) > 1) {
-      if (estSum > targetUsed) {
-        const scale = targetUsed / estSum;
-        for (const cat of T3_CTX_CATEGORIES) estimated[cat.key] = Math.max(0, Math.round((estimated[cat.key] || 0) * scale));
-      } else {
-        const gap = targetUsed - estSum;
-        // Give invisible system overhead a bounded share first, then spread the
-        // rest across the visible categories by their estimated weight.
-        const sysAdd = Math.min(gap, Math.round(targetUsed * 0.15));
-        estimated.systemPrompt = Math.round((estimated.systemPrompt || 0) + sysAdd * 0.42);
-        estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
-        const rest = gap - sysAdd;
-        if (rest > 0) {
-          const visKeys = ["messages", "toolOutput", "skills", "rules", "subagents", "mcp", "plugins", "other"];
-          let visSum = 0;
-          for (const k of visKeys) visSum += estimated[k] || 0;
-          if (visSum > 0) {
-            for (const k of visKeys) estimated[k] = Math.round((estimated[k] || 0) + rest * ((estimated[k] || 0) / visSum));
-          } else {
-            estimated.messages = Math.round((estimated.messages || 0) + rest);
-          }
-        }
-      }
-    } else if (targetUsed > 0 && estSum === 0) {
-      estimated.systemPrompt = Math.round(targetUsed * 0.2);
-      estimated.systemTools = Math.round(targetUsed * 0.2);
-      estimated.messages = Math.max(0, targetUsed - estimated.systemPrompt - estimated.systemTools);
-    }
-
-    // Preserve reported usage even at 0% and 100%, including rounding residuals.
-    const usedTokens = Math.round(Math.min(maxTokens ?? Infinity, targetUsed));
-    const allocated = Object.values(estimated).reduce((a, b) => a + b, 0);
-    if (allocated && allocated !== usedTokens) {
-      for (const k of Object.keys(estimated)) estimated[k] = Math.floor(estimated[k] * usedTokens / allocated);
-      estimated.messages += usedTokens - Object.values(estimated).reduce((a,b) => a+b, 0);
-    }
-
-    const usedPercentage = maxTokens ? Math.min(100, (usedTokens / maxTokens) * 100) : null;
-    // Reserve used by auto-compaction: explicit threshold when known, 5% otherwise.
-    let reserveTokens = 0;
-    if (maxTokens) {
-      const threshold = Number.isFinite(usage?.autoCompactThreshold) && usage.autoCompactThreshold > 0 && usage.autoCompactThreshold < maxTokens
-        ? usage.autoCompactThreshold
-        : null;
-      reserveTokens = threshold !== null ? Math.max(0, Math.round(maxTokens - threshold)) : Math.round(maxTokens * 0.05);
-      if (reserveTokens > maxTokens * 0.5) reserveTokens = Math.round(maxTokens * 0.05);
-      reserveTokens = Math.min(reserveTokens, Math.max(0, maxTokens - usedTokens));
-    }
-    const remainingTokens = maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
+    estimated.other += usedTokens - Object.values(estimated).reduce((a,b) => a+b,0);
+    const unknown = !hasContent && !reported && !compactCount && (rawRuns.length || providerTurns.length || users.length || barrier);
+    const usedPercentage = !unknown && maxTokens ? Math.min(100, 100 * usedTokens / maxTokens) : null;
+    const threshold = usage?.autoCompactThreshold;
+    const reserveTokens = maxTokens && Number.isFinite(threshold) && threshold > 0 && threshold < maxTokens
+      ? Math.min(Math.max(0, maxTokens - usedTokens), Math.round(maxTokens - threshold)) : 0;
+    const remainingTokens = !unknown && maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
     const toPct = (tokens) => (maxTokens ? (tokens / maxTokens) * 100 : null);
 
     const slices = T3_CTX_CATEGORIES.map((cat) => {
@@ -2739,7 +2722,7 @@ export function t3ContextBreakdownFrom(input = {}) {
         tokens,
         pct: toPct(tokens),
       };
-    }).filter((s) => s.tokens > 0 || s.key === "messages" || s.key === "systemPrompt" || s.key === "systemTools");
+    }).filter((s) => s.tokens > 0);
     if (reserveTokens > 0) {
       slices.push({ key: "reserve", label: "Compaction reserve", labelZh: "压缩预留", color: T3_CTX_RESERVE_COLOR, tokens: reserveTokens, pct: toPct(reserveTokens) });
     }
@@ -2776,25 +2759,22 @@ export function t3ContextBreakdownFrom(input = {}) {
       };
     }
 
-    const rawRuns = Array.isArray(proj?.runs) ? proj.runs : Array.isArray(stats?.runs) ? stats.runs : [];
-    const rawMessages = Array.isArray(proj?.messages) ? proj.messages : Array.isArray(stats?.messages) ? stats.messages : [];
-    const userTurns = rawMessages.filter((m) => m && m.role === "user" && String(m.text || "").trim().toLowerCase() !== "/compact").length;
-    const validRuns = rawRuns.filter((r) => r && r.status !== "rolled_back" && !(r.status === "cancelled" && !r.startedAt)).length;
-    const allProviderTurns = rawProviderTurns.filter((t) => t && !t.promptDropped).length;
-    const turns = userTurns > 0
-      ? Math.max(userTurns, validRuns)
-      : (validRuns > 0 ? validRuns : (agg.completedTurns || allProviderTurns || null));
+    const ignored = new Set(rawMessages.filter(m => m.role === "user" && !isUser(m)).map(m => m.id));
+    const validRuns = rawRuns.filter(r => !excluded.has(r.id) && !ignored.has(r.userMessageId));
+    const turns = rawMessages.some(m => m.role === "user") ? new Set(users.map(m => m.id ?? m)).size
+      : validRuns.length || agg.completedTurns || null;
 
     const rawIoTotal = agg.ioTurns > 0 ? agg.ioInput + agg.ioOutput : null;
     const ioTotal = rawIoTotal !== null && (realUsed === null || rawIoTotal >= realUsed) ? rawIoTotal : null;
-    const usedSum = agg.usedTurns > 0 && (realUsed === null || agg.sumUsed >= realUsed) ? agg.sumUsed : null;
-    const topTotal = Number.isFinite(usage?.totalProcessedTokens) && usage.totalProcessedTokens > 0 ? usage.totalProcessedTokens : null;
-    const singleTurnReal = (turns === null || turns <= 1) && agg.suspectTurns === 0 && realUsed !== null && realUsed > 0 ? realUsed : null;
-    const totalTokens = topTotal ?? ioTotal ?? usedSum ?? singleTurnReal;
+    const topTotal = Number.isFinite(usage?.totalProcessedTokens) && usage.totalProcessedTokens > 0 &&
+      !(barrier && usage.totalProcessedTokens === barrier.beforeTokenCount) ? usage.totalProcessedTokens : null;
+    const totalTokens = topTotal ?? ioTotal;
+    const partialTotal = !topTotal && (agg.ioTurns < providerTurns.length ||
+      providerTurns.some(t => t.turnTokenUsage?.usageStatus !== "complete"));
     const ttftMs = t3EstimateTtftMs(providerTurns, activeProviderThreadId, items);
 
     const latestProviderTurn = providerTurns.findLast((t) => t && !t.promptDropped) ?? null;
-    const latestRun = rawRuns.findLast((r) => r && r.status !== "queued") ?? rawRuns.at(-1) ?? null;
+    const latestRun = validRuns.at(-1) ?? null;
     const timingSource = latestProviderTurn ?? latestRun;
     const rawStart = timingSource ? t3ParseTimestamp(timingSource.startedAt) : NaN;
     const rawEnd = timingSource ? t3ParseTimestamp(timingSource.completedAt) : NaN;
@@ -2812,10 +2792,11 @@ export function t3ContextBreakdownFrom(input = {}) {
       maxTokens,
       usedPercentage,
       modelName: modelInfo.modelName,
-      source: realUsed !== null && usageMax !== null ? "mixed" : "estimated",
+      source: realUsed !== null && (usageMax !== null || reported?.maxTokens > 0) ? "mixed" : "estimated",
       // Slice tokens are always derived (estimated, calibrated to the real total when present).
       estimated: true,
-      hasRealTotal: realUsed !== null,
+      hasRealTotal: !unknown && realUsed !== null,
+      unknown: !!unknown,
       slices,
       reserveTokens,
       remainingTokens,
@@ -2823,7 +2804,7 @@ export function t3ContextBreakdownFrom(input = {}) {
       agg,
       ttftMs,
       toolSteps,
-      totalTokens,
+      totalTokens, partialTotal,
       turns,
       messagesCount: rawMessages.length > 0 ? rawMessages.length : null,
       turnStartedAt,
@@ -2916,7 +2897,7 @@ export function t3PickUsageLimitResetAt(windows, now = Date.now()) {
 
 export function t3CompactQueued(stats) {
   return !!stats?.runs?.some(run => run.status === "queued" && run.userMessageId &&
-    stats.messages?.some(m => m.id === run.userMessageId && m.text?.trim().toLowerCase() === "/compact"));
+    stats.messages?.some(m => m.id === run.userMessageId && /^\/compact(?:\s|$)/i.test(m.text?.trim() ?? "")));
 }
 
 const T3_THRESHOLDS = [75, 80, 85, 90, 0];
@@ -3056,7 +3037,7 @@ export function createUsageRingsRuntime(host) {
     const turn =
       providerTurns.findLast(
         (item) => isRunning(item) && (activeProviderThreadId == null || item.providerThreadId === activeProviderThreadId)
-      ) ?? providerTurns.findLast(isRunning);
+      );
     if (!turn?.id) return null;
     const items = Array.isArray(turnItems) ? turnItems.filter((item) => item?.providerTurnId === turn.id) : [];
     return { turn, turnKey: turn.id, items };
@@ -3555,7 +3536,9 @@ export function createUsageRingsRuntime(host) {
 
   function t3FormatCost(cost) {
     if (!cost || typeof cost.amount !== "number" || !Number.isFinite(cost.amount) || cost.amount <= 0) return null;
-    const sym = !cost.currency || cost.currency === "USD" ? "$" : `${cost.currency} `;
+    if (!cost.currency) return null;
+    const sym = cost.currency === "USD" ? "$" : `${cost.currency} `;
+    if (cost.amount < 0.001) return "<" + sym + "0.001";
     const val = cost.amount < 1 ? cost.amount.toFixed(3) : cost.amount.toFixed(2);
     return `${sym}${val}`;
   }
@@ -3648,7 +3631,9 @@ export function createUsageRingsRuntime(host) {
     if (!Number.isFinite(pct)) return "—";
     const c = Math.max(0, Math.min(100, pct));
     if (c === 0) return "0%";
-    if (c >= 99.95) return "100%";
+    if (c < 0.1) return "<0.1%";
+    if (c === 100) return "100%";
+    if (c > 99.9) return ">99.9%";
     return Math.abs(c - Math.round(c)) < 0.05 ? `${Math.round(c)}%` : `${c.toFixed(1)}%`;
   }
 
@@ -3842,15 +3827,15 @@ export function createUsageRingsRuntime(host) {
     const missingHint = isZh ? "暂无数据" : "Unavailable";
     if (breakdown) {
       const b = breakdown;
-      const pctNow = b.usedPercentage ?? pct;
-      const pctText = t3FormatCtxPct(pctNow);
+      const pctNow = b.unknown ? null : b.usedPercentage ?? pct;
+      const pctText = b.unknown ? (isZh ? "待上报" : "Pending") : t3FormatCtxPct(pctNow);
       const usedLabel = formatCompactTokens(usedTokens);
       const maxLabel = maxT ? formatCompactTokens(maxT) : null;
       const cacheInfo = b.cache;
       const totalText = b.totalTokens != null ? formatCompactTokens(b.totalTokens) + " tok" : null;
       const tokensTitle = b.totalTokens?.toLocaleString(loc);
       const turnCount = b.turns;
-      const stepCount = usage?.toolUses ?? b.toolSteps;
+      const stepCount = b.toolSteps;
       const activityText = [
         turnCount !== null && turnCount !== undefined && turnCount > 0
           ? (isZh ? `${Number(turnCount).toLocaleString(loc)} 轮` : `${Number(turnCount).toLocaleString(loc)} ${Number(turnCount) === 1 ? "turn" : "turns"}`)
@@ -3860,7 +3845,7 @@ export function createUsageRingsRuntime(host) {
           : null,
       ].filter(Boolean).join(" · ") || null;
       const slices = Array.isArray(b.slices) ? b.slices : [];
-      const bandSlices = slices.filter((s) => s.key !== "free" && s.tokens > 0);
+      const bandSlices = slices.filter((s) => !["free","reserve"].includes(s.key) && s.tokens > 0);
       const statCell = (key, label, value, title) => jsxs("div", {
         className: "t3e-ctxwin-stat",
         "data-key": key,
@@ -3871,9 +3856,9 @@ export function createUsageRingsRuntime(host) {
         ],
       }, key);
       const statCells = [
-        ["activity", isZh ? "轮次与步骤" : "Turns & steps", activityText, undefined],
+        ["activity", isZh ? "已加载轮次与步骤" : "Loaded turns & steps", activityText, undefined],
         ["duration", isZh ? "本轮耗时" : "Turn duration", duration, undefined],
-        ["tokens", isZh ? "累计令牌" : "Total tokens", totalText, tokensTitle],
+        ["tokens", b.partialTotal ? (isZh ? "已记录令牌" : "Recorded tokens") : isZh ? "累计令牌" : "Total tokens", totalText, tokensTitle],
         ["cost", isZh ? "费用估算" : "Estimated cost", costStr, undefined],
       ].filter(([, , value]) => value !== null && value !== undefined);
 
@@ -3893,7 +3878,7 @@ export function createUsageRingsRuntime(host) {
                     style: pctNow !== null && pctNow >= 75 ? { color: t3ContextColor(pctNow) } : undefined,
                     children: [
                       pctText,
-                      jsx("span", { className: "t3e-ctxwin-used-sub", children: isZh ? " 已使用" : " used" }),
+                      jsx("span", { className: "t3e-ctxwin-used-sub", children: b.unknown ? null : isZh ? " 已使用" : " used" }),
                     ],
                   }),
                 ],
@@ -3903,13 +3888,13 @@ export function createUsageRingsRuntime(host) {
                 children: [
                   jsx("span", {
                     className: "t3e-ctxwin-counts",
-                    children: maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
+                    children: b.unknown ? maxLabel : maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
                   }),
-                  b.source === "estimated"
+                  b.estimated && !b.unknown
                     ? jsx("span", {
                         className: "t3e-ctxwin-badge",
                         title: isZh ? "估算值" : "Estimated",
-                        children: isZh ? "估算" : "est.",
+                        children: b.source === "estimated" ? (isZh ? "估算" : "est.") : (isZh ? "分类估算" : "est. split"),
                       })
                     : null,
                   b.modelName
@@ -3926,7 +3911,7 @@ export function createUsageRingsRuntime(host) {
                 "aria-label": isZh ? "上下文窗口占用" : "Context window usage",
                 "aria-valuemin": 0,
                 "aria-valuemax": 100,
-                "aria-valuenow": pctNow !== null ? Math.round(pctNow) : 0,
+                "aria-valuenow": pctNow ?? 0,
                 children: bandSlices.map((s) =>
                   jsx("span", {
                     className: "t3e-ctxwin-seg",
@@ -3958,7 +3943,7 @@ export function createUsageRingsRuntime(host) {
                     className: "t3e-ctxwin-pct",
                     children: s.pct === null || s.pct === undefined
                       ? "—"
-                      : `${s.pct >= 100 ? Math.round(s.pct) : s.pct === 0 ? "0" : s.pct.toFixed(1)}%`,
+                      : t3FormatCtxPct(s.pct),
                   }),
                 ],
               }, s.key)
@@ -4182,14 +4167,13 @@ export function createUsageRingsRuntime(host) {
     const tFn = useFormatMessage();
     const loc = useLocale();
     const n = e?.usage && typeof e.usage === "object" ? e.usage : null;
-    if (!n) return null;
-    const maxT = n.maxTokens != null && n.maxTokens > 0 ? n.maxTokens : null;
-    const pct =
-      maxT !== null && Number.isFinite(n.usedPercentage)
-        ? Math.round(Math.max(0, Math.min(100, n.usedPercentage)))
-        : null;
-    const usedLabel = formatCompactTokens(n.usedTokens);
-    const valStr = maxT === null ? usedLabel : `${usedLabel} / ${formatCompactTokens(maxT)}`;
+    const stats = useContext(T3ThreadStatsCtx);
+    const ringsCtx = useContext(T3RingsCtx);
+    const detail = useMemo(() => t3ContextBreakdownFrom({usage:n,stats,ringsCtx}), [n,stats,ringsCtx]);
+    if (!detail || detail.unknown) return null;
+    const pct = detail.usedPercentage;
+    const usedLabel = formatCompactTokens(detail.usedTokens);
+    const valStr = detail.maxTokens ? `${usedLabel} / ${formatCompactTokens(detail.maxTokens)}` : usedLabel;
     const col = pct === null ? "currentColor" : t3ContextColor(pct);
     const ringCol = pct !== null && col === "currentColor" ? T3_RING_ACCENT : col;
     return jsx(DetailsSection, {
@@ -4234,7 +4218,7 @@ export function createUsageRingsRuntime(host) {
                 ? jsx("span", {
                     className: "t3e-detail-ctx-pct shrink-0",
                     style: pct >= 75 ? { color: col } : undefined,
-                    children: `${pct}%`,
+                    children: (detail.source === "estimated" ? "≈" : "") + t3FormatCtxPct(pct),
                   })
                 : null,
             ],
@@ -5564,12 +5548,13 @@ export function createUsageRingsRuntime(host) {
     const speedText = displayRate !== null && Number.isFinite(displayRate) ? t3FormatSpeedValue(displayRate, loc, isLive) : null;
     const breakdown = useMemo(
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx }),
-      [usage, stats, ringsCtx]
+      [usage, stats, ringsCtx, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
     );
-    const control = useT3Compaction(ringsCtx?.compactBridge, usage, stats);
+    const control = useT3Compaction(ringsCtx?.compactBridge,
+      breakdown?.hasRealTotal && breakdown.usedTokens === usage?.usedTokens ? usage : null, stats);
     if (!usage && !breakdown && speedText === null) return null;
     const maxT = breakdown?.maxTokens ?? (usage && usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null);
-    const rawPct =
+    const rawPct = breakdown?.unknown ? null :
       breakdown?.usedPercentage ??
       (usage && maxT !== null && Number.isFinite(usage.usedPercentage)
         ? Math.max(0, Math.min(100, usage.usedPercentage))
@@ -5577,7 +5562,7 @@ export function createUsageRingsRuntime(host) {
     const pct = rawPct !== null ? rawPct : 0;
     const pctText = rawPct !== null ? t3FormatCtxPct(rawPct) : null;
     const usedText = breakdown ? formatCompactTokens(breakdown.usedTokens) : (usage ? formatCompactTokens(usage.usedTokens) : null);
-    const ctxSummary = pctText ?? usedText;
+    const ctxSummary = breakdown?.unknown ? (isZh ? "上下文" : "Context") : (breakdown?.source === "estimated" && pctText ? "≈" : "") + (pctText ?? usedText ?? "");
     const showLiveDot = isLive && !liveIdle;
     const ariaParts = [ctxSummary && (isZh ? `上下文 ${ctxSummary}` : `Context ${ctxSummary}`)].filter(Boolean);
     const col = rawPct !== null ? t3ContextColor(pct) : "currentColor";
