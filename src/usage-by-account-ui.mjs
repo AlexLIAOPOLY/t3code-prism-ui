@@ -253,7 +253,7 @@ export function createUsageByAccountRuntime({ jsx, originalLimits, instanceLabel
         }),
         window && jsx("div", {
           className: "t3e-limits-meta",
-          children: duration ? `${duration}后重置` : resetTime(window.resetsAt) === null ? (remaining >= 100 ? "满额（使用后计时）" : "重置时间未知") : "等待刷新",
+          children: duration ? `${duration}后重置` : resetTime(window.resetsAt) === null ? (Number(remaining.toFixed(1)) >= 100 ? "满额（使用后计时）" : "重置时间未知") : "等待刷新",
         }),
       ],
     }, key);

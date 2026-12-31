@@ -372,3 +372,32 @@ test("preventDefault skips touch pointers and preserves mouse pointers", async (
   assert.equal(mouseCalled, 2);
   assert.equal(touchCalled, 0);
 });
+
+test("usage-by-account labels 99.96% remaining (rounded 100%) without reset as full", async () => {
+  const { createUsageByAccountRuntime } = await import("../src/usage-by-account-ui.mjs");
+  const jsx = (type, props) => ({ type, props });
+  const Comp = createUsageByAccountRuntime({
+    jsx,
+    originalLimits: () => null,
+    instanceLabel: (p) => p.displayName || p.instanceId,
+    usageProviders: { codex: { driverKind: "codex", label: "Codex", color: "#10a37f" } },
+  });
+  const presentations = new Map([["env1", {
+    entry: { target: { label: "Local" } },
+    serverConfig: {
+      providers: [{
+        instanceId: "codex1",
+        driver: "codex",
+        displayName: "Acc",
+        enabled: true,
+        usageLimits: {
+          windows: [{ id: "five_hour", kind: "session", label: "5h", windowDurationMins: 300, usedPercent: 0.04, resetsAt: null }],
+        },
+      }],
+    },
+  }]]);
+  const tree = Comp({ presentations, now: Date.now() });
+  const text = JSON.stringify(tree);
+  assert.match(text, /满额（使用后计时）/);
+  assert.doesNotMatch(text, /重置时间未知/);
+});
