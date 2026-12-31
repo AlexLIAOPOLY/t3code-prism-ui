@@ -3865,8 +3865,14 @@ export function createUsageRingsRuntime(host) {
             ] }),
             maxT && !b.unknown ? jsx("div", { className:"t3e-ctxwin-bar", role:"meter",
               "aria-label":exact, "aria-valuemin":0, "aria-valuemax":maxT, "aria-valuenow":usedTokens,
-              children:slices.filter(s => s.key !== "free" && s.key !== "reserve" && s.tokens > 0).map(s =>
-                jsx("span", { title:caption(s), style:{ width:s.pct+"%",backgroundColor:s.color } },s.key)) }) : null,
+              // Token composition (cached/new/output) is not a category: reusing its colors
+              // would read as "System tools" or "Messages" in the legend below.
+              children:(slices.some(s => ["new","cached","input","output","reasoning","used"].includes(s.key))
+                ? [{ key:"used", pct:100 * usedTokens / maxT, color:"color-mix(in srgb,var(--foreground) 45%,transparent)",
+                     title:exact }]
+                : slices.filter(s => s.key !== "free" && s.key !== "reserve" && s.tokens > 0)
+                    .map(s => ({ key:s.key, pct:s.pct, color:s.color, title:caption(s) }))
+              ).map(s => jsx("span", { title:s.title, style:{ width:s.pct+"%",backgroundColor:s.color } },s.key)) }) : null,
           ] }),
           jsx("div", { className:"t3e-ctxwin-list",
             children:overview.map(s => {
