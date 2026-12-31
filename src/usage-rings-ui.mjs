@@ -7422,12 +7422,12 @@ export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
   petSize:"m", petMotion:true, petWhere:"all",
   greeting:"default", name:"", petName:"", petTalk:true, petHex:"#e0785a", petPos:-1,
-  heatmap:true, footer:true,
+  heatmap:true, footer:true, lang:"auto",
 });
 const T3_LANDING_CHOICES = {
   range:["all","30d","7d"], heat:["theme","blue","green","orange","purple"],
   petKind:["crab","cat","dog","bunny","penguin","ghost","robot"],
-  petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"],
+  petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"], lang:["auto","zh","en"],
   petSize:["s","m","l"], petWhere:["all","new"],
 };
 const T3_LANDING_KEY = "t3e-prism-landing";
@@ -7611,6 +7611,7 @@ const T3_LANDING_CSS = `
 `;
 
 const T3_PREF_ROWS = [
+  ["lang","Language","语言","For the card, pet and these settings","卡片、桌宠和本区设置的语言",[["auto","Auto","跟随应用"],["zh","中文","中文"],["en","English","English"]]],
   ["greeting","New chat greeting","新会话问候语","By time of day, with your name","按时间问好，带上你的称呼",[["default","Original","原样"],["time","By time","按时间"],["off","Hidden","隐藏"]]],
   ["name","Your name","你的称呼","Used in the greeting and by the pet","用在问候语和桌宠对话里","text"],
   ["card","New chat stats card","新会话统计卡片","Activity on this computer","这台电脑上的使用记录",[[true,"On","开"],[false,"Off","关"]]],
@@ -7637,7 +7638,7 @@ export function t3StartLanding(win = globalThis.window) {
   let drag = null, sayUntil = 0, sayIndex = 0;
   const load = () => { try { settings = t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)); } catch { settings = t3LandingSettings(); } };
   load();
-  const zh = () => String(doc.documentElement.lang || "").toLowerCase().startsWith("zh");
+  const zh = () => settings.lang === "auto" ? String(doc.documentElement.lang || "").toLowerCase().startsWith("zh") : settings.lang === "zh";
   const t = (en,cn) => zh() ? cn : en;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const save = (key,value) => {
@@ -7837,7 +7838,8 @@ export function t3StartLanding(win = globalThis.window) {
       if (showCard) {
         draw();
         card.hidden = false;
-        const width = Math.min(560, shell.width), room = stack.top - hero.bottom - 24;
+        const width = Math.min(560, shell.width);
+        const room = stack.top - hero.bottom - 24 - (settings.pet ? 7*({ s:3, m:4, l:5 }[settings.petSize]) : 0);
         card.style.width = width+"px";
         card.style.left = Math.round(shell.left + (shell.width-width)/2)+"px";
         card.style.transform = "";
@@ -7862,7 +7864,7 @@ export function t3StartLanding(win = globalThis.window) {
       pet.style.color = petColor();
       Object.assign(pet.style,{ width:w+"px", height:h+"px", left:Math.round((drag?.moved && !drag.done ? drag.pos : settings.petPos) >= 0
         ? shell.left + (drag?.moved && !drag.done ? drag.pos : settings.petPos) * (shell.width - w)
-        : shell.right - w - 28)+"px", top:Math.round(shell.top - h + 1)+"px" });
+        : shell.right - w - 28)+"px", top:Math.round(stack.top - h + 1)+"px" });
       pet.toggleAttribute("data-motion",settings.petMotion);
       const now = Date.now();
       const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
