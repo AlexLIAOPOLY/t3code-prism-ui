@@ -21,7 +21,7 @@ const MARKER_UPDATES = [
   [/T3_USAGE_BY_ACCOUNT_V\d+/g, "T3_USAGE_BY_ACCOUNT_V4"],
 ];
 
-const RIG = path.join(ROOT, "vendor", "obsidian-prism", "dual-mascot-rig.js");
+const VENDOR = [["t3PrismRig", "dual-mascot-rig.js"], ["t3PrismRipple", "ripple-core.js"], ["t3PrismCaret", "smooth-caret.js"]];
 const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian-prism) ----\n";
 const END = "// ---- vendor:obsidian-prism end ----\n";
 const MARK = "// ---- Landing stats card";
@@ -31,10 +31,11 @@ const MARK = "// ---- Landing stats card";
 function content(srcRel, companions) {
   const text = fs.readFileSync(path.join(ROOT, srcRel), "utf8");
   if (!companions || !srcRel.endsWith("usage-rings-ui.mjs")) return Buffer.from(text);
-  const rig = fs.readFileSync(RIG, "utf8").replace(/^\uFEFF/, "");
+  const block = VENDOR.map(([name, file]) => "var " + name + " = (function () {\nconst module = { exports: {} };\n" +
+    fs.readFileSync(path.join(ROOT, "vendor", "obsidian-prism", file), "utf8").replace(/^\uFEFF/, "") +
+    "\nreturn module.exports;\n})();\n").join("");
   const at = text.indexOf(MARK);
-  return Buffer.from(text.slice(0, at) + BEGIN + "var t3PrismRig = (function () {\nconst module = { exports: {} };\n" +
-    rig + "\nreturn module.exports;\n})();\n" + END + text.slice(at));
+  return Buffer.from(text.slice(0, at) + BEGIN + block + END + text.slice(at));
 }
 
 function sha256(filePath) {

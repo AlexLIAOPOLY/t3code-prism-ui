@@ -7808,7 +7808,7 @@ export function t3StartLanding(win = globalThis.window) {
   };
   const drawPrefs = () => {
     const onPage = win.location.pathname.endsWith("/settings/appearance");
-    let box = doc.querySelector(".t3e-prefs");
+    let box = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
     if (!onPage) { box?.remove(); return; }
     // The settings screen may itself be a dialog, with the chat header still behind it.
     const all = [...doc.querySelectorAll("h2")].filter(h => !h.closest(".t3e-prefs"));
@@ -7952,4 +7952,286 @@ export function t3StartLanding(win = globalThis.window) {
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
     ["t3code://app","http://127.0.0.1:3773","http://localhost:3773"].includes(window.location.protocol+"//"+window.location.host)) {
   try { t3StartLanding(window); } catch {}
+}
+
+// ---- Extras: effects and appearance (all off by default) ----
+export const T3_EXTRA_DEFAULTS = Object.freeze({
+  glow:"off", caret:false, quote:false, chatFont:"default", codeFont:"default",
+  corners:"default", bubble:"default", wallDim:60, wallpaper:"", css:"",
+});
+const T3_EXTRA_CHOICES = {
+  glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
+  codeFont:["default","menlo","monaco","jetbrains","fira"], corners:["default","sharp","soft","round"],
+  bubble:["default","outline","tint","plain"],
+};
+const T3_EXTRA_KEY = "t3e-prism-extras";
+const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
+  mono:'ui-monospace,Menlo,monospace', system:'-apple-system,"PingFang SC",sans-serif' };
+const T3_CODE_FONTS = { menlo:"Menlo,monospace", monaco:"Monaco,Menlo,monospace", jetbrains:'"JetBrains Mono",Menlo,monospace', fira:'"Fira Code",Menlo,monospace' };
+
+export function t3ExtraSettings(raw) {
+  const out = { ...T3_EXTRA_DEFAULTS };
+  let data;
+  try { data = JSON.parse(raw); } catch { return out; }
+  for (const [k,v] of Object.entries(data ?? {})) {
+    if (!(k in out)) continue;
+    const ok = T3_EXTRA_CHOICES[k] ? T3_EXTRA_CHOICES[k].includes(v)
+      : k === "wallDim" ? Number.isInteger(v) && v >= 0 && v <= 95
+      : k === "wallpaper" ? typeof v === "string" && (v === "" || /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)) && v.length < 4_000_000
+      : k === "css" ? typeof v === "string" && v.length <= 8000
+      : typeof v === "boolean";
+    if (ok) out[k] = v;
+  }
+  return out;
+}
+
+export function t3ExtraCss(s) {
+  const css = [], msg = "[data-message-role]";
+  if (T3_CHAT_FONTS[s.chatFont]) css.push(`${msg},[data-chat-composer-form] [contenteditable]{font-family:${T3_CHAT_FONTS[s.chatFont]}!important}`);
+  if (T3_CODE_FONTS[s.codeFont]) css.push(`:root{--font-mono:${T3_CODE_FONTS[s.codeFont]}!important}pre,code{font-family:${T3_CODE_FONTS[s.codeFont]}!important}`);
+  const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
+  if (radius) css.push(`:root{--radius:${radius}!important}`);
+  const bubble = '[data-message-role="user"] [data-user-message-bubble],[data-message-role="user"] .rounded-2xl';
+  if (s.bubble === "outline") css.push(`${bubble}{background:transparent!important;border:1px solid var(--border)!important}`);
+  if (s.bubble === "tint") css.push(`${bubble}{background:color-mix(in srgb,var(--primary) 16%,var(--background))!important}`);
+  if (s.bubble === "plain") css.push(`${bubble}{background:transparent!important;border-color:transparent!important;box-shadow:none!important}`);
+  // The picture sits above the theme's own art with adjustable transparency and
+  // never takes clicks, so theme decorations stay visible around it.
+  if (s.wallpaper) css.push(`.t3e-wall{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("${s.wallpaper}") center/cover no-repeat;opacity:${(100 - s.wallDim) / 400}}`);
+  if (s.css) css.push(s.css);
+  return css.join("\n");
+}
+
+export const t3QuoteText = selection => {
+  const text = String(selection ?? "").trim().slice(0,4000);
+  return text ? text.split("\n").map(line => "> " + line).join("\n") + "\n" : "";
+};
+
+const T3_EXTRA_STYLE = `
+.t3e-glow{position:fixed;pointer-events:none;z-index:0;opacity:.95;-webkit-mask-image:radial-gradient(50% 58% at 50% 70%,#000 60%,transparent 100%);mask-image:radial-gradient(50% 58% at 50% 70%,#000 60%,transparent 100%)}
+.ag-cs-smooth-caret{position:absolute;inset:0 auto auto 0;width:2px;height:20px;border-radius:1px;contain:layout style;will-change:transform,opacity;background:var(--primary);box-shadow:0 0 6px color-mix(in srgb,var(--primary) 55%,#0000);pointer-events:none;z-index:12;opacity:0;visibility:hidden;transition:transform 55ms ease,opacity 70ms ease}
+.ag-cs-smooth-caret[data-ag-cs-caret-visible="1"]{opacity:1;visibility:visible;animation:t3e-caret 1.05s step-end infinite}
+.ag-cs-smooth-caret[data-ag-cs-caret-visible="1"][data-ag-cs-caret-typing="1"]{animation:none}
+[contenteditable="true"][data-ag-cs-smooth-caret="1"]{caret-color:#0000!important}
+[data-ag-cs-caret-host="1"]{position:relative!important}
+@keyframes t3e-caret{50%{opacity:0}}
+.t3e-quote{position:fixed;z-index:8;font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer;box-shadow:0 6px 20px #0003}
+.t3e-prefs textarea{width:100%;min-height:72px;font:12px var(--font-mono);color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px}
+.t3e-prefs input[type=range]{width:160px;accent-color:var(--primary)}
+`;
+
+const T3_EXTRA_ROWS = [
+  ["glow","Aura","光晕","A soft glow behind the message box (Obsidian Prism)","输入框后的柔光（Obsidian Prism）",[["off","Off","关"],["running","While replying","回复时"],["always","Always","一直"]]],
+  ["caret","Smooth caret","顺滑光标","Gliding text cursor in the message box","输入框里滑动的文字光标",[[true,"On","开"],[false,"Off","关"]]],
+  ["quote","Quote selection","划词引用","Select text in a chat to quote it into your message","在对话里选中文字，一键引用到输入框",[[true,"On","开"],[false,"Off","关"]]],
+  ["chatFont","Chat font","对话字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["mono","Mono","等宽"]]],
+  ["codeFont","Code font","代码字体","Uses the font if it is installed","需本机已安装该字体",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"]]],
+  ["corners","Corners","圆角","","",[["default","Theme","主题"],["sharp","Sharp","直角"],["soft","Soft","柔和"],["round","Round","圆润"]]],
+  ["bubble","Your messages","我的气泡","","",[["default","Theme","主题"],["outline","Outline","描边"],["tint","Tint","淡彩"],["plain","Plain","无框"]]],
+];
+
+export function t3StartExtras(win = globalThis.window) {
+  const doc = win?.document;
+  if (!doc?.body || win.__t3ePrismExtras) return null;
+  win.__t3ePrismExtras = true;
+  let s;
+  const load = () => { try { s = t3ExtraSettings(win.localStorage.getItem(T3_EXTRA_KEY)); } catch { s = t3ExtraSettings(); } };
+  load();
+  const zh = () => {
+    let lang = "auto";
+    try { lang = t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)).lang; } catch {}
+    return lang === "auto" ? String(doc.documentElement.lang || "").toLowerCase().startsWith("zh") : lang === "zh";
+  };
+  const t = (en,cn) => zh() ? cn : en;
+  const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const base = el("style"); base.textContent = T3_EXTRA_STYLE;
+  const custom = el("style"); doc.head.append(base,custom);
+  // A real element, so a theme's own body pseudo elements are never replaced.
+  const wall = el("div","t3e-wall"); wall.setAttribute("aria-hidden","true"); doc.body.append(wall);
+  const apply = () => { const css = t3ExtraCss(s); if (custom.textContent !== css) custom.textContent = css; };
+  const save = (key,value) => {
+    s = { ...s, [key]:value };
+    let stored = true;
+    try { win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(s)); } catch { stored = false; }
+    apply(); tick();
+    return stored;
+  };
+  const button = (label,pressed,onClick) => { const b = el("button","",label); b.type = "button"; b.setAttribute("aria-pressed",String(pressed)); b.addEventListener("click",onClick); return b; };
+
+  // Aura: Obsidian Prism's glow renderer on one canvas behind the composer.
+  let canvas = null, glow = null, frame = 0, drawnAt = 0, box = null;
+  const dropGlow = () => { win.cancelAnimationFrame?.(frame); frame = 0; try { glow?.dispose?.(); } catch {} canvas?.remove(); canvas = glow = null; };
+  const paint = now => {
+    frame = 0;
+    if (!glow || !box) return;
+    if (!doc.hidden && now - drawnAt >= 33) {
+      drawnAt = now;
+      const dark = doc.documentElement.classList.contains("dark");
+      const still = Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+      const extra = { reach:0.5, prism:0.2, surge:box.working ? 0.35 : 0, speed:box.working ? 0.6 : 0.15, semantic:"none", ambientIntensity:1, still, conv:true };
+      try { still ? glow.drawStaticSnapshot?.(now,dark,0.5,extra) : glow.draw?.(now,dark,box.working ? 0.75 : 0.45,extra); } catch {}
+      if (still) return;
+    }
+    frame = win.requestAnimationFrame(paint);
+  };
+  const showGlow = (rect,working) => {
+    const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
+    if (!core?.mountBrandHorizonGlow) return;
+    const width = Math.round(rect.width + 440), height = 280;
+    if (!canvas) {
+      canvas = el("canvas","t3e-glow"); canvas.setAttribute("aria-hidden","true"); doc.body.append(canvas);
+      glow = core.mountBrandHorizonGlow(canvas,{ prefer2D:true, width, height });
+    }
+    Object.assign(canvas.style,{ left:Math.round(rect.left - 220)+"px", top:Math.round(rect.bottom - height*0.72)+"px", width:width+"px", height:height+"px" });
+    if (box?.width !== width) { canvas.width = width; canvas.height = height; glow.resize?.(width,height); }
+    box = { width, working };
+    if (!frame) frame = win.requestAnimationFrame(paint);
+  };
+
+  // Smooth caret: Obsidian Prism's engine, pointed at T3's composer.
+  let caret = null, unbind = [];
+  const dropCaret = () => {
+    unbind.forEach(f => f()); unbind = [];
+    try { caret?.dispose?.(); } catch {} caret = null;
+    doc.querySelectorAll(".ag-cs-smooth-caret").forEach(n => n.remove());
+    for (const a of ["data-ag-cs-smooth-caret","data-ag-cs-caret-host"]) doc.querySelectorAll("["+a+"]").forEach(n => n.removeAttribute(a));
+  };
+  const showCaret = shell => {
+    const api = typeof t3PrismCaret !== "undefined" ? t3PrismCaret : null;
+    if (!api?.createSmoothCaretController) return;
+    shell.setAttribute("data-testid","agent-input-box");
+    if (caret) return;
+    caret = api.createSmoothCaretController({ isDestroyed:() => false, isEnabled:() => s.caret,
+      setAttrIfChanged:(n,a,v) => { if (n && n.getAttribute(a) !== String(v)) n.setAttribute(a,v); }, runGuardedMut:f => f() });
+    const move = typing => () => caret?.queue?.(typing,false,false,!typing);
+    for (const [type,typing] of [["input",true],["selectionchange",false],["scroll",false],["focusin",false],["focusout",false],["compositionupdate",true]]) {
+      const f = move(typing); doc.addEventListener(type,f,true); unbind.push(() => doc.removeEventListener(type,f,true));
+    }
+    move(false)();
+  };
+
+  // Quote selection into the composer.
+  const quote = el("button","t3e-quote"); quote.type = "button"; quote.hidden = true; doc.body.append(quote);
+  let quoted = "";
+  const offerQuote = () => {
+    const sel = win.getSelection?.();
+    const node = sel?.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).commonAncestorContainer : null;
+    const inChat = node && (node.nodeType === 1 ? node : node.parentElement)?.closest("[data-message-role]");
+    quoted = s.quote && inChat ? t3QuoteText(sel.toString()) : "";
+    quote.hidden = !quoted;
+    if (!quoted) return;
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    quote.textContent = t("Quote","引用");
+    quote.style.left = Math.round(Math.max(8,Math.min(win.innerWidth-80,r.left + r.width/2 - 28)))+"px";
+    quote.style.top = Math.round(Math.max(8,r.top - 34))+"px";
+  };
+  quote.addEventListener("pointerdown",e => e.preventDefault());
+  quote.addEventListener("click",() => {
+    const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
+    if (!editor || !quoted) return;
+    editor.focus();
+    const sel = win.getSelection(); sel.selectAllChildren(editor); sel.collapseToEnd();
+    // A paste event lets the editor keep its own document model in step.
+    const data = new win.DataTransfer(); data.setData("text/plain",quoted);
+    const handled = !editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }));
+    if (!handled) doc.execCommand?.("insertText",false,quoted);
+    quote.hidden = true;
+  });
+  const onUp = () => win.setTimeout(offerQuote,0);
+  doc.addEventListener("pointerup",onUp,true);
+  doc.addEventListener("keyup",onUp,true);
+
+  const drawPrefs = () => {
+    const prism = doc.querySelector(".t3e-prefs");
+    let own = doc.querySelector(".t3e-prefs-extra");
+    if (!prism) { own?.remove(); return; }
+    const signature = JSON.stringify([s.glow,s.caret,s.quote,s.chatFont,s.codeFont,s.corners,s.bubble,s.wallDim,Boolean(s.wallpaper),zh()]);
+    if (own && own.previousElementSibling === prism && own.dataset.sig === signature) return;
+    if (own && own.contains(doc.activeElement) && doc.activeElement.tagName === "TEXTAREA") return;
+    const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
+    own?.remove();
+    // A sibling section, so the main block can redraw without dropping this one.
+    own = el("section","t3e-prefs t3e-prefs-extra"); own.dataset.sig = signature;
+    const rows = el("div","t3e-prefs-box");
+    const row = (en,cn,hintEn,hintCn) => {
+      const r = el("div","t3e-prefs-row"), label = el("div"); label.append(doc.createTextNode(t(en,cn)));
+      if (hintEn) label.append(el("small","",t(hintEn,hintCn)));
+      r.append(label); rows.append(r); return r;
+    };
+    for (const [key,en,cn,hintEn,hintCn,choices] of T3_EXTRA_ROWS) {
+      const group = el("div","t3e-prefs-group"); group.setAttribute("role","group"); group.setAttribute("aria-label",t(en,cn));
+      for (const [value,a,b] of choices) { const c = button(t(a,b),s[key] === value,() => save(key,value)); c.dataset.pref = key+":"+value; group.append(c); }
+      row(en,cn,hintEn,hintCn).append(group);
+    }
+    const wall = row("Wallpaper","壁纸","Your picture, kept on this device. Theme decorations stay.","图片只存在本机，主题装饰保留");
+    const controls = el("div","t3e-prefs-group");
+    const file = el("input"); file.type = "file"; file.accept = "image/png,image/jpeg,image/webp,image/gif"; file.hidden = true;
+    file.addEventListener("change",() => {
+      const picked = file.files?.[0]; if (!picked) return;
+      const reader = new win.FileReader();
+      reader.onload = () => {
+        const valid = t3ExtraSettings(JSON.stringify({ wallpaper:reader.result })).wallpaper;
+        if (!valid || !save("wallpaper",valid)) { save("wallpaper",""); win.alert(t("That picture is too large. Use one under 2 MB.","图片太大，请用 2 MB 以内的。")); }
+      };
+      reader.readAsDataURL(picked);
+    });
+    controls.append(button(t("Choose…","选择…"),false,() => file.click()), button(t("Remove","移除"),false,() => save("wallpaper","")), file);
+    wall.append(controls);
+    if (s.wallpaper) {
+      const range = el("input"); range.type = "range"; range.min = 0; range.max = 95; range.value = s.wallDim; range.dataset.pref = "wallDim";
+      range.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
+      range.addEventListener("change",() => save("wallDim",Number(range.value)));
+      row("Dimming","淡化").append(range);
+    }
+    const css = row("Custom CSS","自定义 CSS","Applied only on this device","仅在本机生效");
+    const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
+    area.addEventListener("change",() => save("css",area.value));
+    css.append(area);
+    const share = row("Settings file","设置文件","Move your Prism settings to another computer","把 Prism 设置带到另一台电脑");
+    const io = el("div","t3e-prefs-group");
+    const load2 = el("input"); load2.type = "file"; load2.accept = "application/json"; load2.hidden = true;
+    load2.addEventListener("change",async () => {
+      try {
+        const data = JSON.parse(await load2.files[0].text());
+        win.localStorage.setItem(T3_LANDING_KEY, JSON.stringify(t3LandingSettings(JSON.stringify(data.prism))));
+        win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(t3ExtraSettings(JSON.stringify(data.extras))));
+        win.location.reload();
+      } catch { win.alert(t("That file is not a Prism settings file.","这不是 Prism 设置文件。")); }
+    });
+    io.append(button(t("Export","导出"),false,() => {
+      const blob = new win.Blob([JSON.stringify({ prism:t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)), extras:s },null,2)],{ type:"application/json" });
+      const a = el("a"); a.href = win.URL.createObjectURL(blob); a.download = "prism-settings.json"; a.click();
+      win.setTimeout(() => win.URL.revokeObjectURL(a.href),1000);
+    }), button(t("Import","导入"),false,() => load2.click()), load2,
+      button(t("Restore extras","恢复默认"),false,() => { s = { ...T3_EXTRA_DEFAULTS }; save("css",""); }));
+    share.append(io);
+    own.append(el("h2","",t("Prism extras","Prism 扩展")), rows);
+    prism.after(own);
+    if (focused) own.querySelector('[data-pref="'+focused+'"]')?.focus();
+  };
+
+  const tick = () => {
+    try {
+      drawPrefs();
+      const form = doc.querySelector("[data-chat-composer-form]");
+      const shell = form?.closest('[data-slot="composer-shell"]') ?? form?.querySelector('[data-slot="composer-shell"]') ?? form;
+      const rect = shell?.getBoundingClientRect();
+      const blocked = doc.hidden || [...doc.querySelectorAll('[role=dialog],[role=alertdialog]')].some(n => n.getBoundingClientRect().width > 0);
+      const working = Boolean(form?.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
+      if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working))) showGlow(rect,working); else if (canvas) dropGlow();
+      if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
+      if (!s.quote) quote.hidden = true;
+    } catch { try { dropGlow(); dropCaret(); } catch {} }
+  };
+
+  apply();
+  win.addEventListener("storage",e => { if (e.key === T3_EXTRA_KEY) { load(); apply(); tick(); } });
+  const timer = win.setInterval(tick,400);
+  tick();
+  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); base.remove(); custom.remove(); wall.remove(); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
+}
+
+if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
+    ["t3code://app","http://127.0.0.1:3773","http://localhost:3773"].includes(window.location.protocol+"//"+window.location.host)) {
+  try { t3StartExtras(window); } catch {}
 }

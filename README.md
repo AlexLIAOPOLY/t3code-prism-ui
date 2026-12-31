@@ -24,6 +24,8 @@ Re-run the same command after upgrading T3 or the enhancer. If a future T3 chang
 - Stats card on the new-chat screen (sessions, messages, tokens, streaks, models, heatmap), computed on your computer by `server/prism_stats.py`, which listens on `127.0.0.1` only and returns counts, never message text. Browsers on other devices cannot reach it.
 - Desk companions from [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi), GPL-3.0 (see `vendor/obsidian-prism/`). An install that includes them is covered by GPL-3.0; this repository's own code stays MIT.
 - Appearance settings: language, greeting, pet, colors, card content. Panels follow your theme, including its trim.
+- Extras, all off by default: Obsidian Prism aura and smooth caret, quote-a-selection, chat and code fonts, corner and bubble styles, wallpaper, custom CSS, settings export and import.
+- Not ported: Obsidian Prism features tied to Antigravity (theme gallery, model picker, workbench, built-in browser) and features that send chat text to another service (thought translation, prompt enhancer).
 
 ## Features (English)
 
