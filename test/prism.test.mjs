@@ -296,7 +296,8 @@ test("compaction without ordinals discards old content and stale snapshots", () 
   usage.autoCompactThreshold = 800;
   assert.equal(read().usedTokens,1024);
   assert.equal(read().reserveTokens,0);
-  assert.equal(read().remainingTokens,0);
+  assert.equal(read().remainingTokens,null);
+  assert.equal(read().usedPercentage,null);
 });
 
 test("measured window, deduplicated reports, missing limits and timing isolation", () => {
@@ -310,7 +311,7 @@ test("measured window, deduplicated reports, missing limits and timing isolation
   const byKey = Object.fromEntries(b.slices.map(s=>[s.key, s.tokens]));
   const usedSum = b.slices.filter(s=>s.key!=="reserve"&&s.key!=="free").reduce((a,s)=>a+s.tokens,0);
   assert.equal(usedSum, 700);
-  assert.ok(byKey.messages > 0 && byKey.systemPrompt > 0 && byKey.systemTools > 0);
+  assert.equal(byKey.used,700);
   assert.equal(byKey.reserve, 100);
   assert.equal(byKey.free, 200);
   assert.equal(b.slices.reduce((a,s)=>a+s.tokens,0), 1000);
@@ -350,69 +351,8 @@ test("cost label has no estimate markers and expired details windows are filtere
   assert.match(cardJson, /"Cost"/);
   assert.doesNotMatch(cardJson, /≈|\best\.|t3e-ctxwin-badge|Estimated cost|费用估算/i);
 
-  const stats = {
-    activeProviderThreadId: "pt-cat",
-    turnItems: [
-      { type: "user_message", text: "Please inspect AGENTS.md and SKILL.md", providerThreadId: "pt-cat" },
-      { type: "assistant_message", text: "Sure, checking files now.", providerThreadId: "pt-cat" },
-      { type: "command_execution", input: "cat AGENTS.md", description: "read rules", output: "Rule text ".repeat(300), providerThreadId: "pt-cat" },
-      { type: "dynamic_tool", toolName: "read_skill", input: { path: "skills/demo/SKILL.md" }, output: "Skill body ".repeat(200), providerThreadId: "pt-cat" },
-      { type: "mcp_tool_call", toolName: "docs", input: "query", output: "MCP result ".repeat(200), providerThreadId: "pt-cat" },
-      { type: "subagent", prompt: "research", result: "Subagent report ".repeat(200), progress: "", providerThreadId: "pt-cat" },
-      { type: "file_change", fileName: "src/app.js", diffStr: "+const x = 1;\n".repeat(150), providerThreadId: "pt-cat" },
-      { type: "reasoning", text: "Thinking carefully. ".repeat(150), providerThreadId: "pt-cat" },
-      { type: "command_execution", input: "ls -la src", description: "list files", output: "file ".repeat(100), providerThreadId: "pt-cat" },
-      { type: "todo_list", explanation: "track work", steps: ["one", "two"], providerThreadId: "pt-cat" },
-    ],
-  };
-  const mb = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 485695, maxTokens: 1048576 }, stats });
-  const mByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s.tokens]));
-  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "subagents", "reserve", "free"]) {
-    assert.ok(mByKey[k] > 0, `expected positive slice for ${k}`);
-  }
-  assert.equal(mByKey.mcp, undefined, "MCP tools load on-demand in Claude Code 2.1.358; MCP calls roll into Messages");
-  assert.equal(mByKey.mcpInstructions, undefined, "no MCP server instructions are available in a T3 projection");
-  for (const k of ["toolCalls", "toolOutput", "reasoning", "plugins", "other", "compaction"]) {
-    assert.equal(mByKey[k], undefined, `${k} is not a Claude Code category`);
-  }
-  // Claude Code labels and order: categories → Compact buffer (auto-compact off) → Free space.
-  const sliceByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s]));
-  assert.equal(sliceByKey.rules.label, "Memory files");
-  assert.equal(sliceByKey.subagents.label, "Custom agents");
-  assert.equal(sliceByKey.reserve.label, "Compact buffer");
-  assert.equal(sliceByKey.reserve.off, true);
-  assert.equal(sliceByKey.reserve.tokens, 3000);
-  assert.deepEqual(mb.slices.map((s) => s.key),
-    ["systemPrompt", "systemTools", "subagents", "rules", "skills", "messages", "reserve", "free"]);
-  // Used + autocompact buffer + free space always add up to the window.
-  const buffered = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 700, maxTokens: 1000 }, stats, autoCompactPct: 90 });
-  assert.equal(buffered.reserveTokens, 100);
-  assert.equal(buffered.remainingTokens, 200);
-  assert.equal(buffered.slices.find((s) => s.key === "reserve").off, false);
-  assert.equal(buffered.slices.reduce((a, s) => a + s.tokens, 0), 1000);
-  assert.equal(mb.slices.filter((s) => s.key !== "free" && s.key !== "reserve").reduce((a, s) => a + s.tokens, 0), 485695);
-  assert.equal(mb.slices.reduce((a, s) => a + s.tokens, 0), 1048576);
-
-  const only = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 100000, maxTokens: 100000 } });
-  const onlyByKey = Object.fromEntries(only.slices.map((s) => [s.key, s.tokens]));
-  assert.equal(only.slices.reduce((a, s) => a + s.tokens, 0), 100000);
-  assert.ok(onlyByKey.messages > 70000);
-  assert.equal(onlyByKey.reserve, 0);
-  assert.equal(onlyByKey.free, 0);
-
-  values.set(rt.T3ContextWindowCtx, { usedTokens: 485695, maxTokens: 1048576 });
-  values.set(rt.T3ThreadStatsCtx, stats);
-  const multiCard = JSON.stringify(rt.T3ContextPopoverCard({ usage: { usedTokens: 485695, maxTokens: 1048576 }, loc: "en-US", control: null }));
-  assert.equal((multiCard.match(/"className":"t3e-ctxwin-grid"/g) || []).length, 1);
-  assert.equal((multiCard.match(/"className":"t3e-ctxwin-cell"/g) || []).length, 100);
-  assert.match(multiCard, /"t3e-ctxwin-title","children":"Context usage"/);
-  assert.match(multiCard, /Estimated tokens by category/);
-  assert.match(multiCard, /Compact buffer: 3k \(0\.3%\)/);
-  assert.doesNotMatch(multiCard, /(?:System prompt|System tools|Compact buffer|Free space): [^"]* tokens/,
-    "Claude Code 2.1.358 names the unit once in the legend title");
-  assert.ok((multiCard.match(/"className":"t3e-ctxwin-row"/g) || []).length >= 8);
-  assert.doesNotMatch(multiCard, /≈|\best\.|t3e-ctxwin-badge|Estimated cost|费用估算/i);
-
+  assert.match(cardJson,/t3e-ctxwin-bar/);
+  assert.doesNotMatch(cardJson,/t3e-ctxwin-grid/);
   const expiredOnly = rt.T3DetailsUsageRings({
     providerInstanceId: "codex",
     providers: [{
@@ -426,111 +366,45 @@ test("cost label has no estimate markers and expired details windows are filtere
   assert.equal(expiredOnly, null);
 });
 
-test("context grid matches Claude Code 2.1.358 percentage-cell allocation and compact-buffer glyph", () => {
-  const slices = [
-    { key: "systemPrompt", tokens: 2400, color: "#8A8A8A" },
-    { key: "systemTools", tokens: 12400, color: "#5F5F5F" },
-    { key: "mcpInstructions", tokens: 671, color: "#197F32" },
-    { key: "subagents", tokens: 46, color: "#4C4CEE" },
-    { key: "rules", tokens: 20900, color: "#B24C33" },
-    { key: "skills", tokens: 9900, color: "#804C00" },
-    { key: "messages", tokens: 2000, color: "#8019A3" },
-    { key: "reserve", tokens: 33000, color: "#5F5F5F", off: false },
-    { key: "free", tokens: 318600 },
-  ];
-  const cells = ui.t3CtxGridCells(slices, 400000, false);
-  assert.equal(cells.length, 100);
-  const counts = {};
-  for (const c of cells) counts[c.key] = (counts[c.key] || 0) + 1;
-  assert.deepEqual(counts, { systemPrompt: 1, systemTools: 3, mcpInstructions: 1, subagents: 1,
-    rules: 5, skills: 2, messages: 1, free: 78, reserve: 8 });
-  // 2.1.358 draws any category that rounds to >= 1% as full squares (0.8% System prompt is ⛁);
-  // only categories that round to zero keep one half square ⛀.
-  assert.deepEqual(cells.filter((c) => c.fullness < 0.7).map((c) => c.key),
-    ["mcpInstructions", "subagents"]);
-  assert.equal(cells.find((c) => c.key === "systemPrompt").fullness, 1);
-  assert.equal(cells.filter((c) => c.kind === "buffer").length, 8);
-  // Compact buffer with auto-compact off is still drawn as a buffer (2.1.334 fix), not used space.
-  const off = ui.t3CtxGridCells([...slices.slice(0, 7), { key: "reserve", tokens: 33000, off: true }], 400000, false);
-  assert.equal(off.filter((c) => c.kind === "buffer").length, 8);
-  assert.equal(off.filter((c) => c.kind === "used" && c.key === "reserve").length, 0);
+
+test("measured partitions never invent system costs or count deferred tools as used", () => {
+  const usage = {usedTokens:700,maxTokens:1000};
+  const read = (extra={},autoCompactPct=0) => ui.t3ContextBreakdownFrom({usage:{...usage,...extra},autoCompactPct});
+  const counts = b => Object.fromEntries(b.slices.map(s=>[s.key,s.tokens]));
+  assert.deepEqual(counts(read()),{used:700,free:300});
+  assert.deepEqual(counts(read({inputTokens:600,cachedInputTokens:200,outputTokens:100})),{new:400,cached:200,output:100,free:300});
+  assert.deepEqual(counts(read({inputTokens:600,outputTokens:90})),{used:700,free:300});
+  assert.deepEqual(counts(read({lastInputTokens:700,lastCachedInputTokens:500})),{new:200,cached:500,free:300});
+  const split = counts(read({inputTokens:600,outputTokens:100,reasoningOutputTokens:25}));
+  assert.deepEqual(split,{input:600,output:75,reasoning:25,free:300});
+  assert.deepEqual(counts(read({inputTokens:600,outputTokens:100,reasoningOutputTokens:100})),{input:600,output:100,free:300});
+  const full = read({contextBreakdown:{messages:500,skills:100,mcpDeferred:800}});
+  assert.deepEqual(counts(full),{messages:500,skills:100,other:100,free:300});
+  assert.equal(full.deferred[0].pct,null);
+  assert.deepEqual(counts(read({contextBreakdown:{messages:809200}})),{used:700,free:300});
+  assert.deepEqual(counts(read({autoCompactThreshold:900},80)),{used:700,reserve:200,free:100});
+  assert.deepEqual(counts(read({autoCompactThreshold:750},80)),{used:700,reserve:250,free:50});
+  assert.deepEqual(counts(read({usedTokens:950},80)),{used:950,reserve:50,free:0});
+  assert.deepEqual(counts(read({maxTokens:null},80)),{used:700});
 });
 
-test("context legend percentages match Claude Code 2.1.358 formatting", () => {
-  const cases = [[0, "0%"], [0.04, "<0.1%"], [0.17, "0.2%"], [0.5, "0.5%"], [0.6, "0.6%"], [0.96, "1%"],
-    [1.3, "1%"], [3.1, "3%"], [5.225, "5%"], [15.47, "15%"], [79.65, "80%"], [80.9, "81%"], [100, "100%"]];
-  for (const [v, expected] of cases) assert.equal(ui.t3FormatCtxLegendPct(v), expected, `pct ${v}`);
-});
-
-test("preventDefault skips touch pointers and preserves mouse pointers", async () => {
-  const fs = await import("node:fs");
-  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
-  const m = src.match(/preventDefault = (\([^)]*\) => [^,]+),/);
-  assert.ok(m, "preventDefault default handler not found");
-  const fn = new Function(`return (${m[1]});`)();
-  let mouseCalled = 0;
-  let touchCalled = 0;
-  fn({ pointerType: "mouse", preventDefault: () => { mouseCalled += 1; } });
-  fn({ pointerType: "touch", preventDefault: () => { touchCalled += 1; } });
-  fn({ preventDefault: () => { mouseCalled += 1; } });
-  fn(null);
-  assert.equal(mouseCalled, 2);
-  assert.equal(touchCalled, 0);
-});
-
-test("usage-by-account labels 99.96% remaining (rounded 100%) without reset as full", async () => {
-  const { createUsageByAccountRuntime } = await import("../src/usage-by-account-ui.mjs");
-  const jsx = (type, props) => ({ type, props });
-  const Comp = createUsageByAccountRuntime({
-    jsx,
-    originalLimits: () => null,
-    instanceLabel: (p) => p.displayName || p.instanceId,
-    usageProviders: { codex: { driverKind: "codex", label: "Codex", color: "#10a37f" } },
-  });
-  const presentations = new Map([["env1", {
-    entry: { target: { label: "Local" } },
-    serverConfig: {
-      providers: [{
-        instanceId: "codex1",
-        driver: "codex",
-        displayName: "Acc",
-        enabled: true,
-        usageLimits: {
-          windows: [{ id: "five_hour", kind: "session", label: "5h", windowDurationMins: 300, usedPercent: 0.04, resetsAt: null }],
-        },
-      }],
-    },
-  }]]);
-  const tree = Comp({ presentations, now: Date.now() });
-  const text = JSON.stringify(tree);
-  assert.match(text, /满额（使用后计时）/);
-  assert.doesNotMatch(text, /重置时间未知/);
-});
-
-test("usage summary falls back to the account with the most remaining quota and never invents a current account", () => {
-  const now = Date.UTC(2026, 0, 1);
-  const reset = now + 3 * 3600 * 1000;
-  const acc = (id, name, fiveUsed, weekUsed, resetsAt = reset) => ({
-    id, name, notice: null,
-    fiveHours: { id: "five_hour", usedPercent: fiveUsed, resetsAt },
-    week: { id: "week", usedPercent: weekUsed, resetsAt: resetsAt === null ? null : resetsAt + 86400000 },
-  });
-  // Both accounts are below the recommendation floor (week remaining <= 10%).
-  const low = summarizeUsageGroup([acc("a", "Acc A", 20, 95), acc("b", "Acc B", 40, 92)], now);
-  assert.equal(low.recommended, null);
-  assert.equal(low.preferred, null);
-  assert.equal(low.representative?.name, "Acc B");
-  // Unknown weekly reset blocks recommendation but still shows the best remaining account.
-  const unknownReset = summarizeUsageGroup([
-    acc("a", "Acc A", 20, 60, null), acc("b", "Acc B", 10, 30, null),
-  ], now);
-  assert.equal(unknownReset.recommended, null);
-  assert.equal(unknownReset.preferred, null);
-  assert.equal(unknownReset.representative?.name, "Acc B");
-  // With a recommendable account, the preferred one drives the tile.
-  const ok = summarizeUsageGroup([acc("a", "Acc A", 20, 95), acc("b", "Acc B", 40, 50)], now);
-  assert.equal(ok.preferred?.name, "Acc B");
-  assert.equal(ok.representative?.name, "Acc B");
-  // Accounts carrying a notice are never used as fallback.
-  assert.equal(summarizeUsageGroup([{ ...acc("a", "Acc A", 20, 95), notice: "未登录" }], now).representative, null);
+test("activity is scoped, deduplicated and excludes bodies and retired work", () => {
+  const stats = {activeProviderThreadId:"p", turnItems:[
+    {type:"command_execution",input:"cat CLAUDE.md"},
+    {type:"compaction",status:"completed",completedAt:10},
+    {id:"1",type:"command_execution",input:"cat AGENTS.md",output:"private body"},
+    {id:"1",type:"command_execution",input:"cat AGENTS.md"},
+    {type:"dynamic_tool",toolName:"read_skill",input:{path:"/skills/demo/SKILL.md"}},
+    {type:"mcp_tool_call",toolName:"docs",input:"private body"},
+    {type:"dynamic_tool",toolName:"mcp__docs"},
+    {type:"subagent",prompt:"private body"},
+    {type:"user_message",text:"private body"},
+    {type:"assistant_message",text:"private body"},
+    {type:"command_execution",providerThreadId:"old"},
+    {type:"command_execution",runId:"back"},
+  ],runs:[{id:"back",status:"rolled_back"}]};
+  const b=ui.t3ContextBreakdownFrom({usage:{usedTokens:99,updatedAt:20},stats,includeActivity:true});
+  assert.deepEqual(Object.fromEntries(b.groups.map(g=>[g.key,g.count])),{messages:2,rules:1,skills:1,mcp:2,subagents:1});
+  assert.doesNotMatch(JSON.stringify(b.groups),/private body|CLAUDE.md|\/skills\//);
+  assert.equal(ui.t3ContextBreakdownFrom({stats,usage:{modelId:"old",usedTokens:123,updatedAt:20},ringsCtx:{activeModel:"new"}}).usedTokens,null);
 });

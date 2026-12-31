@@ -2231,59 +2231,73 @@ function t3EnsureEnhancerStyles() {
       .t3e-card, .t3e-card *, .t3e-card *::before, .t3e-tile, .t3e-quota-ring { animation: none !important; transition: none !important; }
     }
 
-    /* Obsidian Prism / Antigravity style Context window card */
-    .t3e-card.t3e-ctxwin-card {
-      --t3e-ctxwin-secondary: color-mix(in srgb, var(--muted-foreground) 84%, var(--foreground));
-      gap: 8px;
-      width: max-content;
-      min-width: min(308px, calc(100vw - 24px));
-      max-width: min(372px, calc(100vw - 24px));
-      max-height: min(680px, var(--available-height, calc(100vh - 32px)));
-      overflow-y: auto;
-      overscroll-behavior: contain;
+    [data-slot="popover-popup"]:has(.t3e-ctxwin-card) {
+      background: color-mix(in srgb,var(--popover) 96%,var(--background)) !important;
+      box-shadow: 0 0 0 1px var(--border), 0 8px 30px color-mix(in srgb,var(--foreground) 10%,transparent);
     }
-    .t3e-ctxwin-card > * { flex: none; }
-    .t3e-ctxwin-head { display: grid; gap: 2px; padding: 2px 4px 0; }
-    .t3e-ctxwin-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .t3e-ctxwin-title { font-size: 13px; line-height: 18px; font-weight: 650; letter-spacing: 0.01em; color: var(--foreground); }
-    .t3e-ctxwin-used { font-size: 13px; line-height: 18px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--foreground); white-space: nowrap; }
-    .t3e-ctxwin-used-sub { font-weight: 500; font-size: 12px; color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; line-height: 16px; color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-counts { font-variant-numeric: tabular-nums; font-weight: 550; color: var(--foreground); }
-    .t3e-ctxwin-model { margin-inline-start: auto; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .t3e-ctxwin-grid { display: grid; grid-template-columns: repeat(10, 12px); column-gap: 2px; row-gap: 1px; padding: 0 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; justify-content: start; }
-    .t3e-ctxwin-cell { display: inline-block; width: 12px; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; }
-    .t3e-ctxwin-legend-title { padding: 2px 4px 0; font-size: 11px; line-height: 14px; font-style: italic; color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-list { display: grid; gap: 0; }
-    .t3e-ctxwin-row { display: flex; align-items: baseline; gap: 4px; min-height: 18px; padding: 0 4px; border-radius: 6px; font-size: 12px; line-height: 17px; white-space: nowrap; }
-    .t3e-ctxwin-symbol { flex: none; width: 12px; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; line-height: 16px; }
-    .t3e-ctxwin-legend-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-variant-numeric: tabular-nums; }
-    .t3e-ctxwin-row[data-key="free"] .t3e-ctxwin-legend-text,
-    .t3e-ctxwin-row[data-key="reserve"][data-off="true"] .t3e-ctxwin-legend-text { color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-dot { width: 7px; height: 7px; border-radius: 9999px; flex: none; }
-    .t3e-ctxwin-tok { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--t3e-ctxwin-secondary); }
+    .t3e-card.t3e-ctxwin-card {
+      --t3e-ctxwin-secondary: color-mix(in srgb,var(--muted-foreground) 86%,var(--foreground));
+      --t3e-hairline: color-mix(in srgb,var(--border) 78%,transparent);
+      display: flex; flex-direction: column; gap: 8px; padding: 13px 15px 14px;
+      width: min(328px, calc(100vw - 32px)); min-width: 0; max-width: 100%;
+      max-height: min(692px, calc(100dvh - 32px), calc(var(--available-height, 100dvh) - 16px));
+      overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+      font-size: 12px; line-height: 1.4; color: var(--popover-foreground,var(--foreground));
+      font-variant-numeric: tabular-nums; letter-spacing: normal; container-type: inline-size;
+    }
+    .t3e-ctxwin-card > * { flex: none; min-width: 0; }
+    .t3e-ctxwin-head { display: grid; gap: 5px; }
+    .t3e-ctxwin-title { font-size: 13px; font-weight: 625; }
+    .t3e-ctxwin-clock { font-size: 11px; color: var(--t3e-ctxwin-secondary); }
+    .t3e-ctxwin-line, .t3e-ctxwin-entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; }
+    .t3e-ctxwin-line strong { font-weight: 575; }
+    .t3e-ctxwin-line:first-child { margin-bottom: 2px; }
+    .t3e-ctxwin-muted, .t3e-ctxwin-tok, .t3e-ctxwin-entry { color: var(--t3e-ctxwin-secondary); }
+    .t3e-ctxwin-bar { display: flex; height: 5px; overflow: hidden; border-radius: 6px; background: color-mix(in srgb,var(--foreground) 9%,transparent); }
+    .t3e-ctxwin-bar span { flex: none; }
+    .t3e-ctxwin-row { display: grid; grid-template-columns: 8px minmax(0,1fr) minmax(0,max-content) 3.8em; gap: 9px; align-items: center; min-height: 22px; }
+    .t3e-ctxwin-row[data-key="free"] { margin-top: 13px; }
+    .t3e-ctxwin-row > :nth-child(2) { overflow-wrap: anywhere; }
+    .t3e-ctxwin-row > .t3e-ctxwin-event { grid-column: 3 / -1; color: var(--t3e-ctxwin-secondary); font-size: 11.5px; font-weight: 400; }
+    .t3e-ctxwin-row:is([data-key="mcpDeferred"],[data-key="systemDeferred"]) .t3e-ctxwin-dot { opacity: .55; }
+    .t3e-ctxwin-row > :last-child { text-align: end; font-weight: 500; }
+    .t3e-ctxwin-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+    .t3e-ctxwin-card button, .t3e-ctxwin-card summary { color: inherit; font: inherit; cursor: pointer; }
+    .t3e-ctxwin-card button { text-align: start; overflow-wrap: anywhere; }
+    .t3e-ctxwin-link { justify-self: start; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted-foreground); }
+    .t3e-ctxwin-card :is(button,summary):focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+    .t3e-ctxwin-card :is(button:enabled,summary):hover { background: var(--muted); border-radius: 5px; }
+    .t3e-ctxwin-card summary { padding: 3px 0; list-style: none; display: flex; align-items: center; gap: 9px; }
+    .t3e-ctxwin-card summary::-webkit-details-marker { display: none; }
+    .t3e-ctxwin-card summary::before { content: ""; width: 5px; height: 5px; margin: 0 2px 0 1px; border-right: 1.3px solid currentColor; border-bottom: 1.3px solid currentColor; transform: rotate(-45deg); }
+    .t3e-ctxwin-card details[open] > summary::before { transform: rotate(45deg); }
+    .t3e-ctxwin-card summary > :last-child { margin-inline-start: auto; color: var(--t3e-ctxwin-secondary); }
+    .t3e-ctxwin-entry { padding: 2px 0 2px 11px; margin-inline-start: 5px; border-inline-start: 1px solid var(--border); overflow-wrap: anywhere; font-size: 11.5px; }
+    .t3e-ctxwin-entry > :first-child { min-width: 0; flex: 1; }
+    .t3e-ctxwin-entry:last-child { margin-bottom: 4px; }
+    .t3e-ctxwin-card :disabled { opacity: .58; cursor: default; }
+    .t3e-ctxwin-stats, .t3e-compact { border-top: 1px solid var(--t3e-hairline); padding-top: 7px; }
+    .t3e-ctxwin-stats { display: grid; gap: 3px; }
+    .t3e-ctxwin-stat { display: flex; gap: 4px 10px; justify-content: space-between; flex-wrap: wrap; align-items: baseline; }
+    .t3e-ctxwin-stat-label { color: var(--t3e-ctxwin-secondary); }
+    .t3e-ctxwin-stat-value { font-weight: 500; overflow-wrap: anywhere; }
+    .t3e-compact { display: grid; gap: 6px; }
+    .t3e-compact-row { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 3px; gap: 2px; border-radius: 9px; background: color-mix(in srgb,var(--foreground) 6%,transparent); }
+    .t3e-compact button { text-align: center; border-radius: 6px; min-height: 25px; font-size: 11.5px; font-weight: 525; }
+    .t3e-compact button[aria-pressed=true], .t3e-compact button[aria-pressed=true]:hover {
+      background: var(--app-theme-accent,var(--primary)); color: var(--app-theme-accent-foreground,var(--primary-foreground));
+    }
+    .t3e-compact > button { border-radius: 8px; min-height: 29px; border: 1px solid var(--border); font-size: 12px; }
+    @container (width < 235px) {
+      .t3e-compact-row { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .t3e-ctxwin-row { gap: 5px; grid-template-columns: 8px minmax(0,1fr) auto 3.8em; }
+      .t3e-ctxwin-row > .t3e-ctxwin-event { max-width: 76px; justify-self: end; }
+    }
     .t3e-ctxwin-cacheblock { display: grid; gap: 1px; margin-top: 2px; padding: 6px 4px 0; border-top: 1px solid var(--border); }
 
     .t3e-ctxwin-cache-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 23px; font-size: 12px; line-height: 16px; }
     .t3e-ctxwin-cache-name { color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
-    .t3e-ctxwin-stats > .t3e-ctxwin-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .t3e-ctxwin-stat { display: grid; gap: 1px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--muted) 32%, transparent); min-width: 0; }
-    .t3e-ctxwin-stat-label { font-size: 11px; line-height: 14px; color: var(--t3e-ctxwin-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .t3e-ctxwin-stat-value { font-size: 12px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .t3e-ctxwin-stat[data-missing="true"] .t3e-ctxwin-stat-value { color: var(--t3e-ctxwin-secondary); font-weight: 500; }
-    .t3e-compact { display: grid; gap: 8px; padding: 9px 2px 1px; border-top: 1px solid var(--border); font-size: 12px; line-height: 18px; }
-    .t3e-compact-head, .t3e-compact-row, .t3e-throughput > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .t3e-compact-head span { border-radius: 12px; padding: 1px 8px; background: var(--muted); color: var(--t3e-ctxwin-secondary); font-size: 11px; }
-    .t3e-compact-row > div { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); flex: 1; background: var(--muted); padding: 3px; border-radius: 8px; }
-    .t3e-compact button { border-radius: 6px; min-height: 26px; font-weight: 550; cursor: pointer; font-variant-numeric: tabular-nums; }
-    .t3e-compact button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-    .t3e-compact button[aria-pressed=true], .t3e-compact button[aria-pressed=true]:hover:enabled {
-      background: var(--app-theme-accent, var(--primary)); color: var(--app-theme-accent-foreground, var(--primary-foreground));
-    }
-    .t3e-compact > button { background: var(--muted); border: 1px solid var(--border); min-height: 30px; }
-    .t3e-compact button:hover:enabled { background: color-mix(in srgb, var(--foreground) 10%, var(--background)); }
-    .t3e-compact button:disabled { opacity: .55; cursor: default; }
+    .t3e-throughput > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .t3e-throughput-trigger { display: inline-flex; flex: none; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .t3e-rate-icon { display: none; }
     .t3e-rate-ttft { padding-inline-start: 8px; border-inline-start: 1px solid var(--border); }
@@ -2330,10 +2344,6 @@ function t3EnsureEnhancerStyles() {
     .t3e-quota-row .t3e-quota-legend { flex-wrap: wrap; gap: 2px 8px; }
     .t3e-quota-row .t3e-quota-reset { white-space: normal; }
     .t3e-quota-row .t3e-quota-budget { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-    @media (max-width: 310px) {
-      .t3e-compact-row { flex-wrap: wrap; gap: 3px; }
-      .t3e-compact-row > div { flex-basis: 100%; }
-    }
   `;
   if (typeof document.head.prepend === "function") document.head.prepend(elStyle);
   else if (typeof document.head.insertBefore === "function") document.head.insertBefore(elStyle, document.head.firstChild || null);
@@ -2348,72 +2358,110 @@ function t3SliceColor(base) {
   if (base === "#3B82F6") return "var(--app-theme-accent, var(--primary))";
   return "color-mix(in oklab, " + base + " 69%, var(--foreground))";
 }
-// Claude Code `/context` categories, order, names and theme colors (claude-code 2.1.358,
-// captured from the CLI's truecolor /context panel). Tool calls/results, thinking and
-// compaction summaries belong to Messages; MCP server instructions are their own row and
-// MCP tools are loaded on-demand (no longer a context category of their own).
+// Ordered like the desktop Context inspector. Keep measured tokens and observed
+// activity separate: a tool invocation does not reveal its definition's token cost.
 const T3_CTX_CATEGORIES = [
-  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#8A8A8A",
-    hint: "Base instructions sent to the model", hintZh: "发给模型的基础指令" },
-  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#5F5F5F",
-    hint: "Built-in tool definitions (command, read, edit, …)", hintZh: "内置工具定义（命令执行、读写文件等）" },
-  { key: "mcpInstructions", zh: "MCP 服务器说明", en: "MCP server instructions", color: "#197F32",
-    hint: "Instructions provided by connected MCP servers", hintZh: "已连接 MCP 服务器下发的说明" },
-  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#4C4CEE",
-    hint: "Subagent definitions and delegated results", hintZh: "子智能体定义与委派结果" },
-  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#B24C33",
-    hint: "AGENTS.md / CLAUDE.md and other memory or rule files", hintZh: "AGENTS.md、CLAUDE.md 等规则与记忆文件" },
-  { key: "skills", zh: "技能", en: "Skills", color: "#804C00",
-    hint: "Loaded SKILL.md skill instructions", hintZh: "已加载的 SKILL.md 技能说明" },
-  { key: "messages", zh: "对话消息", en: "Messages", color: "#8019A3",
-    hint: "User messages, assistant replies, tool calls/results and attachments", hintZh: "用户消息、助手回复、工具调用与结果、附件等" },
-];
-const T3_CTX_RESERVE_COLOR = "#5F5F5F";
-const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2720 };
-const T3_CTX_COMPACT_BUFFER = 3000; // Claude Code `Compact buffer` when auto-compact is off
+  ["messages","Messages","消息","#3686dc"], ["rules","Memory files","记忆文件","#e47c31"],
+  ["systemTools","System tools","系统工具","#14a78b"], ["skills","Skills","技能","#dca220"],
+  ["mcp","MCP tools","MCP 工具","#da6999"], ["systemPrompt","System prompt","系统提示"],
+  ["mcpInstructions","MCP server instructions","MCP 服务器说明"], ["subagents","Custom agents","自定义智能体"],
+  ["mcpDeferred","MCP tools (deferred)","MCP 工具（延迟加载）"],
+  ["systemDeferred","System tools (deferred)","系统工具（延迟加载）"],
+  ["input","Input","输入","#3686dc"], ["new","New input","新增输入","#3686dc"],
+  ["cached","Cached input","缓存输入","#14a78b"], ["output","Output","输出","#e47c31"],
+  ["reasoning","Reasoning","推理","#cc6c99"],
+  ["used","Context in use","上下文占用","#3686dc"], ["other","Other context","其他上下文","#8592a8"],
+  ["reserve","Above threshold","阈值以上空间"], ["free","Free space","剩余空间","var(--border)"],
+].map(([key,label,labelZh,color = "var(--muted-foreground)"]) => ({
+  key,label,labelZh,color: "color-mix(in srgb, " + color + " 85%, var(--foreground))",
+  deferred: key.endsWith("Deferred"),
+}));
 
-// Claude Code `VO()`: 999 → "999", 13400 → "13.4k", 33000 → "33k".
 function t3FormatCtxK(n) {
-  if (!Number.isFinite(n)) return "";
-  if (n < 1000) return String(Math.round(n));
-  const k = (n / 1000).toFixed(1);
-  return k.endsWith(".0") ? k.slice(0, -2) + "k" : k + "k";
+  return n < 1000 ? String(n) : Number((n / 1000).toFixed(1)) + "K";
 }
 
-// Claude Code 2.1.358 legend percentages: sub-1% keeps one decimal (and <0.1% below a
-// tenth), while whole percentages print rounded integers ("3%", "80%").
-export function t3FormatCtxLegendPct(pct) {
-  if (!Number.isFinite(pct)) return "—";
-  const c = Math.max(0, Math.min(100, pct));
-  if (c <= 0) return "0%";
-  if (c < 0.1) return "<0.1%";
-  if (c >= 100) return "100%";
-  if (c < 1) {
-    const s = c.toFixed(1);
-    return (s === "1.0" ? "1" : s) + "%";
+export function t3MeasuredSlices(reading, used, max, reserve, free) {
+  const slices = [], deferred = [];
+  const add = (key,tokens) => {
+    const cat = T3_CTX_CATEGORIES.find(c => c.key === key);
+    if (!cat || !Number.isSafeInteger(tokens) || tokens < 0) return;
+    (cat.deferred ? deferred : slices).push({ ...cat, tokens,
+      pct: !cat.deferred && max ? 100 * tokens / max : null });
+  };
+  if (used == null) return { slices, deferred };
+  // Only accept an explicit, non-overlapping breakdown on the selected report.
+  const categories = reading?.contextBreakdown;
+  if (categories) {
+    for (const cat of T3_CTX_CATEGORIES.slice(0,10)) {
+      const n = categories[cat.key];
+      if (Number.isSafeInteger(n) && n >= 0) add(cat.key,n);
+    }
+    const sum = slices.reduce((n,s) => n + s.tokens,0);
+    if (sum > used) slices.length = 0;
+    else if (slices.length && sum < used) add("other",used - sum);
   }
-  return Math.round(c) + "%";
-}
-
-function t3Jsonish(value) {
-  if (value === null || value === undefined) return "";
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  try { return JSON.stringify(value); } catch { return ""; }
-}
-
-export function t3EstimateTokens(text) {
-  if (typeof text !== "string" || text.length === 0) return 0;
-  let cjk = 0;
-  let ascii = 0;
-  let other = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    if (c >= 0x2e80) cjk++;
-    else if (c >= 0x20 && c < 0x7f) ascii++;
-    else other++;
+  if (!slices.length && used > 0) {
+    for (const [input,cached,output,reasoning] of [
+      [reading?.lastInputTokens,reading?.lastCachedInputTokens,reading?.lastOutputTokens,reading?.lastReasoningOutputTokens],
+      [reading?.inputTokens,reading?.cachedInputTokens,reading?.outputTokens,reading?.reasoningOutputTokens],
+    ]) {
+      if (!Number.isSafeInteger(input) || input <= 0 || input > used) continue;
+      if (input !== used && (!Number.isSafeInteger(output) || input + output !== used)) continue;
+      if (Number.isSafeInteger(cached) && cached > 0 && cached <= input) {
+        if (input > cached) add("new",input - cached);
+        add("cached",cached);
+      } else add("input",input);
+      if (input < used) {
+        const split = Number.isSafeInteger(reasoning) && reasoning > 0 && reasoning < output;
+        add("output",split ? output - reasoning : output);
+        if (split) add("reasoning",reasoning);
+      }
+      break;
+    }
+    if (!slices.length) add("used",used);
   }
-  return Math.ceil(cjk * 1.0 + ascii / 3.8 + other * 0.5);
+  if (reserve > 0) add("reserve",reserve);
+  if (free !== null) add("free",free);
+  return { slices,deferred };
+}
+
+// Store only short identifiers and aggregate counts. Never render command bodies,
+// paths, prompts, tool arguments, or outputs in the inspector.
+export function t3ContextActivity(items) {
+  const byGroup = new Map(), seen = new Set();
+  const safeName = n => typeof n === "string" && /^[\w.:-]{1,70}$/.test(n) &&
+    !/sk[-_]|token[=:]|bearer|^[\w-]{32,}$/i.test(n) ? n : null;
+  const count = (key,name) => {
+    const group = byGroup.get(key) ?? new Map();
+    group.set(name,(group.get(name) ?? 0) + 1);
+    byGroup.set(key,group);
+  };
+  for (const it of items) {
+    if (seen.has(it.id ?? it)) continue;
+    seen.add(it.id ?? it);
+    if (it.type === "user_message" || it.type === "assistant_message") {
+      count("messages",it.type);
+      continue;
+    }
+    if (!T3_CTX_TOOL_TYPES.has(it.type)) continue;
+    const name = safeName(it.toolName) || it.type;
+    if (it.type === "subagent" || it.type === "collab_agent_tool_call") count("subagents",name);
+    else if (it.type === "mcp_tool_call" || /^(mcp__|t3-code\.)/.test(name)) count("mcp",name);
+    else {
+      const path = typeof it.input === "string" ? it.input.slice(0,512) : it.input?.path ?? it.input?.file_path;
+      const read = typeof path === "string" && (/^\s*(cat|head|tail|less|read)\s/i.test(path) || /^(read|read_file|read_skill)$/i.test(name));
+      const skill = read && path.match(/(?:^|[\s/\\])([\w.-]+)[/\\]SKILL\.md(?:\s|$|["'])/i);
+      const rule = read && path.match(/(?:^|[\s/\\])(AGENTS?\.md|CLAUDE\.md|instructions\.md)(?:\s|$|["'])/i);
+      if (skill) count("skills",safeName(skill[1]) || "SKILL.md");
+      else if (rule) count("rules",rule[1]);
+      else count("systemTools",name);
+    }
+  }
+  return T3_CTX_CATEGORIES.filter(c => byGroup.has(c.key)).map(c => {
+    const entries = Array.from(byGroup.get(c.key));
+    return { ...c, entries, count: entries.reduce((n,[,v]) => n + v,0) };
+  });
 }
 
 const T3_CTX_TOOL_TYPES = new Set([
@@ -2536,32 +2584,6 @@ function t3AggregateTurnUsage(providerTurns, activeProviderThreadId, items) {
   return out;
 }
 
-// Claude Code 2.1.358 grid builder (10 × 10, one square per percent): each category claims
-// round(percentage) squares; a category that is present but rounds to zero still draws one
-// half square (⛀). The buffer (Autocompact buffer, or Compact buffer when auto-compact is
-// off) claims round(buffer%) squares as ⛝, and Free space fills every remaining square (⛶).
-export function t3CtxGridCells(slices, maxTokens, unknown) {
-  const total = 100;
-  const cells = [];
-  if (!Array.isArray(slices) || unknown || !Number.isFinite(maxTokens) || maxTokens <= 0) return cells;
-  const buffer = slices.find((s) => s.key === "reserve");
-  const push = (s, kind, count, fullness) => {
-    for (let i = 0; i < count && cells.length < total; i++) {
-      cells.push({ key: s.key, kind, color: s.color || "", fullness: fullness ?? 1 });
-    }
-  };
-  for (const s of slices) {
-    if (s.key === "free" || s.key === "reserve" || !(s.tokens > 0)) continue;
-    const pct = (s.tokens / maxTokens) * 100;
-    const squares = Math.round(pct);
-    push(s, "used", Math.max(1, squares), squares >= 1 ? 1 : 0.5);
-  }
-  const bufferSquares = buffer ? Math.max(1, Math.round((buffer.tokens / maxTokens) * 100)) : 0;
-  while (cells.length < total - bufferSquares) cells.push({ key: "free", kind: "free", color: "", fullness: 1 });
-  if (buffer) push(buffer, "buffer", bufferSquares, 1);
-  return cells;
-}
-
 export function t3ContextBreakdownFrom(input = {}) {
   try {
     let usage = input?.usage ?? null;
@@ -2605,10 +2627,14 @@ export function t3ContextBreakdownFrom(input = {}) {
     const barrierMs = t3ParseTimestamp(barrier?.completedAt ?? barrier?.updatedAt);
     const fresh = u => !barrier || (Number.isFinite(barrierMs) && t3ParseTimestamp(u?.updatedAt) >= barrierMs);
     const active = proj?.providerThreads?.find(p => p.id === activeProviderThreadId);
-    if (usage?.providerThreadId && activeProviderThreadId && usage.providerThreadId !== activeProviderThreadId) usage = null;
-    const reported = [usage, ...providerTurns.slice().reverse().map(t => t.tokenUsage),
-      active?.contextUsage && { ...active.contextUsage, updatedAt: active.contextUsage.updatedAt ?? active.updatedAt }]
-      .filter(u => Number.isSafeInteger(u?.usedTokens) && u.usedTokens > 0 && fresh(u))
+    const matches = u => (!u?.providerThreadId || !activeProviderThreadId || u.providerThreadId === activeProviderThreadId) &&
+      (!u?.modelId || !ringsCtx?.activeModel || u.modelId === ringsCtx.activeModel) &&
+      (!u?.providerInstanceId || !ringsCtx?.providerInstanceId || u.providerInstanceId === ringsCtx.providerInstanceId);
+    if (!matches(usage)) usage = null;
+    const turnReports = providerTurns.slice().reverse().map(t => t.tokenUsage);
+    const reported = [usage, ...turnReports,
+      active?.contextUsage]
+      .filter(u => matches(u) && Number.isSafeInteger(u?.usedTokens) && u.usedTokens > 0 && fresh(u))
       .sort((a,b) => (t3ParseTimestamp(b.updatedAt) || 0) - (t3ParseTimestamp(a.updatedAt) || 0))[0];
     const isUser = m => m?.role === "user" && !m.delegatedCompletion && !m.notification &&
       !excluded.has(m.runId) && !/^\/compact(?:\s|$)/i.test(String(m.text ?? "").trim());
@@ -2620,7 +2646,7 @@ export function t3ContextBreakdownFrom(input = {}) {
     if (realUsed === null && !hasHistory && !usage) return null;
     const modelInfo = t3ResolveModelContextInfo(ringsCtx);
     const maxTokens = [reported?.maxTokens, usage?.maxTokens, modelInfo.maxTokens]
-      .find(n => Number.isSafeInteger(n) && n > 0) ?? null;
+      .find(n => Number.isSafeInteger(n) && n > 0 && n >= (realUsed ?? 0)) ?? null;
     const unknown = realUsed === null;
     const usedTokens = realUsed;
     const usedPercentage = !unknown && maxTokens ? Math.min(100, 100 * usedTokens / maxTokens) : null;
@@ -2628,176 +2654,15 @@ export function t3ContextBreakdownFrom(input = {}) {
     const hostThreshold = reading?.autoCompactThreshold ?? (fresh(usage) ? usage?.autoCompactThreshold : null);
     const localPct = Number.isFinite(input?.autoCompactPct) && input.autoCompactPct > 0 && input.autoCompactPct < 100
       ? input.autoCompactPct : null;
-    // The host reports the auto-compact point in tokens when it knows the window; otherwise the
-    // user's Auto-compact threshold (75/80/85/90%) applies to the measured window.
-    const threshold = Number.isSafeInteger(hostThreshold) && hostThreshold > 0 && maxTokens && hostThreshold < maxTokens
-      ? hostThreshold
-      : maxTokens && localPct ? Math.round(maxTokens * localPct / 100) : null;
-    // Claude Code semantics: auto-compact on → Autocompact buffer = window − threshold;
-    // off → the fixed 3,000-token Compact buffer. Free space = window − used − buffer.
-    const autoBuffer = threshold ? Math.max(0, maxTokens - threshold) : 0;
-    const reserveTokens = !unknown && maxTokens
-      ? Math.min(Math.max(0, maxTokens - usedTokens), threshold ? autoBuffer : T3_CTX_COMPACT_BUFFER)
-      : 0;
-    const remainingTokens = !unknown && maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
-    const toPct = n => maxTokens ? 100 * n / maxTokens : null;
-    const slices = [];
-    if (!unknown && usedTokens > 0) {
-      const buckets = {};
-      for (const cat of T3_CTX_CATEGORIES) buckets[cat.key] = 0;
-      const add = (key, text) => {
-        if (!(key in buckets)) return;
-        const n = t3EstimateTokens(text);
-        if (n > 0) buckets[key] += n;
-      };
-      const ruleRe = /(?:^|[^\w])(?:AGENTS?\.md|CLAUDE\.md|\.cursorrules|\.github\/copilot-instructions\.md|instructions\.md)(?:[^\w]|$)/i;
-      const readCmdRe = /(?:cat|sed|head|tail|\bread\b|open|rg\b|grep|awk|python|node|Get-Content|\btype\b)/i;
-      const skillRe = /skills?[\\/][^\s]*SKILL\.md|\bSKILL\.md\b/i;
-
-      for (const it of liveItems) {
-        const type = String(it.type || "");
-        if (type === "user_message" || type === "assistant_message") {
-          add("messages", typeof it.text === "string" ? it.text : "");
-          continue;
-        }
-        if (type === "proposed_plan") { add("messages", it.markdown || ""); continue; }
-        if (type === "reasoning") { add("messages", typeof it.text === "string" ? it.text : ""); continue; }
-        if (type === "todo_list") { add("messages", t3Jsonish([it.explanation, it.steps])); continue; }
-        if (type === "command_execution") {
-          const cmd = `${it.input || ""} ${it.description || ""}`;
-          const out = typeof it.output === "string" ? it.output : "";
-          if (ruleRe.test(cmd) && readCmdRe.test(cmd)) {
-            add("rules", cmd);
-            add("rules", out);
-          } else if (skillRe.test(cmd)) {
-            add("skills", cmd);
-            add("skills", out);
-          } else {
-            add("messages", cmd);
-            add("messages", out);
-          }
-          continue;
-        }
-        if (type === "dynamic_tool" || type === "dynamic_tool_call") {
-          const name = String(it.toolName || "").toLowerCase();
-          const inputStr = t3Jsonish(it.input);
-          const payload = t3Jsonish([it.input, it.output]);
-          if (/skill/.test(name) || skillRe.test(inputStr)) add("skills", payload);
-          else if (ruleRe.test(inputStr)) add("rules", payload);
-          else if (/subagent|spawn|delegate|collab|agent/.test(name)) add("subagents", payload);
-          else add("messages", payload);
-          continue;
-        }
-        if (type === "mcp_tool_call") {
-          add("messages", t3Jsonish([it.toolName, it.input, it.output]));
-          continue;
-        }
-        if (type === "collab_agent_tool_call") {
-          add("subagents", t3Jsonish([it.toolName, it.input, it.output]));
-          continue;
-        }
-        if (type === "subagent") {
-          add("subagents", t3Jsonish([it.prompt, it.result, it.progress]));
-          continue;
-        }
-        if (type === "file_change") {
-          const fileName = String(it.fileName || "");
-          const payload = t3Jsonish([it.fileName, it.diffStr, it.oldStr, it.newStr, it.changes]);
-          if (ruleRe.test(fileName)) add("rules", payload);
-          else if (skillRe.test(fileName)) add("skills", payload);
-          else add("messages", payload);
-          continue;
-        }
-        if (type === "file_search" || type === "web_search" || type === "image_view") {
-          add("messages", t3Jsonish(it.results || it.patterns || it.pattern || it.viewedImagePath || ""));
-          continue;
-        }
-        if (type === "compaction") {
-          add("messages", typeof it.summary === "string" ? it.summary : "");
-          continue;
-        }
-        if (type === "notification" || type === "system_notice" || type === "error" || type === "approval_request"
-            || type === "user_input_request" || type === "run_interrupt_request" || type === "run_interrupt_result") {
-          add("messages", t3Jsonish([it.message, it.prompt, it.reason, it.questions, it.questionAnswer]));
-        }
-      }
-      if (!liveItems.some(it => it.type === "user_message" || it.type === "assistant_message")) {
-        const activeRunIds = new Set(rawRuns.filter(r => r.providerThreadId === activeProviderThreadId).map(r => r.id));
-        for (const m of rawMessages) {
-          if (!isUser(m) && m?.role !== "assistant") continue;
-          if (excluded.has(m.runId) || (barrier && !(t3ParseTimestamp(m.createdAt) > barrierMs))) continue;
-          if (activeProviderThreadId && (m.providerThreadId ? m.providerThreadId !== activeProviderThreadId :
-              !activeRunIds.has(m.runId) && (proj?.providerThreads?.length > 1 || activeRunIds.size))) continue;
-          add("messages", m.text || "");
-        }
-      }
-
-      const estimated = { ...buckets };
-      for (const [key, value] of Object.entries(T3_CTX_SYSTEM_BASELINE)) {
-        estimated[key] = (estimated[key] || 0) + value;
-      }
-      const estSum = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
-      if (estSum > usedTokens) {
-        for (const cat of T3_CTX_CATEGORIES) {
-          estimated[cat.key] = Math.floor(((estimated[cat.key] || 0) * usedTokens) / estSum);
-        }
-      } else if (estSum < usedTokens) {
-        const gap = usedTokens - estSum;
-        const sysAdd = Math.min(gap, Math.round(usedTokens * 0.15));
-        estimated.systemPrompt = Math.round((estimated.systemPrompt || 0) + sysAdd * 0.42);
-        estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
-        const rest = gap - sysAdd;
-        if (rest > 0) {
-          const obsKeys = ["messages", "skills", "rules", "subagents"];
-          const obsSum = obsKeys.reduce((sum, k) => sum + (buckets[k] || 0), 0);
-          if (obsSum > 0) {
-            for (const k of obsKeys) {
-              if (buckets[k] > 0) {
-                estimated[k] = Math.round((estimated[k] || 0) + rest * (buckets[k] / obsSum));
-              }
-            }
-          } else {
-            estimated.messages = Math.round((estimated.messages || 0) + rest);
-          }
-        }
-      }
-
-      const allocated = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
-      const targetKey = estimated.messages > 0 || buckets.messages > 0
-        ? "messages"
-        : (T3_CTX_CATEGORIES.find(c => (estimated[c.key] || 0) > 0)?.key ?? "messages");
-      if (allocated === 0) {
-        estimated.messages = usedTokens;
-      } else if (allocated !== usedTokens) {
-        const diff = usedTokens - allocated;
-        if (Math.abs(diff) <= T3_CTX_CATEGORIES.length && (estimated[targetKey] || 0) + diff >= 0) {
-          estimated[targetKey] = (estimated[targetKey] || 0) + diff;
-        } else {
-          for (const cat of T3_CTX_CATEGORIES) {
-            estimated[cat.key] = Math.floor(((estimated[cat.key] || 0) * usedTokens) / allocated);
-          }
-          const rescaled = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
-          estimated[targetKey] = (estimated[targetKey] || 0) + (usedTokens - rescaled);
-        }
-      }
-
-      for (const cat of T3_CTX_CATEGORIES) {
-        const tokens = estimated[cat.key] || 0;
-        if (tokens > 0) {
-          slices.push({ key: cat.key, label: cat.en, labelZh: cat.zh, color: cat.color, hint: cat.hint, hintZh: cat.hintZh, tokens, pct: toPct(tokens) });
-        }
-      }
-    }
-    const reserveSlice = !unknown && maxTokens ? { key: "reserve",
-      label: threshold ? "Autocompact buffer" : "Compact buffer",
-      labelZh: threshold ? "自动压缩余量" : "压缩缓冲",
-      color: T3_CTX_RESERVE_COLOR, tokens: reserveTokens, pct: toPct(reserveTokens),
-      off: !threshold, thresholdPct: threshold ? Math.round((threshold / maxTokens) * 1000) / 10 : null,
-      hint: threshold ? "Space reserved above the auto-compact point" : "Compact buffer reserved by Claude Code when auto-compact is off (3,000 tokens)",
-      hintZh: threshold ? "自动压缩触发点之上预留的空间" : "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" } : null;
-    if (reserveSlice && !threshold) slices.push(reserveSlice);
-    if (remainingTokens !== null) slices.push({key:"free",label:"Free space",labelZh:"剩余空间",color:"",tokens:remainingTokens,pct:toPct(remainingTokens)});
-    if (reserveSlice && threshold) slices.push(reserveSlice);
+    const hostPoint = Number.isSafeInteger(hostThreshold) && hostThreshold > 0 && maxTokens && hostThreshold <= maxTokens
+      ? hostThreshold : null;
+    const localPoint = maxTokens && localPct ? Math.round(maxTokens * localPct / 100) : null;
+    const threshold = localPoint && hostPoint ? Math.min(localPoint,hostPoint) : localPoint ?? hostPoint;
+    const spare = !unknown && maxTokens ? maxTokens - usedTokens : null;
+    const reserveTokens = spare !== null && threshold ? Math.min(spare,maxTokens - threshold) : 0;
+    const remainingTokens = spare === null ? null : spare - reserveTokens;
+    const { slices,deferred } = t3MeasuredSlices(reading,usedTokens,maxTokens,reserveTokens,remainingTokens);
+    const groups = input.includeActivity ? t3ContextActivity(liveItems) : [];
 
     // Never pair a last-call numerator with a cumulative denominator, and reject clamped ACP reports.
     const [cacheIn, cacheHit, cacheScope] = [
@@ -2866,7 +2731,11 @@ export function t3ContextBreakdownFrom(input = {}) {
       source: unknown ? "pending" : compactCount && !reported ? "compaction" : "reported",
       hasRealTotal: !unknown && realUsed !== null,
       unknown: !!unknown,
-      slices,
+      slices, deferred, groups, hostThreshold:hostPoint,
+      recent: input.includeActivity ? turnReports.filter(u => u && matches(u) && fresh(u) &&
+        Number.isSafeInteger(u.usedTokens) && u.usedTokens > 0 && Number.isFinite(t3ParseTimestamp(u.updatedAt)))
+        .sort((a,b) => t3ParseTimestamp(b.updatedAt)-t3ParseTimestamp(a.updatedAt)).slice(0,5) : [],
+      measuredAt: t3ParseTimestamp(reported?.updatedAt ?? (compactCount ? barrierMs : null)) || null,
       reserveTokens,
       remainingTokens,
       compactThreshold: threshold,
@@ -2972,7 +2841,7 @@ export function t3CompactQueued(stats) {
     stats.messages?.some(m => m.id === run.userMessageId && /^\/compact(?:\s|$)/i.test(m.text?.trim() ?? "")));
 }
 
-const T3_THRESHOLDS = [75, 80, 85, 90, 0];
+const T3_THRESHOLDS = [0, 75, 80, 85, 90];
 export function t3CompactPct(usage) {
   return Number.isFinite(usage?.usedTokens) && usage.usedTokens >= 0 &&
     Number.isFinite(usage.maxTokens) && usage.maxTokens > 0
@@ -3799,31 +3668,40 @@ export function createUsageRingsRuntime(host) {
       disabled: blocked, busy: !!bridge?.compacting, queued, pending, failed: !!key && failedKey === key, pct };
   }
 
-  function T3CompactPanel({ control, zh }) {
+  function T3CompactPanel({ control, zh, max, host }) {
     if (!control) return null;
-    const { threshold, select, now, supported, disabled, busy, pct } = control;
+    const { threshold, select, now, supported, disabled, busy } = control;
     const txt = (a,b) => zh ? a : b;
+    const point = n => n && max ? Math.min(host ?? max, Math.round(max*n/100)) : host;
     const state = !supported ? txt("暂不支持","Unavailable") : busy ? txt("压缩中","Compacting")
       : control.queued ? txt("已排队","Queued") : control.pending ? txt("提交中","Submitting")
       : control.failed ? txt("提交失败，可重试","Retry")
-      : !threshold ? txt("已关闭","Off") : pct === null ? txt("等待用量","Awaiting usage")
-      : disabled ? txt("暂不可用","Unavailable") : txt("守护中","Watching");
+      : point(threshold) ? t3FormatCtxK(point(threshold)) + " tok"
+      : !threshold ? txt("跟随模型","Provider default") : threshold + "%";
     const title = txt("自动压缩","Auto-compact");
-    return jsxs("section", { className: "t3e-compact", "aria-label": title, children: [
-      jsxs("div", { className: "t3e-compact-head", children: [
-        jsx("strong", { children: title }), jsx("span", { role: "status", children: state })
+    return jsxs("section", { className:"t3e-compact", "aria-label":title, children:[
+      jsxs("div", { className:"t3e-ctxwin-line", children:[
+        jsx("strong", { children:title }),
+        jsx("span", { role:"status", className:"t3e-ctxwin-muted", children:state })
       ] }),
-      jsxs("div", { className: "t3e-compact-row", children: [
-        jsx("span", { children: txt("阈值","At") }),
-        jsx("div", { role: "group", "aria-label": txt("压缩阈值","Threshold"), children:
-          T3_THRESHOLDS.map(n => jsx("button", {
-            type: "button", disabled: !supported && n !== 0, "aria-pressed": n === threshold,
-            onClick: () => select(n), children: n ? n + "%" : txt("关闭","Off")
-          }, n)) })
-      ] }),
-      jsx("button", { type: "button", disabled: !supported || disabled || busy, onClick: now,
-        children: txt("立即压缩","Compact now") })
+      jsx("div", { className:"t3e-compact-row", role:"group", "aria-label":txt("压缩阈值","Threshold"),
+        children:T3_THRESHOLDS.map(n => jsx("button", {
+          type:"button", disabled:!supported && n !== 0, "aria-pressed":n === (threshold ?? 0),
+          title:point(n) ? point(n).toLocaleString() + " tok" : n ? n + "%" : txt("跟随模型默认设置","Use the provider default"),
+          onClick:() => select(n), children:n ? n + "%" : txt("默认","Auto")
+        }, n)) }),
+      jsx("button", { type:"button", disabled:!supported || disabled || busy, onClick:now,
+        children:txt("立即压缩","Compact now") })
     ] });
+  }
+
+  function revealContextGroup(event, key) {
+    const card = event.currentTarget.closest(".t3e-ctxwin-card");
+    const detail = card?.querySelector('details[data-group="' + key + '"]');
+    if (!detail) return;
+    detail.open = true;
+    detail.querySelector("summary")?.focus({ preventScroll:true });
+    detail.scrollIntoView({ block:"nearest" });
   }
 
   function T3ThroughputPopover({ rate, isLive, liveDot, breakdown, turns, items, activeId, zh, loc }) {
@@ -3870,9 +3748,10 @@ export function createUsageRingsRuntime(host) {
     const ringsCtx = useContext(T3RingsCtx);
     const isZh = t3UrIsZh();
     const compactPct = control?.threshold ?? null;
+    const projection = stats?.getLiveProjection?.();
     const breakdown = useMemo(
-      () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: compactPct }),
-      [usage, stats, ringsCtx, compactPct]
+      () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: compactPct, includeActivity:true }),
+      [usage, stats, ringsCtx, compactPct, projection?.turnItems, projection?.providerTurns, projection?.thread?.activeProviderThreadId]
     );
     const [nowTick, setNowTick] = useState(() => Date.now());
     const turnRunning = Boolean(breakdown?.turnRunning && breakdown?.turnStartedAt);
@@ -3882,8 +3761,8 @@ export function createUsageRingsRuntime(host) {
       const id = setInterval(() => setNowTick(Date.now()), 1000);
       return () => clearInterval(id);
     }, [turnRunning]);
-    const maxT = breakdown?.maxTokens ?? (Number.isFinite(usage?.maxTokens) && usage.maxTokens > 0 ? usage.maxTokens : null);
-    const usedTokens = breakdown?.usedTokens ?? (Number.isFinite(usage?.usedTokens) ? usage.usedTokens : 0);
+    const maxT = breakdown?.maxTokens ?? null;
+    const usedTokens = breakdown?.usedTokens ?? 0;
     const costStr = t3FormatCost(breakdown?.cost);
     const durationMs =
       turnRunning && breakdown?.turnStartedAt
@@ -3894,7 +3773,7 @@ export function createUsageRingsRuntime(host) {
               : null
           ));
     const duration = t3FormatDurationMs(durationMs);
-    const missingHint = isZh ? "暂无数据" : "Unavailable";
+    const missingHint = isZh ? "等待模型上报" : "Awaiting a report";
     if (breakdown) {
       const b = breakdown;
       const pctNow = b.usedPercentage;
@@ -3915,7 +3794,43 @@ export function createUsageRingsRuntime(host) {
           : null,
       ].filter(Boolean).join(" · ") || null;
       const slices = Array.isArray(b.slices) ? b.slices : [];
-      const gridCells = t3CtxGridCells(slices, maxT, b.unknown);
+      const groups = b.groups;
+      const complete = false;
+      const exactRows = [...slices,...b.deferred];
+      // Keep the desktop legend stable even when a provider reports only a total.
+      // The lower disclosure lists distinct items. The upper fallback counts events.
+      const byKey = new Map(exactRows.map(row => [row.key,row]));
+      const groupFor = new Map(groups.map(group => [group.key,group]));
+      const overview = ["messages","rules","systemTools","skills","mcp","systemPrompt",
+        "mcpInstructions","subagents","other","reserve","free","mcpDeferred","systemDeferred"]
+        .map(key => byKey.get(key) ?? T3_CTX_CATEGORIES.find(c => c.key === key))
+        .filter(row => !["other","reserve"].includes(row.key) || byKey.has(row.key));
+      const details = ["mcp","rules","subagents","skills","mcpDeferred","systemTools","systemDeferred","messages"]
+        .map(key => groupFor.get(key)).filter(Boolean);
+      const activityLabel = group => {
+        const n = group.count.toLocaleString(loc);
+        const msg = group.key === "messages", file = group.key === "rules" || group.key === "skills";
+        if (isZh) return n + (msg ? " 条" : file ? " 次读取" : " 次调用");
+        const unit = msg ? "message" : file ? "read" : "call";
+        return n + " " + unit + (group.count === 1 ? "" : "s");
+      };
+      const clock = ms => {
+        const time = new Date(ms);
+        return time.toLocaleString(loc, { ...(time.toDateString() !== new Date().toDateString()
+          ? {month:"short",day:"numeric"} : {}), hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false });
+      };
+      const stamp = b.measuredAt && Number.isFinite(new Date(b.measuredAt).getTime()) ? b.measuredAt : null;
+      const recent = b.recent;
+      const label = s => isZh ? s.labelZh : s.label;
+      const exact = b.unknown ? undefined : usedLabel + (maxLabel ? " / " + maxLabel : "");
+      const caption = s => label(s) + " · " + s.tokens.toLocaleString(loc) + " tok";
+      const missing = isZh ? "提供商未单独上报此项令牌数" : "The provider did not report tokens for this category";
+      const entryLabel = name => ({
+        user_message:["用户消息","User messages"], assistant_message:["助手消息","Assistant messages"],
+        command_execution:["命令执行","Commands"], file_change:["文件修改","File edits"],
+        file_search:["文件搜索","File searches"], web_search:["网络搜索","Web searches"],
+        subagent:["子智能体","Subagents"], image_view:["查看图片","Images"]
+      })[name]?.[isZh ? 0 : 1] ?? name;
       const statCell = (key, label, value, title) => jsxs("div", {
         className: "t3e-ctxwin-stat",
         "data-key": key,
@@ -3936,69 +3851,74 @@ export function createUsageRingsRuntime(host) {
         className: "t3e-card t3e-ctxwin-card",
         "data-source": b.source || "pending",
         children: [
-          jsxs("div", {
-            className: "t3e-ctxwin-head",
-            children: [
-          jsx("span", { className: "t3e-ctxwin-title", children: isZh ? "上下文用量" : "Context usage" }),
-          jsx("span", {
-            className: "t3e-ctxwin-sub t3e-ctxwin-counts",
-            title: maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
-            children: b.unknown
-              ? (isZh ? "等待用量报告" : "Awaiting usage report")
-              : `${b.modelName ? b.modelName + " · " : ""}${Math.round(usedTokens / 1000)}k${maxT ? "/" + Math.round(maxT / 1000) + "k" : ""} tokens${pctNow !== null ? ` (${Math.round(pctNow)}%)` : ""}`,
-          }),
-        ],
-      }),
-          gridCells.length > 0
-            ? jsx("div", {
-                className: "t3e-ctxwin-grid",
-                role: "img",
-                "aria-label": isZh ? "上下文占用方格" : "Context usage grid",
-                children: gridCells.map((cell, i) =>
-                  jsx("span", {
-                    className: "t3e-ctxwin-cell",
-                    "data-key": cell.key,
-                    "data-kind": cell.kind,
-                    style: { color: cell.kind === "free" ? T3_CTX_RESERVE_COLOR : (cell.color || T3_CTX_RESERVE_COLOR) },
-                    children: cell.kind === "free" ? "⛶" : cell.kind === "buffer" ? "⛝" : cell.fullness >= 0.7 ? "⛁" : "⛀",
-                  }, i)
-                ),
-              })
-            : null,
-          jsx("div", { className: "t3e-ctxwin-legend-title", children: isZh ? "按类别估算令牌" : "Estimated tokens by category" }),
-          jsx("div", {
-            className: "t3e-ctxwin-list",
-            children: slices.map((s) => {
-              const isFree = s.key === "free";
-              const isCompact = s.key === "reserve" && s.off === true;
-              const glyph = isFree ? "⛶" : s.key === "reserve" ? "⛝" : "⛁";
-              const name = isZh ? s.labelZh : s.label;
-              const tokensText = t3FormatCtxK(s.tokens);
-              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${t3FormatCtxLegendPct(s.pct)})`;
-              const hint = s.key === "reserve"
-                ? (isCompact
-                    ? (isZh ? "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" : "Compact buffer reserved when auto-compact is off (3,000 tokens)")
-                    : (isZh
-                        ? `自动压缩阈值为 ${s.thresholdPct}%，窗口上限减去该阈值即为压缩余量`
-                        : `Auto-compact fires at ${s.thresholdPct}% of the window; everything above that point is reserved`))
-                : (isZh ? s.hintZh : s.hint);
-              return jsxs("div", {
-                className: "t3e-ctxwin-row",
-                "data-key": s.key,
-                "data-off": isCompact ? "true" : undefined,
-                title: hint || undefined,
-                children: [
-                  jsx("span", {
-                    className: "t3e-ctxwin-symbol",
-                    style: { color: isFree ? T3_CTX_RESERVE_COLOR : (s.color || T3_CTX_RESERVE_COLOR) },
-                    children: glyph,
-                  }),
-                  jsx("span", { className: "t3e-ctxwin-legend-text", children: `${name}: ${tokensText}${pctLabel}` }),
-                ],
-              }, s.key);
-            }),
-          }),
-          cacheInfo?.available
+          jsxs("div", { className:"t3e-ctxwin-head", children:[
+            jsxs("div", { className:"t3e-ctxwin-line", children:[
+              jsx("strong", { className:"t3e-ctxwin-title", children:isZh ? "上下文" : "Context" }),
+              stamp ? jsx("time", { className:"t3e-ctxwin-clock", dateTime:new Date(stamp).toISOString(),
+                title:(isZh ? "最近上报 " : "Last report ") + new Date(stamp).toLocaleString(loc),
+                children:clock(stamp) }) : null
+            ] }),
+            jsxs("div", { className:"t3e-ctxwin-line", children:[
+              jsx("strong", { children:b.unknown || pctNow === null ? pctText : isZh ? "已用 " + pctText : pctText + " used" }),
+              jsx("span", { className:"t3e-ctxwin-muted", title:exact,
+                children: maxT ? (b.unknown ? "" : t3FormatCtxK(usedTokens) + " / ") + t3FormatCtxK(maxT) : null })
+            ] }),
+            maxT && !b.unknown ? jsx("div", { className:"t3e-ctxwin-bar", role:"meter",
+              "aria-label":exact, "aria-valuemin":0, "aria-valuemax":maxT, "aria-valuenow":usedTokens,
+              children:slices.filter(s => s.key !== "free" && s.key !== "reserve" && s.tokens > 0).map(s =>
+                jsx("span", { title:caption(s), style:{ width:s.pct+"%",backgroundColor:s.color } },s.key)) }) : null,
+          ] }),
+          jsx("div", { className:"t3e-ctxwin-list",
+            children:overview.map(s => {
+              const group = groupFor.get(s.key);
+              const counted = group ?? (complete && ["messages","rules","skills","systemTools","mcp","subagents"].includes(s.key)
+                ? { key:s.key,count:0 } : null);
+              const measured = Number.isSafeInteger(s.tokens);
+              const target = group ? s.key : measured ? "tokens" : null;
+              const hint = measured ? caption(s) : counted ? activityLabel(counted) + " · " + missing : missing;
+              const unit = !complete && group ? (isZh ? "已加载 " : "Loaded ") : "";
+              return jsxs("div", { className:"t3e-ctxwin-row", "data-key":s.key, title:hint, children:[
+                jsx("span", { className:"t3e-ctxwin-dot", style:{ backgroundColor:s.color } }),
+                target ? jsx("button", { type:"button",className:"t3e-ctxwin-link",
+                  onClick:e => revealContextGroup(e,target),children:label(s) }) : jsx("span",{ children:label(s) }),
+                measured ? jsx("span", { className:"t3e-ctxwin-tok", children:t3FormatCtxK(s.tokens) })
+                  : jsx("span", { className:"t3e-ctxwin-event", children:counted ? unit + activityLabel(counted) : "—" }),
+                measured ? jsx("span", { children:s.deferred ? "—" : s.pct === null ? "" : t3FormatCtxPct(s.pct) }) : null
+              ] },s.key);
+            }) }),
+          slices.length || groups.length ? jsxs("div", { className:"t3e-ctxwin-groups", children:[
+            ...details.map(g => jsxs("details", { "data-group":g.key, children:[
+              jsxs("summary", { title:isZh ? "已加载记录 · 次数" : "Loaded activity · counts", children:[
+                jsx("span", { children:label(g) }),
+                jsx("span", { children:g.entries.length.toLocaleString(loc) })
+              ] }),
+              ...g.entries.map(([name,count]) => jsxs("div", { className:"t3e-ctxwin-entry", children:[
+                jsx("span", { children:entryLabel(name) }),
+                jsx("span", { children:count.toLocaleString(loc) })
+              ] },name))
+            ] },g.key)),
+            slices.length ? jsxs("details", { "data-group":"tokens", children:[
+              jsxs("summary", { children:[
+                jsx("span", { children:isZh ? "令牌明细" : "Token details" }),
+                jsx("span", { children:usedLabel + " tok" })
+              ] }),
+              ...exactRows.map(s => jsxs("div", { className:"t3e-ctxwin-entry", children:[
+                jsx("span", { children:label(s) }),
+                jsx("span", { children:s.tokens.toLocaleString(loc) })
+              ] },s.key))
+            ] }) : null,
+            recent.length > 1 ? jsxs("details", { "data-group":"reports", children:[
+              jsxs("summary", { children:[
+                jsx("span", { children:isZh ? "最近上报" : "Recent reports" }),
+                jsx("span", { children:recent.length })
+              ] }),
+              ...recent.map((r,i) => jsxs("div", { className:"t3e-ctxwin-entry", children:[
+                jsx("span", { children:clock(t3ParseTimestamp(r.updatedAt)) }),
+                jsx("span", { children:r.usedTokens.toLocaleString(loc) + " tok" })
+              ] },i))
+            ] }) : null
+          ] }) : null,
+          cacheInfo?.available && !slices.some(s => s.key === "cached")
             ? jsxs("div", {
                 className: "t3e-ctxwin-cacheblock",
                 children: [
@@ -4027,14 +3947,14 @@ export function createUsageRingsRuntime(host) {
                 children: statCells.map(([key, label, value, title]) => statCell(key, label, value, title)),
               })
             : null,
-          jsx(T3CompactPanel, { control, zh: isZh }),
+          jsx(T3CompactPanel, { control, zh:isZh, max:maxT, host:b.hostThreshold }),
         ],
       });
     }
 
     return jsxs("div", { className: "t3e-card t3e-ctxwin-card", children: [
       jsx("strong", { children: isZh ? "上下文窗口" : "Context window" }),
-      jsx("span", { children: usage ? formatCompactTokens(usedTokens) : missingHint }),
+      jsx("span", { children: missingHint }),
       jsx(T3CompactPanel, { control, zh: isZh }),
     ] });
   }
@@ -5611,12 +5531,12 @@ export function createUsageRingsRuntime(host) {
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: control?.threshold ?? null }),
       [usage, stats, ringsCtx, control?.threshold, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
     );
-    if (!usage && !breakdown && speedText === null) return null;
+    if (!usage && !breakdown && speedText === null && !control.supported) return null;
     const rawPct = breakdown?.usedPercentage ?? null;
     const pct = rawPct !== null ? rawPct : 0;
     const pctText = rawPct !== null ? t3FormatCtxPct(rawPct) : null;
     const usedText = Number.isSafeInteger(breakdown?.usedTokens) ? formatCompactTokens(breakdown.usedTokens) : null;
-    const ctxSummary = breakdown?.unknown ? (isZh ? "上下文" : "Context") : (pctText ?? usedText ?? "");
+    const ctxSummary = !breakdown || breakdown.unknown ? (isZh ? "上下文" : "Context") : (pctText ?? usedText ?? "");
     const showLiveDot = isLive && !liveIdle;
     const ariaParts = [ctxSummary && (isZh ? `上下文 ${ctxSummary}` : `Context ${ctxSummary}`)].filter(Boolean);
     const col = rawPct !== null ? t3ContextColor(pct) : "currentColor";

@@ -9,7 +9,7 @@ Obsidian Prism / Antigravity-style composer **Context window** breakdown, **Thro
 ## Features (English)
 
 - **Context window card** (`src/usage-rings-ui.mjs`):
-  - Measured token counts, explicit compaction reserves and remaining capacity. Missing reports stay pending.
+  - Select a category to open its activity details. Rows show measured tokens when available, otherwise recorded events with units. A dash indicates an unreported value. The disclosure count is the number of distinct entries. Expand Token details for exact counts. The segmented meter uses measured token counts, explicit compaction reserves and remaining capacity. Missing reports stay pending.
   - Explicit cache scope labeling: shows **Cached context / New input** for per-step reports and **Total cached input / Total new input** for cumulative multi-turn aggregates.
   - Guards against corrupted/clamped ACP `turnTokenUsage` (e.g., `cachedInputTokens === inputTokens` or `reasoningTokens === outputTokens` on text replies) so bogus cumulative totals, fake 100% cache hit rates, and skewed tok/s figures are never shown.
   - Accurate turn counting (`user_message` vs non-rolled-back runs), live-ticking duration for running turns, and hides empty `—` cells cleanly.
@@ -19,7 +19,7 @@ Obsidian Prism / Antigravity-style composer **Context window** breakdown, **Thro
   - Dual concentric SVG rings for short/long (5h / 7d) pairs and separate rows per quota pool (e.g., Gemini pool + Claude/GPT shared pool), highlighting the active pool with an `Active` / `当前` badge.
   - Theme-matched colors across light and dark themes, responsive container queries down to narrow composer widths (no icon overlap), and `initialFocus: false` on popovers to avoid misleading focus rings.
 - **Per-thread auto-compact controls**:
-  - Threshold selector (`75%`, `80%`, `85%`, `90%`, `Off`) stored per thread in `localStorage` (off by default; fires only on real provider-reported usage) and a queueable **Compact now** button wired to T3's native `/compact` queue.
+  - Threshold selector (`75%`, `80%`, `85%`, `90%`, `Auto`) stored per thread in `localStorage` (Auto follows the provider by default. A local threshold fires only on real provider-reported usage) and a queueable **Compact now** button wired to T3's native `/compact` queue.
 - **Usage-limit banner reset fallback**:
   - When the server reports `resetAt: null` on a usage-limit banner, fills the expected reset time from the provider's own active quota windows.
 - **`/usage` account overview** (`src/usage-by-account-ui.mjs`):
@@ -54,7 +54,7 @@ Then rebuild/apply your `t3code-enhancer` bundle as usual. Passing `--protect` w
 - **上下文窗口详情卡**：按上报数据展示占用、压缩预留和剩余空间；区分**单步缓存**（“缓存复用上下文 / 本步新增输入”）与**累计缓存**（“累计缓存读取 / 累计新增输入”）；自动识别并屏蔽 ACP 被截断/失真的 `turnTokenUsage`（如 `inputTokens === cachedInputTokens` 或正文轮 `reasoningTokens === outputTokens`），避免出现失真的累计令牌数、假 100% 缓存命中或错误吞吐速率。
 - **吞吐速率浮层**：首字延迟（TTFT）、最近速率、5 步滑窗速率、全程加权速率与缓存命中率；支持 `partial` 用量完成轮；缺数据时干净隐藏而非显示“—”。
 - **多配额池同心双环**：自动按 5h / 7d 配对为同心双环，多配额池分别展示并标记“当前”池；浮层默认 `initialFocus: false`，避免打开时按钮误现聚焦框。
-- **自动压缩与立即压缩**：按对话独立保存阈值（默认关闭，仅依据提供方真实上报占比触发），“立即压缩”接入 T3 原生 `/compact` 队列，运行中也可随时提交。
+- **自动压缩与立即压缩**：按对话独立保存阈值（默认跟随提供商，本地阈值仅依据提供方真实上报占比触发），“立即压缩”接入 T3 原生 `/compact` 队列，运行中也可随时提交。
 - **限额提示条重置时间补全**：当服务端返回 `resetAt: null` 时，自动从当前提供方的可用配额窗口补全预计重置时间。
 - **`/usage` 用量页优化**：兼容数值型时间戳 `resetsAt`，对未使用的满额窗口显示“满额（使用后计时）”，支持多账号推荐与响应式布局。
 - **独立 ASAR Import Map 刷新脚本**（`src/apply-prism-importmap.cjs`）：避免浏览器/桌面端缓存旧版 `ChatView` 或 `usagePagePreferences`。
