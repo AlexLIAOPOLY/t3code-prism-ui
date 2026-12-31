@@ -63,13 +63,26 @@ export function recommendUsageAccount(accounts, now) {
   return best;
 }
 
+function fallbackUsageAccount(accounts) {
+  let best = null;
+  let bestScore = -Infinity;
+  for (const account of accounts) {
+    if (account.notice) continue;
+    const left = [account.fiveHours, account.week].filter(Boolean).map(remainingPercent);
+    if (!left.length) { if (best === null) best = account; continue; }
+    const score = Math.min(...left);
+    if (score > bestScore) { best = account; bestScore = score; }
+  }
+  return best;
+}
+
 export function summarizeUsageGroup(accounts, now) {
   const recommended = recommendUsageAccount(accounts, now);
   const single = accounts.length === 1 ? accounts[0] : null;
-  const representative = single && !single.notice &&
+  const preferred = single && !single.notice &&
     [single.fiveHours, single.week].every((window) => !window || remainingPercent(window) > 0)
     ? single : recommended;
-  return { representative, recommended };
+  return { representative: preferred ?? fallbackUsageAccount(accounts), recommended, preferred };
 }
 
 export function groupUsageAccounts(presentations, instanceLabel) {
@@ -288,16 +301,19 @@ export function createUsageByAccountRuntime({ jsx, originalLimits, instanceLabel
     }, id);
   }
 
-  function summaryTile({ id, label, color, representative }, now) {
+  function summaryTile({ id, label, color, representative, preferred }, now) {
     const fiveHours = representative?.fiveHours;
     const week = representative?.week;
     const remaining = fiveHours ? remainingPercent(fiveHours) : null;
-    const low = remaining !== null && remaining < LOW_REMAINING_PERCENT;
-    const duration = low && resetDuration(fiveHours.resetsAt, now);
-    const title = low ? `${label} · 快用完了` : representative ? `${label} · 现在用` : label;
+    const weekRemaining = week ? remainingPercent(week) : null;
+    const fiveLow = remaining !== null && remaining < LOW_REMAINING_PERCENT;
+    const low = fiveLow || (weekRemaining !== null && weekRemaining < LOW_REMAINING_PERCENT);
+    const lowWindow = fiveLow ? fiveHours : week;
+    const duration = low && lowWindow ? resetDuration(lowWindow.resetsAt, now) : null;
+    const title = low ? `${label} · 快用完了` : preferred ? `${label} · 现在用` : label;
     const detail = low
-      ? (duration ? `${duration}后恢复` : resetTime(fiveHours.resetsAt) === null ? "恢复时间未知" : "等待刷新")
-      : week && `本周剩 ${percentLabel(remainingPercent(week))}`;
+      ? (duration ? `${duration}后恢复` : resetTime(lowWindow?.resetsAt) === null ? "恢复时间未知" : "等待刷新")
+      : week && `本周剩 ${percentLabel(weekRemaining)}`;
     return jsx("div", {
       className: low ? "t3e-limits-tile t3e-limits-low" : "t3e-limits-tile",
       style: low ? undefined : { "--t3e-limits-color": color },

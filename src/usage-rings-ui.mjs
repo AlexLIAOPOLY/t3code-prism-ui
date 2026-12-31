@@ -2348,17 +2348,37 @@ function t3SliceColor(base) {
   if (base === "#3B82F6") return "var(--app-theme-accent, var(--primary))";
   return "color-mix(in oklab, " + base + " 69%, var(--foreground))";
 }
+// Mirrors the Claude Code `/context` breakdown: system prompt, system tools, MCP tools,
+// custom agents, memory files, skills, conversation messages, plus free space and the
+// autocompact buffer (used + buffer + free = window). Tool calls/outputs, thinking and
+// compaction summaries are listed separately so each token's owner stays visible.
 const T3_CTX_CATEGORIES = [
-  { key: "messages", zh: "对话消息", en: "Messages", color: "#3B82F6" },
-  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#F59E0B" },
-  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#14B8A6" },
-  { key: "skills", zh: "技能", en: "Skills", color: "#EC4899" },
-  { key: "rules", zh: "规则", en: "Rules", color: "#6366F1" },
-  { key: "subagents", zh: "子智能体", en: "Subagents", color: "#8B5CF6" },
-  { key: "plugins", zh: "插件", en: "Plugins", color: "#A855F7" },
-  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#06B6D4" },
-  { key: "toolOutput", zh: "工具输出", en: "Tool outputs", color: "#0EA5E9" },
-  { key: "other", zh: "其他", en: "Other", color: "#94A3B8" },
+  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#F59E0B",
+    hint: "Base instructions sent to the model", hintZh: "发给模型的基础指令" },
+  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#14B8A6",
+    hint: "Built-in tool definitions (command, read, edit, …)", hintZh: "内置工具定义（命令执行、读写文件等）" },
+  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#06B6D4",
+    hint: "MCP server tool definitions and calls", hintZh: "MCP 服务器提供的工具定义与调用" },
+  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#8B5CF6",
+    hint: "Subagent definitions and delegated results", hintZh: "子智能体定义与委派结果" },
+  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#6366F1",
+    hint: "AGENTS.md / CLAUDE.md and other memory or rule files", hintZh: "AGENTS.md、CLAUDE.md 等规则与记忆文件" },
+  { key: "skills", zh: "技能", en: "Skills", color: "#EC4899",
+    hint: "Loaded SKILL.md skill instructions", hintZh: "已加载的 SKILL.md 技能说明" },
+  { key: "messages", zh: "对话消息", en: "Messages", color: "#3B82F6",
+    hint: "User messages and assistant replies", hintZh: "用户消息与助手回复" },
+  { key: "plugins", zh: "插件", en: "Plugins", color: "#A855F7",
+    hint: "Plugin baseline overhead", hintZh: "插件固定开销" },
+  { key: "toolCalls", zh: "工具调用", en: "Tool calls", color: "#84CC16",
+    hint: "Tool request arguments", hintZh: "工具请求参数" },
+  { key: "toolOutput", zh: "工具输出", en: "Tool outputs", color: "#0EA5E9",
+    hint: "Command output, file changes and search results", hintZh: "命令输出、文件改动与检索结果" },
+  { key: "reasoning", zh: "思考过程", en: "Thinking", color: "#F472B6",
+    hint: "Model reasoning tokens", hintZh: "模型推理内容" },
+  { key: "compaction", zh: "压缩摘要", en: "Compaction summary", color: "#A8A29E",
+    hint: "Summary kept after the last compaction", hintZh: "上一次压缩生成的摘要" },
+  { key: "other", zh: "其他", en: "Other", color: "#94A3B8",
+    hint: "Todos, notices, errors and other items", hintZh: "待办、通知、错误等其他内容" },
 ];
 const T3_CTX_RESERVE_COLOR = "#64748B";
 const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2600, plugins: 120 };
@@ -2567,8 +2587,15 @@ export function t3ContextBreakdownFrom(input = {}) {
     const usedTokens = realUsed;
     const usedPercentage = !unknown && maxTokens ? Math.min(100, 100 * usedTokens / maxTokens) : null;
     const reading = reported ?? (fresh(usage) ? usage : null);
-    const threshold = reading?.autoCompactThreshold ?? (fresh(usage) ? usage?.autoCompactThreshold : null);
-    const reserveTokens = !unknown && maxTokens && Number.isSafeInteger(threshold) && threshold > 0 && threshold < maxTokens
+    const hostThreshold = reading?.autoCompactThreshold ?? (fresh(usage) ? usage?.autoCompactThreshold : null);
+    const localPct = Number.isFinite(input?.autoCompactPct) && input.autoCompactPct > 0 && input.autoCompactPct < 100
+      ? input.autoCompactPct : null;
+    // The host reports the auto-compact point in tokens when it knows the window; otherwise the
+    // user's Auto-compact threshold (75/80/85/90%) applies to the measured window.
+    const threshold = Number.isSafeInteger(hostThreshold) && hostThreshold > 0 && maxTokens && hostThreshold < maxTokens
+      ? hostThreshold
+      : maxTokens && localPct ? Math.round(maxTokens * localPct / 100) : null;
+    const reserveTokens = !unknown && maxTokens && threshold
       ? Math.min(Math.max(0, maxTokens - usedTokens), maxTokens - threshold) : 0;
     const remainingTokens = !unknown && maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
     const toPct = n => maxTokens ? 100 * n / maxTokens : null;
@@ -2592,7 +2619,7 @@ export function t3ContextBreakdownFrom(input = {}) {
           continue;
         }
         if (type === "proposed_plan") { add("messages", it.markdown || ""); continue; }
-        if (type === "reasoning") { add("other", typeof it.text === "string" ? it.text : ""); continue; }
+        if (type === "reasoning") { add("reasoning", typeof it.text === "string" ? it.text : ""); continue; }
         if (type === "todo_list") { add("other", t3Jsonish([it.explanation, it.steps])); continue; }
         if (type === "command_execution") {
           const cmd = `${it.input || ""} ${it.description || ""}`;
@@ -2604,7 +2631,7 @@ export function t3ContextBreakdownFrom(input = {}) {
             add("skills", cmd);
             add("skills", out);
           } else {
-            add("toolOutput", cmd);
+            add("toolCalls", cmd);
             add("toolOutput", out);
           }
           continue;
@@ -2617,7 +2644,7 @@ export function t3ContextBreakdownFrom(input = {}) {
           else if (ruleRe.test(inputStr)) add("rules", payload);
           else if (/mcp/.test(name)) add("mcp", payload);
           else if (/subagent|spawn|delegate|collab|agent/.test(name)) add("subagents", payload);
-          else add("toolOutput", payload);
+          else { add("toolCalls", inputStr); add("toolOutput", t3Jsonish(it.output)); }
           continue;
         }
         if (type === "mcp_tool_call") {
@@ -2645,7 +2672,7 @@ export function t3ContextBreakdownFrom(input = {}) {
           continue;
         }
         if (type === "compaction") {
-          add("other", typeof it.summary === "string" ? it.summary : "");
+          add("compaction", typeof it.summary === "string" ? it.summary : "");
           continue;
         }
         if (type === "notification" || type === "system_notice" || type === "error" || type === "approval_request"
@@ -2680,7 +2707,7 @@ export function t3ContextBreakdownFrom(input = {}) {
         estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
         const rest = gap - sysAdd;
         if (rest > 0) {
-          const obsKeys = ["messages", "toolOutput", "skills", "rules", "subagents", "mcp", "plugins", "other"];
+          const obsKeys = ["messages", "toolCalls", "toolOutput", "skills", "rules", "subagents", "mcp", "plugins", "reasoning", "compaction", "other"];
           const obsSum = obsKeys.reduce((sum, k) => sum + (buckets[k] || 0), 0);
           if (obsSum > 0) {
             for (const k of obsKeys) {
@@ -2716,11 +2743,12 @@ export function t3ContextBreakdownFrom(input = {}) {
       for (const cat of T3_CTX_CATEGORIES) {
         const tokens = estimated[cat.key] || 0;
         if (tokens > 0) {
-          slices.push({ key: cat.key, label: cat.en, labelZh: cat.zh, color: cat.color, tokens, pct: toPct(tokens) });
+          slices.push({ key: cat.key, label: cat.en, labelZh: cat.zh, color: cat.color, hint: cat.hint, hintZh: cat.hintZh, tokens, pct: toPct(tokens) });
         }
       }
     }
-    if (reserveTokens > 0) slices.push({key:"reserve",label:"Compaction reserve",labelZh:"压缩预留",color:T3_CTX_RESERVE_COLOR,tokens:reserveTokens,pct:toPct(reserveTokens)});
+    if (!unknown && maxTokens) slices.push({key:"reserve",label:"Autocompact buffer",labelZh:"压缩余量",color:T3_CTX_RESERVE_COLOR,
+      tokens:reserveTokens,pct:toPct(reserveTokens),off:!threshold,thresholdPct:threshold ? Math.round((threshold / maxTokens) * 1000) / 10 : null});
     if (remainingTokens !== null) slices.push({key:"free",label:"Free space",labelZh:"剩余空间",color:"",tokens:remainingTokens,pct:toPct(remainingTokens)});
 
     // Never pair a last-call numerator with a cumulative denominator, and reject clamped ACP reports.
@@ -2793,6 +2821,8 @@ export function t3ContextBreakdownFrom(input = {}) {
       slices,
       reserveTokens,
       remainingTokens,
+      compactThreshold: threshold,
+      compactThresholdPct: threshold && maxTokens ? Math.round((threshold / maxTokens) * 1000) / 10 : null,
       cache,
       agg,
       ttftMs,
@@ -3791,9 +3821,10 @@ export function createUsageRingsRuntime(host) {
     const stats = useContext(T3ThreadStatsCtx);
     const ringsCtx = useContext(T3RingsCtx);
     const isZh = t3UrIsZh();
+    const compactPct = control?.threshold ?? null;
     const breakdown = useMemo(
-      () => t3ContextBreakdownFrom({ usage, stats, ringsCtx }),
-      [usage, stats, ringsCtx]
+      () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: compactPct }),
+      [usage, stats, ringsCtx, compactPct]
     );
     const [nowTick, setNowTick] = useState(() => Date.now());
     const turnRunning = Boolean(breakdown?.turnRunning && breakdown?.turnStartedAt);
@@ -3911,10 +3942,20 @@ export function createUsageRingsRuntime(host) {
             : null,
           jsx("div", {
             className: "t3e-ctxwin-list",
-            children: slices.map((s) =>
-              jsxs("div", {
+            children: slices.map((s) => {
+              const isOff = s.key === "reserve" && s.off === true;
+              const hint = s.key === "reserve"
+                ? (isOff
+                    ? (isZh ? "自动压缩已关闭，未预留压缩余量" : "Auto-compact is off; no buffer is reserved")
+                    : (isZh
+                        ? `自动压缩阈值为 ${s.thresholdPct}%，窗口上限减去该阈值即为压缩余量`
+                        : `Auto-compact fires at ${s.thresholdPct}% of the window; everything above that point is reserved`))
+                : (isZh ? s.hintZh : s.hint);
+              return jsxs("div", {
                 className: "t3e-ctxwin-row",
                 "data-key": s.key,
+                "data-off": isOff ? "true" : undefined,
+                title: hint || undefined,
                 children: [
                   jsx("span", {
                     className: "t3e-ctxwin-dot",
@@ -3922,16 +3963,19 @@ export function createUsageRingsRuntime(host) {
                     style: s.color ? { backgroundColor: t3SliceColor(s.color) } : undefined,
                   }),
                   jsx("span", { className: "t3e-ctxwin-name", children: isZh ? s.labelZh : s.label }),
-                  jsx("span", { className: "t3e-ctxwin-tok", children: s.tokens.toLocaleString(loc) }),
+                  jsx("span", {
+                    className: "t3e-ctxwin-tok",
+                    children: isOff ? (isZh ? "已关闭" : "Off") : s.tokens.toLocaleString(loc),
+                  }),
                   jsx("span", {
                     className: "t3e-ctxwin-pct",
-                    children: s.pct === null || s.pct === undefined
+                    children: isOff || s.pct === null || s.pct === undefined
                       ? ""
                       : t3FormatCtxPct(s.pct),
                   }),
                 ],
-              }, s.key)
-            ),
+              }, s.key);
+            }),
           }),
           cacheInfo?.available
             ? jsxs("div", {
@@ -5534,12 +5578,18 @@ export function createUsageRingsRuntime(host) {
     );
     const displayRate = isLive ? liveRate : lastTurnRate;
     const speedText = displayRate !== null && Number.isFinite(displayRate) ? t3FormatSpeedValue(displayRate, loc, isLive) : null;
-    const breakdown = useMemo(
+    // pct/hasRealTotal do not depend on the autocompact buffer, so the base breakdown can feed
+    // useT3Compaction and the popover breakdown can then add the buffer for the chosen threshold.
+    const baseBreakdown = useMemo(
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx }),
       [usage, stats, ringsCtx, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
     );
     const control = useT3Compaction(ringsCtx?.compactBridge,
-      breakdown?.hasRealTotal && breakdown.usedTokens === usage?.usedTokens ? usage : null, stats);
+      baseBreakdown?.hasRealTotal ? baseBreakdown : null, stats);
+    const breakdown = useMemo(
+      () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: control?.threshold ?? null }),
+      [usage, stats, ringsCtx, control?.threshold, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
+    );
     if (!usage && !breakdown && speedText === null) return null;
     const rawPct = breakdown?.usedPercentage ?? null;
     const pct = rawPct !== null ? rawPct : 0;

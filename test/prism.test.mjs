@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as ui from "../src/usage-rings-ui.mjs";
-import { groupUsageAccounts, recommendUsageAccount } from "../src/usage-by-account-ui.mjs";
+import { groupUsageAccounts, recommendUsageAccount, summarizeUsageGroup } from "../src/usage-by-account-ui.mjs";
 
 test("real context totals include zero and full capacity", () => {
   for (const n of [0, 1, 123, 75000, 80100, 99500, 100000]) {
@@ -361,13 +361,28 @@ test("cost label has no estimate markers and expired details windows are filtere
       { type: "subagent", prompt: "research", result: "Subagent report ".repeat(200), progress: "", providerThreadId: "pt-cat" },
       { type: "file_change", fileName: "src/app.js", diffStr: "+const x = 1;\n".repeat(150), providerThreadId: "pt-cat" },
       { type: "reasoning", text: "Thinking carefully. ".repeat(150), providerThreadId: "pt-cat" },
+      { type: "command_execution", input: "ls -la src", description: "list files", output: "file ".repeat(100), providerThreadId: "pt-cat" },
+      { type: "todo_list", explanation: "track work", steps: ["one", "two"], providerThreadId: "pt-cat" },
     ],
   };
   const mb = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 485695, maxTokens: 1048576 }, stats });
   const mByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s.tokens]));
-  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "toolOutput", "plugins", "other", "free"]) {
+  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "toolCalls", "toolOutput", "reasoning", "plugins", "other", "free"]) {
     assert.ok(mByKey[k] > 0, `expected positive slice for ${k}`);
   }
+  // Claude Code style labels: memory files, custom agents and the autocompact buffer.
+  const sliceByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s]));
+  assert.equal(sliceByKey.rules.label, "Memory files");
+  assert.equal(sliceByKey.subagents.label, "Custom agents");
+  assert.equal(sliceByKey.reserve.label, "Autocompact buffer");
+  assert.equal(sliceByKey.reserve.off, true);
+  assert.equal(sliceByKey.reserve.tokens, 0);
+  // Used + autocompact buffer + free space always add up to the window.
+  const buffered = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 700, maxTokens: 1000 }, stats, autoCompactPct: 90 });
+  assert.equal(buffered.reserveTokens, 100);
+  assert.equal(buffered.remainingTokens, 200);
+  assert.equal(buffered.slices.find((s) => s.key === "reserve").off, false);
+  assert.equal(buffered.slices.reduce((a, s) => a + s.tokens, 0), 1000);
   assert.equal(mb.slices.filter((s) => s.key !== "free" && s.key !== "reserve").reduce((a, s) => a + s.tokens, 0), 485695);
   assert.equal(mb.slices.reduce((a, s) => a + s.tokens, 0), 1048576);
 
@@ -440,4 +455,32 @@ test("usage-by-account labels 99.96% remaining (rounded 100%) without reset as f
   const text = JSON.stringify(tree);
   assert.match(text, /满额（使用后计时）/);
   assert.doesNotMatch(text, /重置时间未知/);
+});
+
+test("usage summary falls back to the account with the most remaining quota and never invents a current account", () => {
+  const now = Date.UTC(2026, 0, 1);
+  const reset = now + 3 * 3600 * 1000;
+  const acc = (id, name, fiveUsed, weekUsed, resetsAt = reset) => ({
+    id, name, notice: null,
+    fiveHours: { id: "five_hour", usedPercent: fiveUsed, resetsAt },
+    week: { id: "week", usedPercent: weekUsed, resetsAt: resetsAt === null ? null : resetsAt + 86400000 },
+  });
+  // Both accounts are below the recommendation floor (week remaining <= 10%).
+  const low = summarizeUsageGroup([acc("a", "Acc A", 20, 95), acc("b", "Acc B", 40, 92)], now);
+  assert.equal(low.recommended, null);
+  assert.equal(low.preferred, null);
+  assert.equal(low.representative?.name, "Acc B");
+  // Unknown weekly reset blocks recommendation but still shows the best remaining account.
+  const unknownReset = summarizeUsageGroup([
+    acc("a", "Acc A", 20, 60, null), acc("b", "Acc B", 10, 30, null),
+  ], now);
+  assert.equal(unknownReset.recommended, null);
+  assert.equal(unknownReset.preferred, null);
+  assert.equal(unknownReset.representative?.name, "Acc B");
+  // With a recommendable account, the preferred one drives the tile.
+  const ok = summarizeUsageGroup([acc("a", "Acc A", 20, 95), acc("b", "Acc B", 40, 50)], now);
+  assert.equal(ok.preferred?.name, "Acc B");
+  assert.equal(ok.representative?.name, "Acc B");
+  // Accounts carrying a notice are never used as fallback.
+  assert.equal(summarizeUsageGroup([{ ...acc("a", "Acc A", 20, 95), notice: "未登录" }], now).representative, null);
 });
