@@ -3943,7 +3943,7 @@ export function createUsageRingsRuntime(host) {
                     className: "t3e-ctxwin-cell",
                     "data-key": cell.key,
                     "data-kind": cell.kind,
-                    style: { color: cell.kind === "free" ? "var(--muted-foreground)" : t3SliceColor(cell.color) },
+                    style: { color: cell.kind === "free" ? "var(--muted-foreground)" : (cell.color || "var(--muted-foreground)") },
                     children: cell.kind === "free" ? "⛶" : cell.kind === "buffer" ? "⛝" : cell.fullness >= 0.7 ? "⛁" : "⛀",
                   }, i)
                 ),
@@ -3975,7 +3975,7 @@ export function createUsageRingsRuntime(host) {
                 children: [
                   jsx("span", {
                     className: "t3e-ctxwin-symbol",
-                    style: { color: isFree ? "var(--muted-foreground)" : t3SliceColor(s.color) },
+                    style: { color: isFree ? "var(--muted-foreground)" : (s.color || "var(--muted-foreground)") },
                     children: glyph,
                   }),
                   jsx("span", { className: "t3e-ctxwin-legend-text", children: `${name}: ${tokensText}${pctLabel}` }),
