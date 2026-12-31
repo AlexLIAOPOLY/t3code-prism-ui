@@ -2251,17 +2251,17 @@ function t3EnsureEnhancerStyles() {
     .t3e-ctxwin-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; line-height: 16px; color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-counts { font-variant-numeric: tabular-nums; font-weight: 550; color: var(--foreground); }
     .t3e-ctxwin-model { margin-inline-start: auto; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .t3e-ctxwin-bar { display: flex; height: 6px; width: 100%; overflow: hidden; border-radius: 9999px; background: color-mix(in srgb, var(--muted-foreground) 20%, transparent); }
-    .t3e-ctxwin-seg { height: 100%; min-width: 0; flex: none; border-radius: 9999px; }
-    .t3e-ctxwin-list { display: grid; gap: 1px; }
-    .t3e-ctxwin-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 52px; align-items: center; column-gap: 8px; min-height: 23px; padding: 0 4px; border-radius: 6px; font-size: 12px; line-height: 16px; }
+    .t3e-ctxwin-grid { display: grid; grid-template-columns: repeat(5, 12px); column-gap: 2px; row-gap: 1px; padding: 0 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; justify-content: start; }
+    .t3e-ctxwin-cell { display: inline-block; width: 12px; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; }
+    .t3e-ctxwin-legend-title { padding: 2px 4px 0; font-size: 11px; line-height: 14px; font-style: italic; color: var(--t3e-ctxwin-secondary); }
+    .t3e-ctxwin-list { display: grid; gap: 0; }
+    .t3e-ctxwin-row { display: flex; align-items: baseline; gap: 4px; min-height: 18px; padding: 0 4px; border-radius: 6px; font-size: 12px; line-height: 17px; white-space: nowrap; }
+    .t3e-ctxwin-symbol { flex: none; width: 12px; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; line-height: 16px; }
+    .t3e-ctxwin-legend-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); font-variant-numeric: tabular-nums; }
+    .t3e-ctxwin-row[data-key="free"] .t3e-ctxwin-legend-text,
+    .t3e-ctxwin-row[data-key="reserve"][data-off="true"] .t3e-ctxwin-legend-text { color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-dot { width: 7px; height: 7px; border-radius: 9999px; flex: none; }
-    .t3e-ctxwin-dot[data-empty="true"] { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted-foreground) 50%, transparent); }
-    .t3e-ctxwin-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
-    .t3e-ctxwin-row[data-key="free"] .t3e-ctxwin-name,
-    .t3e-ctxwin-row[data-key="reserve"] .t3e-ctxwin-name { color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-tok, .t3e-ctxwin-pct { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--t3e-ctxwin-secondary); }
-    .t3e-ctxwin-pct { min-width: 44px; }
+    .t3e-ctxwin-tok { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-cacheblock { display: grid; gap: 1px; margin-top: 2px; padding: 6px 4px 0; border-top: 1px solid var(--border); }
 
     .t3e-ctxwin-cache-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 23px; font-size: 12px; line-height: 16px; }
@@ -2348,40 +2348,36 @@ function t3SliceColor(base) {
   if (base === "#3B82F6") return "var(--app-theme-accent, var(--primary))";
   return "color-mix(in oklab, " + base + " 69%, var(--foreground))";
 }
-// Mirrors the Claude Code `/context` breakdown: system prompt, system tools, MCP tools,
-// custom agents, memory files, skills, conversation messages, plus free space and the
-// autocompact buffer (used + buffer + free = window). Tool calls/outputs, thinking and
-// compaction summaries are listed separately so each token's owner stays visible.
+// Claude Code `/context` categories, order, names and theme colors (claude-code 2.1.81,
+// dark theme). Tool calls/results, thinking and compaction summaries belong to Messages,
+// exactly like Claude Code; plugin overhead sits in System tools.
 const T3_CTX_CATEGORIES = [
-  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#F59E0B",
+  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#999999",
     hint: "Base instructions sent to the model", hintZh: "发给模型的基础指令" },
-  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#14B8A6",
+  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#666666",
     hint: "Built-in tool definitions (command, read, edit, …)", hintZh: "内置工具定义（命令执行、读写文件等）" },
-  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#06B6D4",
+  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#0891B2",
     hint: "MCP server tool definitions and calls", hintZh: "MCP 服务器提供的工具定义与调用" },
-  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#8B5CF6",
+  { key: "subagents", zh: "自定义智能体", en: "Custom agents", color: "#5769F7",
     hint: "Subagent definitions and delegated results", hintZh: "子智能体定义与委派结果" },
-  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#6366F1",
+  { key: "rules", zh: "记忆文件", en: "Memory files", color: "#D77757",
     hint: "AGENTS.md / CLAUDE.md and other memory or rule files", hintZh: "AGENTS.md、CLAUDE.md 等规则与记忆文件" },
-  { key: "skills", zh: "技能", en: "Skills", color: "#EC4899",
+  { key: "skills", zh: "技能", en: "Skills", color: "#966C1E",
     hint: "Loaded SKILL.md skill instructions", hintZh: "已加载的 SKILL.md 技能说明" },
-  { key: "messages", zh: "对话消息", en: "Messages", color: "#3B82F6",
-    hint: "User messages and assistant replies", hintZh: "用户消息与助手回复" },
-  { key: "plugins", zh: "插件", en: "Plugins", color: "#A855F7",
-    hint: "Plugin baseline overhead", hintZh: "插件固定开销" },
-  { key: "toolCalls", zh: "工具调用", en: "Tool calls", color: "#84CC16",
-    hint: "Tool request arguments", hintZh: "工具请求参数" },
-  { key: "toolOutput", zh: "工具输出", en: "Tool outputs", color: "#0EA5E9",
-    hint: "Command output, file changes and search results", hintZh: "命令输出、文件改动与检索结果" },
-  { key: "reasoning", zh: "思考过程", en: "Thinking", color: "#F472B6",
-    hint: "Model reasoning tokens", hintZh: "模型推理内容" },
-  { key: "compaction", zh: "压缩摘要", en: "Compaction summary", color: "#A8A29E",
-    hint: "Summary kept after the last compaction", hintZh: "上一次压缩生成的摘要" },
-  { key: "other", zh: "其他", en: "Other", color: "#94A3B8",
-    hint: "Todos, notices, errors and other items", hintZh: "待办、通知、错误等其他内容" },
+  { key: "messages", zh: "对话消息", en: "Messages", color: "#9333EA",
+    hint: "User messages, assistant replies, tool calls/results and attachments", hintZh: "用户消息、助手回复、工具调用与结果、附件等" },
 ];
-const T3_CTX_RESERVE_COLOR = "#64748B";
-const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2600, plugins: 120 };
+const T3_CTX_RESERVE_COLOR = "#666666";
+const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2720 };
+const T3_CTX_COMPACT_BUFFER = 3000; // Claude Code `Compact buffer` when auto-compact is off
+
+// Claude Code `VO()`: 999 → "999", 13400 → "13.4k", 33000 → "33k".
+function t3FormatCtxK(n) {
+  if (!Number.isFinite(n)) return "";
+  if (n < 1000) return String(Math.round(n));
+  const k = (n / 1000).toFixed(1);
+  return k.endsWith(".0") ? k.slice(0, -2) + "k" : k + "k";
+}
 
 function t3Jsonish(value) {
   if (value === null || value === undefined) return "";
@@ -2524,6 +2520,31 @@ function t3AggregateTurnUsage(providerTurns, activeProviderThreadId, items) {
   return out;
 }
 
+// Claude Code grid builder for the narrow (5 × 10) layout: every visible category claims at
+// least one square, Free space fills the blanks up to `total − bufferSquares`, and the buffer
+// (Autocompact buffer, or Compact buffer when auto-compact is off) is drawn last.
+export function t3CtxGridCells(slices, maxTokens, unknown) {
+  const total = 50;
+  const cells = [];
+  if (!Array.isArray(slices) || unknown || !Number.isFinite(maxTokens) || maxTokens <= 0) return cells;
+  const buffer = slices.find((s) => s.key === "reserve");
+  const push = (s, kind, count) => {
+    const raw = (s.tokens / maxTokens) * total;
+    const full = Math.floor(raw), frac = raw - full;
+    for (let i = 0; i < count && cells.length < total; i++) {
+      cells.push({ key: s.key, kind, color: s.color || "", fullness: i === full && frac > 0 ? frac : 1 });
+    }
+  };
+  for (const s of slices) {
+    if (s.key === "free" || s.key === "reserve" || !(s.tokens > 0)) continue;
+    push(s, "used", Math.max(1, Math.round((s.tokens / maxTokens) * total)));
+  }
+  const bufferSquares = buffer ? Math.max(1, Math.round((buffer.tokens / maxTokens) * total)) : 0;
+  while (cells.length < total - bufferSquares) cells.push({ key: "free", kind: "free", color: "", fullness: 1 });
+  if (buffer) push(buffer, buffer.off ? "used" : "buffer", bufferSquares);
+  return cells;
+}
+
 export function t3ContextBreakdownFrom(input = {}) {
   try {
     let usage = input?.usage ?? null;
@@ -2595,8 +2616,12 @@ export function t3ContextBreakdownFrom(input = {}) {
     const threshold = Number.isSafeInteger(hostThreshold) && hostThreshold > 0 && maxTokens && hostThreshold < maxTokens
       ? hostThreshold
       : maxTokens && localPct ? Math.round(maxTokens * localPct / 100) : null;
-    const reserveTokens = !unknown && maxTokens && threshold
-      ? Math.min(Math.max(0, maxTokens - usedTokens), maxTokens - threshold) : 0;
+    // Claude Code semantics: auto-compact on → Autocompact buffer = window − threshold;
+    // off → the fixed 3,000-token Compact buffer. Free space = window − used − buffer.
+    const autoBuffer = threshold ? Math.max(0, maxTokens - threshold) : 0;
+    const reserveTokens = !unknown && maxTokens
+      ? Math.min(Math.max(0, maxTokens - usedTokens), threshold ? autoBuffer : T3_CTX_COMPACT_BUFFER)
+      : 0;
     const remainingTokens = !unknown && maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
     const toPct = n => maxTokens ? 100 * n / maxTokens : null;
     const slices = [];
@@ -2619,8 +2644,8 @@ export function t3ContextBreakdownFrom(input = {}) {
           continue;
         }
         if (type === "proposed_plan") { add("messages", it.markdown || ""); continue; }
-        if (type === "reasoning") { add("reasoning", typeof it.text === "string" ? it.text : ""); continue; }
-        if (type === "todo_list") { add("other", t3Jsonish([it.explanation, it.steps])); continue; }
+        if (type === "reasoning") { add("messages", typeof it.text === "string" ? it.text : ""); continue; }
+        if (type === "todo_list") { add("messages", t3Jsonish([it.explanation, it.steps])); continue; }
         if (type === "command_execution") {
           const cmd = `${it.input || ""} ${it.description || ""}`;
           const out = typeof it.output === "string" ? it.output : "";
@@ -2631,8 +2656,8 @@ export function t3ContextBreakdownFrom(input = {}) {
             add("skills", cmd);
             add("skills", out);
           } else {
-            add("toolCalls", cmd);
-            add("toolOutput", out);
+            add("messages", cmd);
+            add("messages", out);
           }
           continue;
         }
@@ -2644,7 +2669,7 @@ export function t3ContextBreakdownFrom(input = {}) {
           else if (ruleRe.test(inputStr)) add("rules", payload);
           else if (/mcp/.test(name)) add("mcp", payload);
           else if (/subagent|spawn|delegate|collab|agent/.test(name)) add("subagents", payload);
-          else { add("toolCalls", inputStr); add("toolOutput", t3Jsonish(it.output)); }
+          else add("messages", payload);
           continue;
         }
         if (type === "mcp_tool_call") {
@@ -2664,20 +2689,20 @@ export function t3ContextBreakdownFrom(input = {}) {
           const payload = t3Jsonish([it.fileName, it.diffStr, it.oldStr, it.newStr, it.changes]);
           if (ruleRe.test(fileName)) add("rules", payload);
           else if (skillRe.test(fileName)) add("skills", payload);
-          else add("toolOutput", payload);
+          else add("messages", payload);
           continue;
         }
         if (type === "file_search" || type === "web_search" || type === "image_view") {
-          add("toolOutput", t3Jsonish(it.results || it.patterns || it.pattern || it.viewedImagePath || ""));
+          add("messages", t3Jsonish(it.results || it.patterns || it.pattern || it.viewedImagePath || ""));
           continue;
         }
         if (type === "compaction") {
-          add("compaction", typeof it.summary === "string" ? it.summary : "");
+          add("messages", typeof it.summary === "string" ? it.summary : "");
           continue;
         }
         if (type === "notification" || type === "system_notice" || type === "error" || type === "approval_request"
             || type === "user_input_request" || type === "run_interrupt_request" || type === "run_interrupt_result") {
-          add("other", t3Jsonish([it.message, it.prompt, it.reason, it.questions, it.questionAnswer]));
+          add("messages", t3Jsonish([it.message, it.prompt, it.reason, it.questions, it.questionAnswer]));
         }
       }
       if (!liveItems.some(it => it.type === "user_message" || it.type === "assistant_message")) {
@@ -2707,7 +2732,7 @@ export function t3ContextBreakdownFrom(input = {}) {
         estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
         const rest = gap - sysAdd;
         if (rest > 0) {
-          const obsKeys = ["messages", "toolCalls", "toolOutput", "skills", "rules", "subagents", "mcp", "plugins", "reasoning", "compaction", "other"];
+          const obsKeys = ["messages", "skills", "rules", "subagents", "mcp"];
           const obsSum = obsKeys.reduce((sum, k) => sum + (buckets[k] || 0), 0);
           if (obsSum > 0) {
             for (const k of obsKeys) {
@@ -2747,9 +2772,16 @@ export function t3ContextBreakdownFrom(input = {}) {
         }
       }
     }
-    if (!unknown && maxTokens) slices.push({key:"reserve",label:"Autocompact buffer",labelZh:"压缩余量",color:T3_CTX_RESERVE_COLOR,
-      tokens:reserveTokens,pct:toPct(reserveTokens),off:!threshold,thresholdPct:threshold ? Math.round((threshold / maxTokens) * 1000) / 10 : null});
+    const reserveSlice = !unknown && maxTokens ? { key: "reserve",
+      label: threshold ? "Autocompact buffer" : "Compact buffer",
+      labelZh: threshold ? "自动压缩余量" : "压缩缓冲",
+      color: T3_CTX_RESERVE_COLOR, tokens: reserveTokens, pct: toPct(reserveTokens),
+      off: !threshold, thresholdPct: threshold ? Math.round((threshold / maxTokens) * 1000) / 10 : null,
+      hint: threshold ? "Space reserved above the auto-compact point" : "Compact buffer reserved by Claude Code when auto-compact is off (3,000 tokens)",
+      hintZh: threshold ? "自动压缩触发点之上预留的空间" : "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" } : null;
+    if (reserveSlice && !threshold) slices.push(reserveSlice);
     if (remainingTokens !== null) slices.push({key:"free",label:"Free space",labelZh:"剩余空间",color:"",tokens:remainingTokens,pct:toPct(remainingTokens)});
+    if (reserveSlice && threshold) slices.push(reserveSlice);
 
     // Never pair a last-call numerator with a cumulative denominator, and reject clamped ACP reports.
     const [cacheIn, cacheHit, cacheScope] = [
@@ -3867,7 +3899,7 @@ export function createUsageRingsRuntime(host) {
           : null,
       ].filter(Boolean).join(" · ") || null;
       const slices = Array.isArray(b.slices) ? b.slices : [];
-      const bandSlices = slices.filter((s) => !["free","reserve"].includes(s.key) && s.tokens > 0);
+      const gridCells = t3CtxGridCells(slices, maxT, b.unknown);
       const statCell = (key, label, value, title) => jsxs("div", {
         className: "t3e-ctxwin-stat",
         "data-key": key,
@@ -3891,62 +3923,46 @@ export function createUsageRingsRuntime(host) {
           jsxs("div", {
             className: "t3e-ctxwin-head",
             children: [
-              jsxs("div", {
-                className: "t3e-ctxwin-title-row",
-                children: [
-                  jsx("span", { className: "t3e-ctxwin-title", children: isZh ? "上下文窗口" : "Context window" }),
-                  jsxs("span", {
-                    className: "t3e-ctxwin-used",
-                    style: pctNow !== null && pctNow >= 75 ? { color: t3ContextColor(pctNow) } : undefined,
-                    children: [
-                      pctText,
-                      jsx("span", { className: "t3e-ctxwin-used-sub", children: b.unknown ? null : isZh ? " 已使用" : " used" }),
-                    ],
-                  }),
-                ],
-              }),
-              jsxs("div", {
-                className: "t3e-ctxwin-sub",
-                children: [
-                  jsx("span", {
-                    className: "t3e-ctxwin-counts",
-                    children: b.unknown ? (maxLabel ? (isZh ? "上限 " : "Limit ") + maxLabel : null) : maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
-                  }),
-                  b.modelName
-                    ? jsx("span", { className: "t3e-ctxwin-model", title: b.modelName, children: b.modelName })
-                    : null,
-                ],
-              }),
-            ],
+          jsx("span", { className: "t3e-ctxwin-title", children: isZh ? "上下文用量" : "Context Usage" }),
+          jsx("span", {
+            className: "t3e-ctxwin-sub t3e-ctxwin-counts",
+            title: maxLabel ? `${usedLabel} / ${maxLabel}` : usedLabel,
+            children: b.unknown
+              ? (isZh ? "等待用量报告" : "Awaiting usage report")
+              : `${b.modelName ? b.modelName + " · " : ""}${Math.round(usedTokens / 1000)}k${maxT ? "/" + Math.round(maxT / 1000) + "k" : ""} tokens${pctNow !== null ? ` (${Math.round(pctNow)}%)` : ""}`,
           }),
-          maxT && !b.unknown
+        ],
+      }),
+          gridCells.length > 0
             ? jsx("div", {
-                className: "t3e-ctxwin-bar",
-                role: "meter",
-                "aria-label": isZh ? "上下文窗口占用" : "Context window usage",
-                "aria-valuemin": 0,
-                "aria-valuemax": 100,
-                "aria-valuenow": pctNow ?? 0,
-                children: bandSlices.map((s) =>
+                className: "t3e-ctxwin-grid",
+                role: "img",
+                "aria-label": isZh ? "上下文占用方格" : "Context usage grid",
+                children: gridCells.map((cell, i) =>
                   jsx("span", {
-                    className: "t3e-ctxwin-seg",
-                    "data-key": s.key,
-                    title: `${isZh ? s.labelZh : s.label} · ${formatCompactTokens(s.tokens)}`,
-                    style: {
-                      width: `${Math.max(0, Math.min(100, usedTokens > maxT ? (s.tokens / usedTokens) * 100 : (s.pct ?? 0)))}%`,
-                      backgroundColor: t3SliceColor(s.color),
-                    },
-                  }, s.key)
+                    className: "t3e-ctxwin-cell",
+                    "data-key": cell.key,
+                    "data-kind": cell.kind,
+                    style: { color: cell.kind === "free" ? "var(--muted-foreground)" : t3SliceColor(cell.color) },
+                    children: cell.kind === "free" ? "⛶" : cell.kind === "buffer" ? "⛝" : cell.fullness >= 0.7 ? "⛁" : "⛀",
+                  }, i)
                 ),
               })
             : null,
+          jsx("div", { className: "t3e-ctxwin-legend-title", children: isZh ? "按类别估算用量" : "Estimated usage by category" }),
           jsx("div", {
             className: "t3e-ctxwin-list",
             children: slices.map((s) => {
-              const isOff = s.key === "reserve" && s.off === true;
+              const isFree = s.key === "free";
+              const isCompact = s.key === "reserve" && s.off === true;
+              const isAuto = s.key === "reserve" && !isCompact;
+              const glyph = isFree ? "⛶" : isAuto ? "⛝" : "⛁";
+              const name = isZh ? s.labelZh : s.label;
+              const tokensText = isFree ? `${Math.round(s.tokens / 1000)}k` : `${t3FormatCtxK(s.tokens)} tokens`;
+              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${s.pct.toFixed(1)}%)`;
               const hint = s.key === "reserve"
-                ? (isOff
-                    ? (isZh ? "自动压缩已关闭，未预留压缩余量" : "Auto-compact is off; no buffer is reserved")
+                ? (isCompact
+                    ? (isZh ? "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" : "Compact buffer reserved when auto-compact is off (3,000 tokens)")
                     : (isZh
                         ? `自动压缩阈值为 ${s.thresholdPct}%，窗口上限减去该阈值即为压缩余量`
                         : `Auto-compact fires at ${s.thresholdPct}% of the window; everything above that point is reserved`))
@@ -3954,25 +3970,15 @@ export function createUsageRingsRuntime(host) {
               return jsxs("div", {
                 className: "t3e-ctxwin-row",
                 "data-key": s.key,
-                "data-off": isOff ? "true" : undefined,
+                "data-off": isCompact ? "true" : undefined,
                 title: hint || undefined,
                 children: [
                   jsx("span", {
-                    className: "t3e-ctxwin-dot",
-                    "data-empty": s.key === "free" ? "true" : undefined,
-                    style: s.color ? { backgroundColor: t3SliceColor(s.color) } : undefined,
+                    className: "t3e-ctxwin-symbol",
+                    style: { color: isFree ? "var(--muted-foreground)" : t3SliceColor(s.color) },
+                    children: glyph,
                   }),
-                  jsx("span", { className: "t3e-ctxwin-name", children: isZh ? s.labelZh : s.label }),
-                  jsx("span", {
-                    className: "t3e-ctxwin-tok",
-                    children: isOff ? (isZh ? "已关闭" : "Off") : s.tokens.toLocaleString(loc),
-                  }),
-                  jsx("span", {
-                    className: "t3e-ctxwin-pct",
-                    children: isOff || s.pct === null || s.pct === undefined
-                      ? ""
-                      : t3FormatCtxPct(s.pct),
-                  }),
+                  jsx("span", { className: "t3e-ctxwin-legend-text", children: `${name}: ${tokensText}${pctLabel}` }),
                 ],
               }, s.key);
             }),

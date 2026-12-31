@@ -348,7 +348,7 @@ test("cost label has no estimate markers and expired details windows are filtere
   const card = rt.T3ContextPopoverCard({ usage, loc: "en-US", control: null });
   const cardJson = JSON.stringify(card);
   assert.match(cardJson, /"Cost"/);
-  assert.doesNotMatch(cardJson, /≈|\best\.|t3e-ctxwin-badge|Estimated/i);
+  assert.doesNotMatch(cardJson, /≈|\best\.|t3e-ctxwin-badge|Estimated cost|费用估算/i);
 
   const stats = {
     activeProviderThreadId: "pt-cat",
@@ -367,16 +367,21 @@ test("cost label has no estimate markers and expired details windows are filtere
   };
   const mb = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 485695, maxTokens: 1048576 }, stats });
   const mByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s.tokens]));
-  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "toolCalls", "toolOutput", "reasoning", "plugins", "other", "free"]) {
+  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "reserve", "free"]) {
     assert.ok(mByKey[k] > 0, `expected positive slice for ${k}`);
   }
-  // Claude Code style labels: memory files, custom agents and the autocompact buffer.
+  for (const k of ["toolCalls", "toolOutput", "reasoning", "plugins", "other", "compaction"]) {
+    assert.equal(mByKey[k], undefined, `${k} is not a Claude Code category`);
+  }
+  // Claude Code labels and order: categories → Compact buffer (auto-compact off) → Free space.
   const sliceByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s]));
   assert.equal(sliceByKey.rules.label, "Memory files");
   assert.equal(sliceByKey.subagents.label, "Custom agents");
-  assert.equal(sliceByKey.reserve.label, "Autocompact buffer");
+  assert.equal(sliceByKey.reserve.label, "Compact buffer");
   assert.equal(sliceByKey.reserve.off, true);
-  assert.equal(sliceByKey.reserve.tokens, 0);
+  assert.equal(sliceByKey.reserve.tokens, 3000);
+  assert.deepEqual(mb.slices.map((s) => s.key),
+    ["systemPrompt", "systemTools", "mcp", "subagents", "rules", "skills", "messages", "reserve", "free"]);
   // Used + autocompact buffer + free space always add up to the window.
   const buffered = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 700, maxTokens: 1000 }, stats, autoCompactPct: 90 });
   assert.equal(buffered.reserveTokens, 100);
@@ -390,14 +395,19 @@ test("cost label has no estimate markers and expired details windows are filtere
   const onlyByKey = Object.fromEntries(only.slices.map((s) => [s.key, s.tokens]));
   assert.equal(only.slices.reduce((a, s) => a + s.tokens, 0), 100000);
   assert.ok(onlyByKey.messages > 70000);
-  assert.ok(onlyByKey.plugins <= 200);
+  assert.equal(onlyByKey.reserve, 0);
+  assert.equal(onlyByKey.free, 0);
 
   values.set(rt.T3ContextWindowCtx, { usedTokens: 485695, maxTokens: 1048576 });
   values.set(rt.T3ThreadStatsCtx, stats);
   const multiCard = JSON.stringify(rt.T3ContextPopoverCard({ usage: { usedTokens: 485695, maxTokens: 1048576 }, loc: "en-US", control: null }));
-  assert.ok((multiCard.match(/"className":"t3e-ctxwin-seg"/g) || []).length >= 8);
+  assert.equal((multiCard.match(/"className":"t3e-ctxwin-grid"/g) || []).length, 1);
+  assert.equal((multiCard.match(/"className":"t3e-ctxwin-cell"/g) || []).length, 50);
+  assert.match(multiCard, /Context Usage/);
+  assert.match(multiCard, /Estimated usage by category/);
+  assert.match(multiCard, /Compact buffer: 3k tokens \(0\.3%\)/);
   assert.ok((multiCard.match(/"className":"t3e-ctxwin-row"/g) || []).length >= 9);
-  assert.doesNotMatch(multiCard, /≈|\best\.|t3e-ctxwin-badge|Estimated/i);
+  assert.doesNotMatch(multiCard, /≈|\best\.|t3e-ctxwin-badge|Estimated cost|费用估算/i);
 
   const expiredOnly = rt.T3DetailsUsageRings({
     providerInstanceId: "codex",
