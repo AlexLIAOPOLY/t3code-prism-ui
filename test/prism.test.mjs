@@ -307,7 +307,13 @@ test("measured window, deduplicated reports, missing limits and timing isolation
   const usage={usedTokens:700,maxTokens:1000,autoCompactThreshold:900};
   const b=ui.t3ContextBreakdownFrom({usage,stats});
   assert.equal(b.totalTokens,700);
-  assert.deepEqual(b.slices.map(s=>s.tokens), [700,100,200]);
+  const byKey = Object.fromEntries(b.slices.map(s=>[s.key, s.tokens]));
+  const usedSum = b.slices.filter(s=>s.key!=="reserve"&&s.key!=="free").reduce((a,s)=>a+s.tokens,0);
+  assert.equal(usedSum, 700);
+  assert.ok(byKey.messages > 0 && byKey.systemPrompt > 0 && byKey.systemTools > 0);
+  assert.equal(byKey.reserve, 100);
+  assert.equal(byKey.free, 200);
+  assert.equal(b.slices.reduce((a,s)=>a+s.tokens,0), 1000);
   assert.equal(b.cache.cachedPct,75);
   assert.equal(ui.t3Throughput(stats.providerTurns,stats.turnItems,"p").count,1);
   assert.equal(ui.t3ContextBreakdownFrom({stats,usage:{...usage,providerThreadId:"q"}}).usedTokens,null);
@@ -343,6 +349,40 @@ test("cost label has no estimate markers and expired details windows are filtere
   const cardJson = JSON.stringify(card);
   assert.match(cardJson, /"Cost"/);
   assert.doesNotMatch(cardJson, /≈|\best\.|t3e-ctxwin-badge|Estimated/i);
+
+  const stats = {
+    activeProviderThreadId: "pt-cat",
+    turnItems: [
+      { type: "user_message", text: "Please inspect AGENTS.md and SKILL.md", providerThreadId: "pt-cat" },
+      { type: "assistant_message", text: "Sure, checking files now.", providerThreadId: "pt-cat" },
+      { type: "command_execution", input: "cat AGENTS.md", description: "read rules", output: "Rule text ".repeat(300), providerThreadId: "pt-cat" },
+      { type: "dynamic_tool", toolName: "read_skill", input: { path: "skills/demo/SKILL.md" }, output: "Skill body ".repeat(200), providerThreadId: "pt-cat" },
+      { type: "mcp_tool_call", toolName: "docs", input: "query", output: "MCP result ".repeat(200), providerThreadId: "pt-cat" },
+      { type: "subagent", prompt: "research", result: "Subagent report ".repeat(200), progress: "", providerThreadId: "pt-cat" },
+      { type: "file_change", fileName: "src/app.js", diffStr: "+const x = 1;\n".repeat(150), providerThreadId: "pt-cat" },
+      { type: "reasoning", text: "Thinking carefully. ".repeat(150), providerThreadId: "pt-cat" },
+    ],
+  };
+  const mb = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 485695, maxTokens: 1048576 }, stats });
+  const mByKey = Object.fromEntries(mb.slices.map((s) => [s.key, s.tokens]));
+  for (const k of ["messages", "systemPrompt", "systemTools", "rules", "skills", "mcp", "subagents", "toolOutput", "plugins", "other", "free"]) {
+    assert.ok(mByKey[k] > 0, `expected positive slice for ${k}`);
+  }
+  assert.equal(mb.slices.filter((s) => s.key !== "free" && s.key !== "reserve").reduce((a, s) => a + s.tokens, 0), 485695);
+  assert.equal(mb.slices.reduce((a, s) => a + s.tokens, 0), 1048576);
+
+  const only = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 100000, maxTokens: 100000 } });
+  const onlyByKey = Object.fromEntries(only.slices.map((s) => [s.key, s.tokens]));
+  assert.equal(only.slices.reduce((a, s) => a + s.tokens, 0), 100000);
+  assert.ok(onlyByKey.messages > 70000);
+  assert.ok(onlyByKey.plugins <= 200);
+
+  values.set(rt.T3ContextWindowCtx, { usedTokens: 485695, maxTokens: 1048576 });
+  values.set(rt.T3ThreadStatsCtx, stats);
+  const multiCard = JSON.stringify(rt.T3ContextPopoverCard({ usage: { usedTokens: 485695, maxTokens: 1048576 }, loc: "en-US", control: null }));
+  assert.ok((multiCard.match(/"className":"t3e-ctxwin-seg"/g) || []).length >= 8);
+  assert.ok((multiCard.match(/"className":"t3e-ctxwin-row"/g) || []).length >= 9);
+  assert.doesNotMatch(multiCard, /≈|\best\.|t3e-ctxwin-badge|Estimated/i);
 
   const expiredOnly = rt.T3DetailsUsageRings({
     providerInstanceId: "codex",

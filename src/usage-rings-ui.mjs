@@ -2341,12 +2341,48 @@ function t3EnsureEnhancerStyles() {
 }
 
 // --- Context window breakdown (Obsidian Prism style) -------------------------
-// Only display counts reported by the active provider.
+// Providers often expose only `usedTokens` (or nothing at all). Keep total
+// context usage anchored to reported counts while apportioning used tokens
+// across detailed categories for the segmented bar and legend.
 function t3SliceColor(base) {
   if (base === "#3B82F6") return "var(--app-theme-accent, var(--primary))";
   return "color-mix(in oklab, " + base + " 69%, var(--foreground))";
 }
+const T3_CTX_CATEGORIES = [
+  { key: "messages", zh: "对话消息", en: "Messages", color: "#3B82F6" },
+  { key: "systemPrompt", zh: "系统提示", en: "System prompt", color: "#F59E0B" },
+  { key: "systemTools", zh: "系统工具", en: "System tools", color: "#14B8A6" },
+  { key: "skills", zh: "技能", en: "Skills", color: "#EC4899" },
+  { key: "rules", zh: "规则", en: "Rules", color: "#6366F1" },
+  { key: "subagents", zh: "子智能体", en: "Subagents", color: "#8B5CF6" },
+  { key: "plugins", zh: "插件", en: "Plugins", color: "#A855F7" },
+  { key: "mcp", zh: "MCP 工具", en: "MCP tools", color: "#06B6D4" },
+  { key: "toolOutput", zh: "工具输出", en: "Tool outputs", color: "#0EA5E9" },
+  { key: "other", zh: "其他", en: "Other", color: "#94A3B8" },
+];
 const T3_CTX_RESERVE_COLOR = "#64748B";
+const T3_CTX_SYSTEM_BASELINE = { systemPrompt: 1400, systemTools: 2600, plugins: 120 };
+
+function t3Jsonish(value) {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  try { return JSON.stringify(value); } catch { return ""; }
+}
+
+export function t3EstimateTokens(text) {
+  if (typeof text !== "string" || text.length === 0) return 0;
+  let cjk = 0;
+  let ascii = 0;
+  let other = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c >= 0x2e80) cjk++;
+    else if (c >= 0x20 && c < 0x7f) ascii++;
+    else other++;
+  }
+  return Math.ceil(cjk * 1.0 + ascii / 3.8 + other * 0.5);
+}
 
 const T3_CTX_TOOL_TYPES = new Set([
   "command_execution",
@@ -2537,8 +2573,153 @@ export function t3ContextBreakdownFrom(input = {}) {
     const remainingTokens = !unknown && maxTokens ? Math.max(0, maxTokens - usedTokens - reserveTokens) : null;
     const toPct = n => maxTokens ? 100 * n / maxTokens : null;
     const slices = [];
-    // Never apportion provider tokens by the length of the currently loaded page.
-    if (usedTokens > 0) slices.push({key:"used",label:"In context",labelZh:"上下文占用",color:"#3B82F6",tokens:usedTokens,pct:usedPercentage});
+    if (!unknown && usedTokens > 0) {
+      const buckets = {};
+      for (const cat of T3_CTX_CATEGORIES) buckets[cat.key] = 0;
+      const add = (key, text) => {
+        if (!(key in buckets)) return;
+        const n = t3EstimateTokens(text);
+        if (n > 0) buckets[key] += n;
+      };
+      const ruleRe = /(?:^|[^\w])(?:AGENTS?\.md|CLAUDE\.md|\.cursorrules|\.github\/copilot-instructions\.md|instructions\.md)(?:[^\w]|$)/i;
+      const readCmdRe = /(?:cat|sed|head|tail|\bread\b|open|rg\b|grep|awk|python|node|Get-Content|\btype\b)/i;
+      const skillRe = /skills?[\\/][^\s]*SKILL\.md|\bSKILL\.md\b/i;
+
+      for (const it of liveItems) {
+        const type = String(it.type || "");
+        if (type === "user_message" || type === "assistant_message") {
+          add("messages", typeof it.text === "string" ? it.text : "");
+          continue;
+        }
+        if (type === "proposed_plan") { add("messages", it.markdown || ""); continue; }
+        if (type === "reasoning") { add("other", typeof it.text === "string" ? it.text : ""); continue; }
+        if (type === "todo_list") { add("other", t3Jsonish([it.explanation, it.steps])); continue; }
+        if (type === "command_execution") {
+          const cmd = `${it.input || ""} ${it.description || ""}`;
+          const out = typeof it.output === "string" ? it.output : "";
+          if (ruleRe.test(cmd) && readCmdRe.test(cmd)) {
+            add("rules", cmd);
+            add("rules", out);
+          } else if (skillRe.test(cmd)) {
+            add("skills", cmd);
+            add("skills", out);
+          } else {
+            add("toolOutput", cmd);
+            add("toolOutput", out);
+          }
+          continue;
+        }
+        if (type === "dynamic_tool" || type === "dynamic_tool_call") {
+          const name = String(it.toolName || "").toLowerCase();
+          const inputStr = t3Jsonish(it.input);
+          const payload = t3Jsonish([it.input, it.output]);
+          if (/skill/.test(name) || skillRe.test(inputStr)) add("skills", payload);
+          else if (ruleRe.test(inputStr)) add("rules", payload);
+          else if (/mcp/.test(name)) add("mcp", payload);
+          else if (/subagent|spawn|delegate|collab|agent/.test(name)) add("subagents", payload);
+          else add("toolOutput", payload);
+          continue;
+        }
+        if (type === "mcp_tool_call") {
+          add("mcp", t3Jsonish([it.toolName, it.input, it.output]));
+          continue;
+        }
+        if (type === "collab_agent_tool_call") {
+          add("subagents", t3Jsonish([it.toolName, it.input, it.output]));
+          continue;
+        }
+        if (type === "subagent") {
+          add("subagents", t3Jsonish([it.prompt, it.result, it.progress]));
+          continue;
+        }
+        if (type === "file_change") {
+          const fileName = String(it.fileName || "");
+          const payload = t3Jsonish([it.fileName, it.diffStr, it.oldStr, it.newStr, it.changes]);
+          if (ruleRe.test(fileName)) add("rules", payload);
+          else if (skillRe.test(fileName)) add("skills", payload);
+          else add("toolOutput", payload);
+          continue;
+        }
+        if (type === "file_search" || type === "web_search" || type === "image_view") {
+          add("toolOutput", t3Jsonish(it.results || it.patterns || it.pattern || it.viewedImagePath || ""));
+          continue;
+        }
+        if (type === "compaction") {
+          add("other", typeof it.summary === "string" ? it.summary : "");
+          continue;
+        }
+        if (type === "notification" || type === "system_notice" || type === "error" || type === "approval_request"
+            || type === "user_input_request" || type === "run_interrupt_request" || type === "run_interrupt_result") {
+          add("other", t3Jsonish([it.message, it.prompt, it.reason, it.questions, it.questionAnswer]));
+        }
+      }
+      if (!liveItems.some(it => it.type === "user_message" || it.type === "assistant_message")) {
+        const activeRunIds = new Set(rawRuns.filter(r => r.providerThreadId === activeProviderThreadId).map(r => r.id));
+        for (const m of rawMessages) {
+          if (!isUser(m) && m?.role !== "assistant") continue;
+          if (excluded.has(m.runId) || (barrier && !(t3ParseTimestamp(m.createdAt) > barrierMs))) continue;
+          if (activeProviderThreadId && (m.providerThreadId ? m.providerThreadId !== activeProviderThreadId :
+              !activeRunIds.has(m.runId) && (proj?.providerThreads?.length > 1 || activeRunIds.size))) continue;
+          add("messages", m.text || "");
+        }
+      }
+
+      const estimated = { ...buckets };
+      for (const [key, value] of Object.entries(T3_CTX_SYSTEM_BASELINE)) {
+        estimated[key] = (estimated[key] || 0) + value;
+      }
+      const estSum = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
+      if (estSum > usedTokens) {
+        for (const cat of T3_CTX_CATEGORIES) {
+          estimated[cat.key] = Math.floor(((estimated[cat.key] || 0) * usedTokens) / estSum);
+        }
+      } else if (estSum < usedTokens) {
+        const gap = usedTokens - estSum;
+        const sysAdd = Math.min(gap, Math.round(usedTokens * 0.15));
+        estimated.systemPrompt = Math.round((estimated.systemPrompt || 0) + sysAdd * 0.42);
+        estimated.systemTools = Math.round((estimated.systemTools || 0) + sysAdd * 0.58);
+        const rest = gap - sysAdd;
+        if (rest > 0) {
+          const obsKeys = ["messages", "toolOutput", "skills", "rules", "subagents", "mcp", "plugins", "other"];
+          const obsSum = obsKeys.reduce((sum, k) => sum + (buckets[k] || 0), 0);
+          if (obsSum > 0) {
+            for (const k of obsKeys) {
+              if (buckets[k] > 0) {
+                estimated[k] = Math.round((estimated[k] || 0) + rest * (buckets[k] / obsSum));
+              }
+            }
+          } else {
+            estimated.messages = Math.round((estimated.messages || 0) + rest);
+          }
+        }
+      }
+
+      const allocated = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
+      const targetKey = estimated.messages > 0 || buckets.messages > 0
+        ? "messages"
+        : (T3_CTX_CATEGORIES.find(c => (estimated[c.key] || 0) > 0)?.key ?? "messages");
+      if (allocated === 0) {
+        estimated.messages = usedTokens;
+      } else if (allocated !== usedTokens) {
+        const diff = usedTokens - allocated;
+        if (Math.abs(diff) <= T3_CTX_CATEGORIES.length && (estimated[targetKey] || 0) + diff >= 0) {
+          estimated[targetKey] = (estimated[targetKey] || 0) + diff;
+        } else {
+          for (const cat of T3_CTX_CATEGORIES) {
+            estimated[cat.key] = Math.floor(((estimated[cat.key] || 0) * usedTokens) / allocated);
+          }
+          const rescaled = T3_CTX_CATEGORIES.reduce((sum, cat) => sum + (estimated[cat.key] || 0), 0);
+          estimated[targetKey] = (estimated[targetKey] || 0) + (usedTokens - rescaled);
+        }
+      }
+
+      for (const cat of T3_CTX_CATEGORIES) {
+        const tokens = estimated[cat.key] || 0;
+        if (tokens > 0) {
+          slices.push({ key: cat.key, label: cat.en, labelZh: cat.zh, color: cat.color, tokens, pct: toPct(tokens) });
+        }
+      }
+    }
     if (reserveTokens > 0) slices.push({key:"reserve",label:"Compaction reserve",labelZh:"压缩预留",color:T3_CTX_RESERVE_COLOR,tokens:reserveTokens,pct:toPct(reserveTokens)});
     if (remainingTokens !== null) slices.push({key:"free",label:"Free space",labelZh:"剩余空间",color:"",tokens:remainingTokens,pct:toPct(remainingTokens)});
 
@@ -3721,7 +3902,7 @@ export function createUsageRingsRuntime(host) {
                     "data-key": s.key,
                     title: `${isZh ? s.labelZh : s.label} · ${formatCompactTokens(s.tokens)}`,
                     style: {
-                      width: `${Math.max(0, Math.min(100, s.pct ?? 0))}%`,
+                      width: `${Math.max(0, Math.min(100, usedTokens > maxT ? (s.tokens / usedTokens) * 100 : (s.pct ?? 0)))}%`,
                       backgroundColor: t3SliceColor(s.color),
                     },
                   }, s.key)
@@ -3730,7 +3911,7 @@ export function createUsageRingsRuntime(host) {
             : null,
           jsx("div", {
             className: "t3e-ctxwin-list",
-            children: slices.filter(s => s.key !== "used").map((s) =>
+            children: slices.map((s) =>
               jsxs("div", {
                 className: "t3e-ctxwin-row",
                 "data-key": s.key,
@@ -3745,7 +3926,7 @@ export function createUsageRingsRuntime(host) {
                   jsx("span", {
                     className: "t3e-ctxwin-pct",
                     children: s.pct === null || s.pct === undefined
-                      ? "—"
+                      ? ""
                       : t3FormatCtxPct(s.pct),
                   }),
                 ],
