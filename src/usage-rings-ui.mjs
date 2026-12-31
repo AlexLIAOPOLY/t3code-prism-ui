@@ -2380,6 +2380,21 @@ function t3FormatCtxK(n) {
   return k.endsWith(".0") ? k.slice(0, -2) + "k" : k + "k";
 }
 
+// Claude Code 2.1.358 legend percentages: sub-1% keeps one decimal (and <0.1% below a
+// tenth), while whole percentages print rounded integers ("3%", "80%").
+export function t3FormatCtxLegendPct(pct) {
+  if (!Number.isFinite(pct)) return "—";
+  const c = Math.max(0, Math.min(100, pct));
+  if (c <= 0) return "0%";
+  if (c < 0.1) return "<0.1%";
+  if (c >= 100) return "100%";
+  if (c < 1) {
+    const s = c.toFixed(1);
+    return (s === "1.0" ? "1" : s) + "%";
+  }
+  return Math.round(c) + "%";
+}
+
 function t3Jsonish(value) {
   if (value === null || value === undefined) return "";
   if (typeof value === "string") return value;
@@ -3958,7 +3973,7 @@ export function createUsageRingsRuntime(host) {
               const glyph = isFree ? "⛶" : s.key === "reserve" ? "⛝" : "⛁";
               const name = isZh ? s.labelZh : s.label;
               const tokensText = t3FormatCtxK(s.tokens);
-              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${t3FormatCtxPct(s.pct)})`;
+              const pctLabel = s.pct === null || s.pct === undefined ? "" : ` (${t3FormatCtxLegendPct(s.pct)})`;
               const hint = s.key === "reserve"
                 ? (isCompact
                     ? (isZh ? "自动压缩关闭时预留的压缩缓冲（3,000 tokens）" : "Compact buffer reserved when auto-compact is off (3,000 tokens)")

@@ -453,6 +453,12 @@ test("context grid matches Claude Code 2.1.358 percentage-cell allocation and co
   assert.equal(off.filter((c) => c.kind === "used" && c.key === "reserve").length, 0);
 });
 
+test("context legend percentages match Claude Code 2.1.358 formatting", () => {
+  const cases = [[0, "0%"], [0.04, "<0.1%"], [0.17, "0.2%"], [0.5, "0.5%"], [0.6, "0.6%"], [0.96, "1%"],
+    [1.3, "1%"], [3.1, "3%"], [5.225, "5%"], [15.47, "15%"], [79.65, "80%"], [80.9, "81%"], [100, "100%"]];
+  for (const [v, expected] of cases) assert.equal(ui.t3FormatCtxLegendPct(v), expected, `pct ${v}`);
+});
+
 test("preventDefault skips touch pointers and preserves mouse pointers", async () => {
   const fs = await import("node:fs");
   const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
