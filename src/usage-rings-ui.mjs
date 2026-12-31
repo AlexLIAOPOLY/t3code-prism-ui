@@ -7958,11 +7958,17 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && window.l
 export const T3_EXTRA_DEFAULTS = Object.freeze({
   glow:"off", caret:false, quote:false, chatFont:"default", codeFont:"default",
   corners:"default", bubble:"default", wallDim:60, wallpaper:"", css:"",
+  palette:"theme", accent:"", fontSize:"default", ligatures:false, sidebarCompact:false, rim:false,
+  ripple:false, streamFade:false, scrollSmooth:false, middleScroll:false, strictFocus:false,
+  drafts:false, stickyCode:false, quietDiff:false, outline:false, sideStage:false,
+  motion:"full", snow:false, chime:false,
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
   codeFont:["default","menlo","monaco","jetbrains","fira"], corners:["default","sharp","soft","round"],
   bubble:["default","outline","tint","plain"],
+  palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night"],
+  fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
 };
 const T3_EXTRA_KEY = "t3e-prism-extras";
 const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
@@ -7979,14 +7985,59 @@ export function t3ExtraSettings(raw) {
       : k === "wallDim" ? Number.isInteger(v) && v >= 0 && v <= 95
       : k === "wallpaper" ? typeof v === "string" && (v === "" || /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)) && v.length < 4_000_000
       : k === "css" ? typeof v === "string" && v.length <= 8000
+      : k === "accent" ? v === "" || /^#[0-9a-f]{6}$/i.test(v)
       : typeof v === "boolean";
     if (ok) out[k] = v;
   }
   return out;
 }
 
+// Obsidian Prism's palettes, mapped onto T3's theme variables. "theme" keeps
+// whatever theme (and its decorations) is active.
+const T3_PALETTES = {
+  obsidian:["#0E0E11","#09090B","#17171C","#E8E8EC","#2A2A31","#669DF6"],
+  warm:["#141413","#10100F","#1C1C1A","#EDEAE3","#2E2D29","#D7A25A"],
+  crystal:["#F4F7FB","#E8EEF6","#FFFFFF","#17212F","#D5DEEA","#3A6FD8"],
+  alabaster:["#F6F4EE","#EBE6DC","#FFFDF8","#2A2620","#DDD6C8","#A86B2D"],
+  terracotta:["#1B1412","#140F0D","#261C19","#F1E4DC","#3A2A25","#D9795A"],
+  porcelain:["#F5F6F7","#E9ECEF","#FFFFFF","#1E252B","#D8DDE2","#3E7C8C"],
+  lilac:["#F4F2F9","#E9E5F4","#FFFFFF","#252036","#D9D3EA","#7A63C9"],
+  night:["#0B1020","#070B18","#131A2E","#DCE4F7","#232C47","#7FA2FF"],
+};
+export function t3PaletteCss(name, accent = "") {
+  const out = [], p = T3_PALETTES[name];
+  if (p) {
+    const [bg,side,card,fg,border,primary] = p;
+    const vars = { background:bg, "app-theme-canvas":bg, sidebar:side, card, popover:card, foreground:fg,
+      "card-foreground":fg, "popover-foreground":fg, "sidebar-foreground":fg, border, input:border,
+      muted:`color-mix(in srgb,${fg} 8%,${bg})`, "muted-foreground":`color-mix(in srgb,${fg} 64%,${bg})`,
+      accent:`color-mix(in srgb,${primary} 16%,transparent)`, "app-theme-accent":primary, primary, ring:primary };
+    // A light palette under a dark theme (or the reverse) would leave unreadable text,
+    // so each palette only applies in its own mode.
+    const light = ["crystal","alabaster","porcelain","lilac"].includes(name);
+    const root = light ? "html:root:not(.dark)" : "html:root.dark";
+    out.push(`${root}{${Object.entries(vars).map(([k,v]) => `--${k}:${v}!important`).join(";")}}`,
+      `${root},${root} body{background-color:${bg}!important}`);
+  }
+  if (accent) out.push(`:root,:root.dark,html[data-theme-id]{--primary:${accent}!important;--ring:${accent}!important;--app-theme-accent:${accent}!important}`);
+  return out.join("\n");
+}
+
 export function t3ExtraCss(s) {
   const css = [], msg = "[data-message-role]";
+  const palette = t3PaletteCss(s.palette, s.accent);
+  if (palette) css.push(palette);
+  const size = { small:"13px", large:"15.5px", xlarge:"17px" }[s.fontSize];
+  if (size) css.push(`${msg},${msg} p,${msg} li,[data-chat-composer-form] [contenteditable]{font-size:${size}!important}`);
+  if (s.ligatures) css.push(`pre,code{font-variant-ligatures:contextual common-ligatures!important}`);
+  if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
+  if (s.rim) css.push(`[data-slot="composer-shell"]{position:relative}[data-slot="composer-shell"]::marker{content:none}.t3e-rim{position:fixed;pointer-events:none;z-index:7;border-radius:18px;padding:1px;background:radial-gradient(180px 90px at var(--x,-999px) var(--y,-999px),var(--primary),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}`);
+  if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
+  if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
+  if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}`);
+  if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
+  if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
+  if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
   if (T3_CHAT_FONTS[s.chatFont]) css.push(`${msg},[data-chat-composer-form] [contenteditable]{font-family:${T3_CHAT_FONTS[s.chatFont]}!important}`);
   if (T3_CODE_FONTS[s.codeFont]) css.push(`:root{--font-mono:${T3_CODE_FONTS[s.codeFont]}!important}pre,code{font-family:${T3_CODE_FONTS[s.codeFont]}!important}`);
   const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
@@ -8016,11 +8067,38 @@ const T3_EXTRA_STYLE = `
 [data-ag-cs-caret-host="1"]{position:relative!important}
 @keyframes t3e-caret{50%{opacity:0}}
 .t3e-quote{position:fixed;z-index:8;font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer;box-shadow:0 6px 20px #0003}
+.t3e-ripple{position:fixed;z-index:9;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;border:1px solid var(--primary);animation:t3e-ripple .7s ease-out forwards}
+@keyframes t3e-ripple{to{transform:scale(14);opacity:0}}
+.t3e-snow{position:fixed;inset:0;z-index:9;pointer-events:none}
+.t3e-outline{position:fixed;left:auto;right:12px;top:45%;z-index:6;max-width:200px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:6px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--popover,var(--background)) 88%,transparent);font-size:11px}
+.t3e-outline[hidden],.t3e-stage[hidden]{display:none}
+.t3e-outline button{font:inherit;text-align:start;color:var(--muted-foreground);background:none;border:0;border-radius:5px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.t3e-outline button:hover{background:color-mix(in srgb,var(--foreground) 9%,transparent);color:var(--foreground)}
+.t3e-stage{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--background) 88%,transparent);cursor:zoom-out}
+.t3e-stage img{max-width:94vw;max-height:94vh;border-radius:8px;box-shadow:0 20px 60px #0008}
 .t3e-prefs textarea{width:100%;min-height:72px;font:12px var(--font-mono);color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px}
 .t3e-prefs input[type=range]{width:160px;accent-color:var(--primary)}
 `;
 
 const T3_EXTRA_ROWS = [
+  ["palette","Palette","配色","From Obsidian Prism. Light ones apply in light mode, dark ones in dark mode","来自 Obsidian Prism。浅色配色在浅色模式生效，深色配色在深色模式生效",[["theme","Theme","主题"],["obsidian","Obsidian","曜石"],["warm","Warm","暖炭"],["crystal","Crystal","晨晶"],["alabaster","Alabaster","雪花石"],["terracotta","Terracotta","陶土"],["porcelain","Porcelain","瓷白"],["lilac","Lilac","丁香"],["night","Deep night","深夜"]]],
+  ["rim","Prism rim","棱镜边框","The message box edge lights up near the pointer","指针靠近时输入框边缘发光",[[true,"On","开"],[false,"Off","关"]]],
+  ["ripple","Click ripple","点击水波","A ripple where you click on the new chat screen","新会话页点击处泛起水波",[[true,"On","开"],[false,"Off","关"]]],
+  ["snow","Falling snow","飘雪","Light snow over the window; theme decorations stay","窗口上的轻雪，主题装饰保留",[[true,"On","开"],[false,"Off","关"]]],
+  ["streamFade","Soft streaming","流式淡入","New paragraphs fade in","新段落淡入",[[true,"On","开"],[false,"Off","关"]]],
+  ["motion","Motion","动效","","",[["full","Full","完整"],["calm","Calm","克制"],["off","Off","关闭"]]],
+  ["fontSize","Text size","字号","","",[["small","Small","小"],["default","Default","默认"],["large","Large","大"],["xlarge","Huge","特大"]]],
+  ["ligatures","Code ligatures","代码连字","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["sidebarCompact","Compact sidebar","紧凑侧栏","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["scrollSmooth","Smooth scrolling","平滑滚动","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["middleScroll","Middle-button scroll","中键滚动","Hold the wheel button and move to scroll","按住滚轮键移动即可滚动",[[true,"On","开"],[false,"Off","关"]]],
+  ["strictFocus","Keep my focus","焦点保护","Streaming replies cannot steal the cursor from where you type","回复生成时不抢走你的光标",[[true,"On","开"],[false,"Off","关"]]],
+  ["drafts","Draft safety copy","草稿备份","Keeps a copy of unsent text on this device","在本机保留未发送文字的副本",[[true,"On","开"],[false,"Off","关"]]],
+  ["stickyCode","Contain long code","长代码收纳","Long code blocks scroll inside their own box","长代码块在框内滚动",[[true,"On","开"],[false,"Off","关"]]],
+  ["quietDiff","Quiet diffs","柔和 diff","A thin colored rail instead of solid walls","用细色条代替大色块",[[true,"On","开"],[false,"Off","关"]]],
+  ["outline","Turn outline","对话目录","A list of your questions; click to jump","列出你的提问，点击跳转",[[true,"On","开"],[false,"Off","关"]]],
+  ["sideStage","Image stage","图片舞台","Click a picture in a chat to view it large","点击对话里的图片放大查看",[[true,"On","开"],[false,"Off","关"]]],
+  ["chime","Done sound","完成提示音","A short tone when a reply finishes","回复完成时轻响一声",[[true,"On","开"],[false,"Off","关"]]],
   ["glow","Aura","光晕","A soft glow behind the message box (Obsidian Prism)","输入框后的柔光（Obsidian Prism）",[["off","Off","关"],["running","While replying","回复时"],["always","Always","一直"]]],
   ["caret","Smooth caret","顺滑光标","Gliding text cursor in the message box","输入框里滑动的文字光标",[[true,"On","开"],[false,"Off","关"]]],
   ["quote","Quote selection","划词引用","Select text in a chat to quote it into your message","在对话里选中文字，一键引用到输入框",[[true,"On","开"],[false,"Off","关"]]],
@@ -8129,7 +8207,7 @@ export function t3StartExtras(win = globalThis.window) {
   quote.addEventListener("click",() => {
     const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
     if (!editor || !quoted) return;
-    editor.focus();
+    focusGuard?.allowReturnFocus?.(editor); editor.focus();
     const sel = win.getSelection(); sel.selectAllChildren(editor); sel.collapseToEnd();
     // A paste event lets the editor keep its own document model in step.
     const data = new win.DataTransfer(); data.setData("text/plain",quoted);
@@ -8141,11 +8219,120 @@ export function t3StartExtras(win = globalThis.window) {
   doc.addEventListener("pointerup",onUp,true);
   doc.addEventListener("keyup",onUp,true);
 
+  // Pointer-lit rim, click ripple and snow share one pointer listener set.
+  const rim = el("div","t3e-rim"); rim.hidden = true; doc.body.append(rim);
+  const onMove = e => { if (!rim.hidden) { const r = rim.getBoundingClientRect(); rim.style.setProperty("--x",(e.clientX-r.left)+"px"); rim.style.setProperty("--y",(e.clientY-r.top)+"px"); } };
+  const still = () => s.motion === "off" || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const onRipple = e => {
+    if (!s.ripple || still() || !doc.querySelector(".t3e-nc-hero") || e.target.closest?.("button,a,input,textarea,[contenteditable],[role=dialog]")) return;
+    const dot = el("span","t3e-ripple"); dot.style.left = e.clientX+"px"; dot.style.top = e.clientY+"px";
+    doc.body.append(dot); win.setTimeout(() => dot.remove(),750);
+  };
+  doc.addEventListener("pointermove",onMove,{ passive:true });
+  doc.addEventListener("pointerdown",onRipple,true);
+  let snowCanvas = null, snowFrame = 0, flakes = [];
+  const dropSnow = () => { win.cancelAnimationFrame?.(snowFrame); snowFrame = 0; snowCanvas?.remove(); snowCanvas = null; };
+  const showSnow = () => {
+    if (snowCanvas) return;
+    snowCanvas = el("canvas","t3e-snow"); snowCanvas.setAttribute("aria-hidden","true"); doc.body.append(snowCanvas);
+    const ctx = snowCanvas.getContext?.("2d"); if (!ctx) return;
+    let last = 0;
+    flakes = Array.from({ length:70 },() => [Math.random(),Math.random(),1+Math.random()*1.8,0.02+Math.random()*0.04,Math.random()*6.28]);
+    const step = now => {
+      if (!snowCanvas) return;
+      snowFrame = win.requestAnimationFrame(step);
+      if (doc.hidden || now-last < 33) return;
+      const dt = Math.min(0.1,(now-last)/1000); last = now;
+      const w = snowCanvas.width = win.innerWidth, h = snowCanvas.height = win.innerHeight;
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = doc.documentElement.classList.contains("dark") ? "rgba(255,255,255,.75)" : "rgba(120,140,190,.6)";
+      for (const f of flakes) { f[1] = (f[1]+f[3]*dt*(still()?0:1))%1; f[4] += dt; ctx.beginPath(); ctx.arc((f[0]*w+Math.sin(f[4])*12)%w,f[1]*h,f[2],0,6.283); ctx.fill(); }
+    };
+    snowFrame = win.requestAnimationFrame(step);
+  };
+
+  // Obsidian Prism controllers that work on any DOM.
+  let scroller = null, focusGuard = null;
+  const toggleControllers = () => {
+    const sm = typeof t3PrismScroll !== "undefined" ? t3PrismScroll : null;
+    const fm = typeof t3PrismFocus !== "undefined" ? t3PrismFocus : null;
+    if (s.middleScroll && !scroller && sm?.createMiddleAutoscrollController) { scroller = sm.createMiddleAutoscrollController({ doc, win }); scroller.enable?.(); scroller.start?.(); scroller.mount?.(); }
+    else if (!s.middleScroll && scroller) { scroller.destroy?.(); scroller.dispose?.(); scroller = null; }
+    if (s.strictFocus && !focusGuard && fm?.mountStrictInputFocus) { focusGuard = fm.mountStrictInputFocus({ doc, win, enabled:true }); focusGuard?.setEnabled?.(true); focusGuard?.enable?.(); }
+    else if (!s.strictFocus && focusGuard) { focusGuard.destroy?.(); focusGuard = null; }
+  };
+
+  // Draft safety copy: offer it back when the composer is empty again after a reload.
+  const DRAFTS = "t3e-prism-drafts";
+  const readDrafts = () => { try { return JSON.parse(win.localStorage.getItem(DRAFTS)) ?? {}; } catch { return {}; } };
+  const restore = el("button","t3e-quote"); restore.type = "button"; restore.hidden = true; doc.body.append(restore);
+  let typedAt = 0, draftPath = "";
+  const editorEl = () => doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
+  const insertText = (editor,text) => {
+    focusGuard?.allowReturnFocus?.(editor); editor.focus();
+    const sel = win.getSelection(); sel.selectAllChildren(editor); sel.collapseToEnd();
+    const data = new win.DataTransfer(); data.setData("text/plain",text);
+    if (editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }))) doc.execCommand?.("insertText",false,text);
+  };
+  const keepDraft = () => {
+    if (!s.drafts) { restore.hidden = true; return; }
+    const editor = editorEl(); if (!editor) return;
+    const path = win.location.pathname, text = editor.innerText.replace(/\n$/,""), all = readDrafts();
+    if (Date.now()-typedAt < 1500 && draftPath === path) {
+      if (text.trim()) all[path] = [text.slice(0,20000),Date.now()]; else delete all[path];
+      const keys = Object.keys(all).sort((a,b) => all[b][1]-all[a][1]).slice(0,30);
+      try { win.localStorage.setItem(DRAFTS,JSON.stringify(Object.fromEntries(keys.map(k => [k,all[k]])))); } catch {}
+    }
+    const saved = all[path];
+    restore.hidden = !(saved && !editor.innerText.trim() && Date.now()-typedAt > 3000);
+    if (!restore.hidden) {
+      const r = editor.getBoundingClientRect();
+      restore.textContent = t("Restore draft","恢复草稿")+" · "+saved[0].slice(0,18);
+      restore.style.left = Math.round(r.left)+"px"; restore.style.top = Math.round(r.top-30)+"px";
+    }
+  };
+  restore.addEventListener("click",() => { const saved = readDrafts()[win.location.pathname], editor = editorEl(); if (saved && editor) insertText(editor,saved[0]); restore.hidden = true; });
+  const onType = e => { if (e.target.closest?.("[data-chat-composer-form]")) { typedAt = Date.now(); draftPath = win.location.pathname; } };
+  doc.addEventListener("input",onType,true);
+
+  // Turn outline and image stage.
+  const outline = el("nav","t3e-outline"); outline.hidden = true; doc.body.append(outline);
+  let outlineSig = "";
+  const drawOutline = blocked => {
+    const nodes = s.outline && !blocked ? [...doc.querySelectorAll('[data-message-role="user"]')] : [];
+    const items = nodes.map(n => (n.querySelector("[data-user-message-bubble]") ?? n).innerText.trim().replace(/\s+/g," ").slice(0,40));
+    outline.hidden = items.length < 2 || win.innerWidth < 1200;
+    const sig = items.join("|");
+    if (sig === outlineSig) return;
+    outlineSig = sig;
+    outline.replaceChildren(...items.map((text,i) => button((i+1)+". "+text,false,() => nodes[i].scrollIntoView({ block:"start", behavior:still()?"auto":"smooth" }))));
+  };
+  const stage = el("div","t3e-stage"); stage.hidden = true; doc.body.append(stage);
+  stage.addEventListener("click",() => { stage.hidden = true; stage.replaceChildren(); });
+  const onPick = e => {
+    const img = s.sideStage && e.target.tagName === "IMG" && e.target.closest("[data-message-role]") && e.target;
+    if (!img || img.naturalWidth < 120) return;
+    e.preventDefault(); e.stopPropagation();
+    const big = el("img"); big.src = img.currentSrc || img.src; big.alt = img.alt; stage.replaceChildren(big); stage.hidden = false;
+  };
+  const onEsc = e => { if (e.key === "Escape" && !stage.hidden) { stage.hidden = true; e.stopPropagation(); } };
+  doc.addEventListener("click",onPick,true);
+  doc.addEventListener("keydown",onEsc,true);
+
+  let wasWorking = false, workPath = "";
+  const chime = () => {
+    try {
+      const ctx = new (win.AudioContext || win.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; g.gain.setValueAtTime(0.05,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.35);
+      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.36); o.onended = () => ctx.close();
+    } catch {}
+  };
+
   const drawPrefs = () => {
     const prism = doc.querySelector(".t3e-prefs");
     let own = doc.querySelector(".t3e-prefs-extra");
     if (!prism) { own?.remove(); return; }
-    const signature = JSON.stringify([s.glow,s.caret,s.quote,s.chatFont,s.codeFont,s.corners,s.bubble,s.wallDim,Boolean(s.wallpaper),zh()]);
+    const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },zh()]);
     if (own && own.previousElementSibling === prism && own.dataset.sig === signature) return;
     if (own && own.contains(doc.activeElement) && doc.activeElement.tagName === "TEXTAREA") return;
     const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
@@ -8163,6 +8350,12 @@ export function t3StartExtras(win = globalThis.window) {
       for (const [value,a,b] of choices) { const c = button(t(a,b),s[key] === value,() => save(key,value)); c.dataset.pref = key+":"+value; group.append(c); }
       row(en,cn,hintEn,hintCn).append(group);
     }
+    const accent = row("Accent color","强调色","Overrides the theme accent","覆盖主题强调色");
+    const tools = el("div","t3e-prefs-group");
+    const color = el("input"); color.type = "color"; color.value = s.accent || "#669df6"; color.setAttribute("aria-label",t("Accent color","强调色"));
+    color.addEventListener("change",() => save("accent",color.value));
+    tools.append(color, button(t("Theme","主题"),!s.accent,() => save("accent","")));
+    accent.append(tools);
     const wall = row("Wallpaper","壁纸","Your picture, kept on this device. Theme decorations stay.","图片只存在本机，主题装饰保留");
     const controls = el("div","t3e-prefs-group");
     const file = el("input"); file.type = "file"; file.accept = "image/png,image/jpeg,image/webp,image/gif"; file.hidden = true;
@@ -8221,6 +8414,14 @@ export function t3StartExtras(win = globalThis.window) {
       if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working))) showGlow(rect,working); else if (canvas) dropGlow();
       if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
       if (!s.quote) quote.hidden = true;
+      rim.hidden = !(s.rim && !blocked && rect?.width);
+      if (!rim.hidden) Object.assign(rim.style,{ left:(rect.left-1)+"px", top:(rect.top-1)+"px", width:(rect.width+2)+"px", height:(rect.height+2)+"px" });
+      if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
+      toggleControllers();
+      keepDraft();
+      drawOutline(blocked);
+      if (s.chime && wasWorking && !working && workPath === win.location.pathname) chime();
+      wasWorking = working; workPath = win.location.pathname;
     } catch { try { dropGlow(); dropCaret(); } catch {} }
   };
 
@@ -8228,7 +8429,10 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("storage",e => { if (e.key === T3_EXTRA_KEY) { load(); apply(); tick(); } });
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); base.remove(); custom.remove(); wall.remove(); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+    scroller?.destroy?.(); focusGuard?.destroy?.();
+    doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); doc.removeEventListener("input",onType,true);
+    doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&

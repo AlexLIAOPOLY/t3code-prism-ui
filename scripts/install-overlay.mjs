@@ -21,7 +21,7 @@ const MARKER_UPDATES = [
   [/T3_USAGE_BY_ACCOUNT_V\d+/g, "T3_USAGE_BY_ACCOUNT_V4"],
 ];
 
-const VENDOR = [["t3PrismRig", "dual-mascot-rig.js"], ["t3PrismRipple", "ripple-core.js"], ["t3PrismCaret", "smooth-caret.js"]];
+const VENDOR = [["t3PrismRig", "dual-mascot-rig.js"], ["t3PrismRipple", "ripple-core.js"], ["t3PrismCaret", "smooth-caret.js"], ["t3PrismScroll", "middle-autoscroll.js"], ["t3PrismFocus", "strict-input-focus.js"]];
 const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian-prism) ----\n";
 const END = "// ---- vendor:obsidian-prism end ----\n";
 const MARK = "// ---- Landing stats card";
