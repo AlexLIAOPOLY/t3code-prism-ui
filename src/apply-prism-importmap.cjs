@@ -51,10 +51,10 @@ function apply(asarPath, opts = {}) {
 
   for (const spec of REMAP_TARGETS) {
     const entry = archive.entries.find((e) => spec.re.test(e.key));
-    if (!entry) continue;
+    if (!entry) throw new Error("Missing Prism host module for " + spec.compatPrefix);
     const bytes = readEntryBuffer(archive, entry);
     const target = bytes.toString("utf8").match(spec.runtimeRe)?.[0];
-    if (!target || !archive.byKey.has(ASSET_PREFIX + target)) continue;
+    if (!target || !archive.byKey.has(ASSET_PREFIX + target)) throw new Error("Missing Prism runtime for " + spec.compatPrefix);
     const version = crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 16);
     const url = "/assets/" + path.basename(entry.key);
     imports[url] = `${url}?prism=${version}`;

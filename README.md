@@ -9,7 +9,7 @@ Obsidian Prism / Antigravity-style composer **Context window** breakdown, **Thro
 ## Features (English)
 
 - **Context window card** (`src/usage-rings-ui.mjs`):
-  - Multi-category token breakdown bar (`Messages`, `System prompt`, `System tools`, `Skills`, `Rules`, `Subagents`, `Plugins`, `MCP tools`, `Tool outputs`, `Other`, `Compaction reserve`, `Free space`), calibrated to the provider's real `usedTokens` / `maxTokens` when available.
+  - Measured token counts, explicit compaction reserves and remaining capacity. Missing reports stay pending.
   - Explicit cache scope labeling: shows **Cached context / New input** for per-step reports and **Total cached input / Total new input** for cumulative multi-turn aggregates.
   - Guards against corrupted/clamped ACP `turnTokenUsage` (e.g., `cachedInputTokens === inputTokens` or `reasoningTokens === outputTokens` on text replies) so bogus cumulative totals, fake 100% cache hit rates, and skewed tok/s figures are never shown.
   - Accurate turn counting (`user_message` vs non-rolled-back runs), live-ticking duration for running turns, and hides empty `—` cells cleanly.
@@ -51,7 +51,7 @@ Then rebuild/apply your `t3code-enhancer` bundle as usual. Passing `--protect` w
 
 面向 [T3 Code](https://github.com/pingdotgg/t3code) 的通用界面增强覆盖层（基于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer)），灵感来自 Obsidian Prism / Antigravity 输入框底栏：
 
-- **上下文窗口详情卡**：分类占比进度条（消息、系统提示、系统工具、技能、规则、子智能体、插件、MCP 工具、工具输出、其他、压缩预留、剩余空间）；区分**单步缓存**（“缓存复用上下文 / 本步新增输入”）与**累计缓存**（“累计缓存读取 / 累计新增输入”）；自动识别并屏蔽 ACP 被截断/失真的 `turnTokenUsage`（如 `inputTokens === cachedInputTokens` 或正文轮 `reasoningTokens === outputTokens`），避免出现失真的累计令牌数、假 100% 缓存命中或错误吞吐速率。
+- **上下文窗口详情卡**：按上报数据展示占用、压缩预留和剩余空间；区分**单步缓存**（“缓存复用上下文 / 本步新增输入”）与**累计缓存**（“累计缓存读取 / 累计新增输入”）；自动识别并屏蔽 ACP 被截断/失真的 `turnTokenUsage`（如 `inputTokens === cachedInputTokens` 或正文轮 `reasoningTokens === outputTokens`），避免出现失真的累计令牌数、假 100% 缓存命中或错误吞吐速率。
 - **吞吐速率浮层**：首字延迟（TTFT）、最近速率、5 步滑窗速率、全程加权速率与缓存命中率；支持 `partial` 用量完成轮；缺数据时干净隐藏而非显示“—”。
 - **多配额池同心双环**：自动按 5h / 7d 配对为同心双环，多配额池分别展示并标记“当前”池；浮层默认 `initialFocus: false`，避免打开时按钮误现聚焦框。
 - **自动压缩与立即压缩**：按对话独立保存阈值（默认关闭，仅依据提供方真实上报占比触发），“立即压缩”接入 T3 原生 `/compact` 队列，运行中也可随时提交。
@@ -61,7 +61,7 @@ Then rebuild/apply your `t3code-enhancer` bundle as usual. Passing `--protect` w
 
 ### 统计口径
 
-上下文优先使用当前提供方线程的有效读数。压缩完成后会排除压缩前的旧读数。只有可见消息或工具内容时，界面用 ≈ 标明估算，有历史却无法测量时显示“待上报”。未明确上报的预留空间不计入分类。轮次按有效用户消息去重，排除排队、回滚和压缩指令。窗口占用与累计处理量分开显示，缺少币种的费用不显示。
+上下文优先使用当前提供方线程的有效读数。压缩完成后会排除压缩前的旧读数。不根据字符长度分摊令牌，也不从模型名称猜窗口大小。有历史却无法测量时显示“待上报”。未明确上报的预留空间不计入分类。轮次按有效用户消息去重，排除排队、回滚和压缩指令。窗口占用与累计处理量分开显示，缺少币种的费用不显示。
 
 ## License
 

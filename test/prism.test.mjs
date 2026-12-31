@@ -260,15 +260,15 @@ test("zero snapshots, active context, compaction and missing reports", () => {
   stats.turnItems.push({type:"compaction",status:"completed",completedAt:40,ordinal:2,afterTokenCount:73});
   assert.equal(read().usedTokens,73);
   stats.turnItems.push({type:"user_message",text:"hello again",ordinal:3});
-  assert.ok(read().usedTokens>0 && read().usedTokens<73);
-  assert.equal(read().source,"estimated");
+  assert.equal(read().usedTokens,null);
+  assert.equal(read().source,"pending");
   assert.equal(read().reserveTokens,0);
   stats.providerTurns[1].tokenUsage={usedTokens:215,updatedAt:44};
   assert.equal(read().usedTokens,215);
   assert.equal(read().totalTokens,null);
   stats.turnItems=[]; stats.providerTurns=[];
   stats.messages=[{id:"u",role:"user",text:"Some input",providerThreadId:"a"}];
-  assert.ok(read().usedTokens>0);
+  assert.equal(read().usedPercentage,null);
   stats.messages=[]; stats.runs=[{id:"r",status:"running"}];
   assert.equal(read().unknown,true);
 });
@@ -290,11 +290,69 @@ test("compaction without ordinals discards old content and stale snapshots", () 
   const read = () => ui.t3ContextBreakdownFrom({stats,usage});
   assert.equal(read().usedTokens,120);
   stats.turnItems.push({type:"assistant_message",text:"now"});
-  assert.ok(read().usedTokens < 10);
+  assert.equal(read().usedTokens,null);
   usage.usedTokens = 1024;
   usage.updatedAt = 210;
   usage.autoCompactThreshold = 800;
   assert.equal(read().usedTokens,1024);
   assert.equal(read().reserveTokens,0);
   assert.equal(read().remainingTokens,0);
+});
+
+test("measured window, deduplicated reports, missing limits and timing isolation", () => {
+  const turn = {id:"a",providerThreadId:"p",status:"completed",startedAt:1000,completedAt:3000,
+    turnTokenUsage:{usageStatus:"complete",inputTokens:600,cachedInputTokens:450,outputTokens:100}};
+  const stats={activeProviderThreadId:"p",providerTurns:[turn,turn],
+    turnItems:[{type:"assistant_message",text:"x".repeat(5000),providerTurnId:"a",startedAt:1500}]};
+  const usage={usedTokens:700,maxTokens:1000,autoCompactThreshold:900};
+  const b=ui.t3ContextBreakdownFrom({usage,stats});
+  assert.equal(b.totalTokens,700);
+  assert.deepEqual(b.slices.map(s=>s.tokens), [700,100,200]);
+  assert.equal(b.cache.cachedPct,75);
+  assert.equal(ui.t3Throughput(stats.providerTurns,stats.turnItems,"p").count,1);
+  assert.equal(ui.t3ContextBreakdownFrom({stats,usage:{...usage,providerThreadId:"q"}}).usedTokens,null);
+  assert.equal(ui.t3ContextBreakdownFrom({stats,usage:{usedTokens:700},ringsCtx:{activeModel:"gpt"}}).usedPercentage,null);
+  stats.providerTurns.push({id:"b",startedAt:4000,providerThreadId:"p"});
+  stats.turnItems.push({type:"command_execution",providerTurnId:"b",startedAt:4500});
+  assert.equal(ui.t3ContextBreakdownFrom({stats,usage}).ttftMs,null);
+});
+
+test("cost label has no estimate markers and expired details windows are filtered", () => {
+  const values = new Map();
+  const React = { createContext: () => ({}), useContext: (k) => values.get(k), useMemo: (f) => f(),
+    useState: (v) => [v === false ? true : v, () => {}], useRef: () => ({ current: null }), useCallback: (f) => f,
+    useEffect: () => {}, useLayoutEffect: (f) => f(), memo: (f) => f };
+  const jsx = (type, props) => ({ type, props });
+  const noop = () => null;
+  const host = { React, jsx, jsxs: jsx, Fragment: "fragment", useLocale: () => "en-US", useFormatMessage: () => (s) => s,
+    useMinuteNow: () => "2026-12-31T08:00", useI18n: noop, formatCompactTokens: String,
+    resolveAccountLimits: noop, getLimitsUnavailable: noop, getWindowLeftPct: (w) => 100 - w.usedPercent,
+    Popover: "popover", PopoverPopup: "popup", PopoverTrigger: "trigger", DetailsSection: "section",
+    DetailsRow: "row", Link: "link", Tooltip: "tooltip", TooltipTrigger: "tt", TooltipPopup: "tp",
+    useSettingsSelector: () => "relative", timestampFormatSelector: null };
+  const rt = ui.createUsageRingsRuntime(host);
+  const usage = {
+    usedTokens: 1400,
+    maxTokens: 10000,
+    cost: { amount: 1.25, currency: "USD" },
+  };
+  values.set(rt.T3RingsCtx, { providerInstanceId: "custom", providers: [] });
+  values.set(rt.T3ContextWindowCtx, usage);
+  values.set(rt.T3ThreadStatsCtx, { providerTurns: [], turnItems: [] });
+  const card = rt.T3ContextPopoverCard({ usage, loc: "en-US", control: null });
+  const cardJson = JSON.stringify(card);
+  assert.match(cardJson, /"Cost"/);
+  assert.doesNotMatch(cardJson, /≈|\best\.|t3e-ctxwin-badge|Estimated/i);
+
+  const expiredOnly = rt.T3DetailsUsageRings({
+    providerInstanceId: "codex",
+    providers: [{
+      instanceId: "codex",
+      usageLimits: {
+        windows: [{ id: "5h", kind: "session", label: "5h", windowDurationMins: 300, usedPercent: 50, resetsAt: Date.now() - 1000 }],
+      },
+    }],
+    sources: [],
+  });
+  assert.equal(expiredOnly, null);
 });
