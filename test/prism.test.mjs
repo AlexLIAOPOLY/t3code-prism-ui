@@ -404,7 +404,7 @@ test("cost label has no estimate markers and expired details windows are filtere
   values.set(rt.T3ThreadStatsCtx, stats);
   const multiCard = JSON.stringify(rt.T3ContextPopoverCard({ usage: { usedTokens: 485695, maxTokens: 1048576 }, loc: "en-US", control: null }));
   assert.equal((multiCard.match(/"className":"t3e-ctxwin-grid"/g) || []).length, 1);
-  assert.equal((multiCard.match(/"className":"t3e-ctxwin-cell"/g) || []).length, 50);
+  assert.equal((multiCard.match(/"className":"t3e-ctxwin-cell"/g) || []).length, 100);
   assert.match(multiCard, /"t3e-ctxwin-title","children":"Context usage"/);
   assert.match(multiCard, /Estimated tokens by category/);
   assert.match(multiCard, /Compact buffer: 3k \(0\.3%\)/);
@@ -439,13 +439,16 @@ test("context grid matches Claude Code 2.1.358 percentage-cell allocation and co
     { key: "free", tokens: 318600 },
   ];
   const cells = ui.t3CtxGridCells(slices, 400000, false);
-  assert.equal(cells.length, 50);
+  assert.equal(cells.length, 100);
   const counts = {};
   for (const c of cells) counts[c.key] = (counts[c.key] || 0) + 1;
   assert.deepEqual(counts, { systemPrompt: 1, systemTools: 3, mcpInstructions: 1, subagents: 1,
-    rules: 5, skills: 2, messages: 1, free: 28, reserve: 8 });
+    rules: 5, skills: 2, messages: 1, free: 78, reserve: 8 });
+  // 2.1.358 draws any category that rounds to >= 1% as full squares (0.8% System prompt is ⛁);
+  // only categories that round to zero keep one half square ⛀.
   assert.deepEqual(cells.filter((c) => c.fullness < 0.7).map((c) => c.key),
-    ["systemPrompt", "mcpInstructions", "subagents", "messages"]);
+    ["mcpInstructions", "subagents"]);
+  assert.equal(cells.find((c) => c.key === "systemPrompt").fullness, 1);
   assert.equal(cells.filter((c) => c.kind === "buffer").length, 8);
   // Compact buffer with auto-compact off is still drawn as a buffer (2.1.334 fix), not used space.
   const off = ui.t3CtxGridCells([...slices.slice(0, 7), { key: "reserve", tokens: 33000, off: true }], 400000, false);

@@ -2251,7 +2251,7 @@ function t3EnsureEnhancerStyles() {
     .t3e-ctxwin-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; line-height: 16px; color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-counts { font-variant-numeric: tabular-nums; font-weight: 550; color: var(--foreground); }
     .t3e-ctxwin-model { margin-inline-start: auto; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .t3e-ctxwin-grid { display: grid; grid-template-columns: repeat(5, 12px); column-gap: 2px; row-gap: 1px; padding: 0 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; justify-content: start; }
+    .t3e-ctxwin-grid { display: grid; grid-template-columns: repeat(10, 12px); column-gap: 2px; row-gap: 1px; padding: 0 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; justify-content: start; }
     .t3e-ctxwin-cell { display: inline-block; width: 12px; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 14px; }
     .t3e-ctxwin-legend-title { padding: 2px 4px 0; font-size: 11px; line-height: 14px; font-style: italic; color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-list { display: grid; gap: 0; }
@@ -2536,12 +2536,12 @@ function t3AggregateTurnUsage(providerTurns, activeProviderThreadId, items) {
   return out;
 }
 
-// Claude Code 2.1.358 grid builder for the narrow (5 × 10) layout: each category claims
-// round(percentage) squares (at least one; categories under 1% draw a half square ⛀), the
-// buffer (Autocompact buffer, or Compact buffer when auto-compact is off) claims
-// round(buffer%) squares as ⛝, and Free space fills every remaining square (⛶).
+// Claude Code 2.1.358 grid builder (10 × 10, one square per percent): each category claims
+// round(percentage) squares; a category that is present but rounds to zero still draws one
+// half square (⛀). The buffer (Autocompact buffer, or Compact buffer when auto-compact is
+// off) claims round(buffer%) squares as ⛝, and Free space fills every remaining square (⛶).
 export function t3CtxGridCells(slices, maxTokens, unknown) {
-  const total = 50;
+  const total = 100;
   const cells = [];
   if (!Array.isArray(slices) || unknown || !Number.isFinite(maxTokens) || maxTokens <= 0) return cells;
   const buffer = slices.find((s) => s.key === "reserve");
@@ -2553,7 +2553,8 @@ export function t3CtxGridCells(slices, maxTokens, unknown) {
   for (const s of slices) {
     if (s.key === "free" || s.key === "reserve" || !(s.tokens > 0)) continue;
     const pct = (s.tokens / maxTokens) * 100;
-    push(s, "used", Math.max(1, Math.round(pct)), pct < 1 ? 0.5 : 1);
+    const squares = Math.round(pct);
+    push(s, "used", Math.max(1, squares), squares >= 1 ? 1 : 0.5);
   }
   const bufferSquares = buffer ? Math.max(1, Math.round((buffer.tokens / maxTokens) * 100)) : 0;
   while (cells.length < total - bufferSquares) cells.push({ key: "free", kind: "free", color: "", fullness: 1 });
