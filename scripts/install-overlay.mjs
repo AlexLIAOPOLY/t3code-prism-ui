@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+"use strict";
+
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+const OVERLAY_MAP = [
+  ["src/usage-rings-ui.mjs", "lib/runtime/usage-rings-ui.mjs"],
+  ["src/usage-rings.cjs", "lib/patches/usage-rings.cjs"],
+  ["src/usage-by-account-ui.mjs", "lib/runtime/usage-by-account-ui.mjs"],
+  ["src/usage-by-account.cjs", "lib/patches/usage-by-account.cjs"],
+];
+
+const MARKER_UPDATES = [
+  [/T3_USAGE_RINGS_V\d+/g, "T3_USAGE_RINGS_V54"],
+  [/T3_USAGE_BY_ACCOUNT_V\d+/g, "T3_USAGE_BY_ACCOUNT_V4"],
+];
+
+function sha256(filePath) {
+  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+}
+
+function parseArgs(argv) {
+  const opts = { enhancerDir: "", mode: "check", protect: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--enhancer-dir" && argv[i + 1]) opts.enhancerDir = path.resolve(argv[++i]);
+    else if (a === "--apply") opts.mode = "apply";
+    else if (a === "--restore") opts.mode = "restore";
+    else if (a === "--check") opts.mode = "check";
+    else if (a === "--protect") opts.protect = true;
+    else if (a === "-h" || a === "--help") {
+      console.log("Usage: node scripts/install-overlay.mjs --enhancer-dir <path> [--check|--apply|--restore] [--protect]");
+      process.exit(0);
+    }
+  }
+  if (!opts.enhancerDir) {
+    console.error("Error: --enhancer-dir <path-to-t3code-enhancer> is required");
+    process.exit(2);
+  }
+  return opts;
+}
+
+function backupDirFor(enhancerDir) {
+  return path.join(enhancerDir, ".prism-ui-backups");
+}
+
+function updateArchitectureDoc(enhancerDir) {
+  const docPath = path.join(enhancerDir, "docs", "ARCHITECTURE.md");
+  if (!fs.existsSync(docPath)) return false;
+  const before = fs.readFileSync(docPath, "utf8");
+  let after = before;
+  for (const [re, rep] of MARKER_UPDATES) after = after.replace(re, rep);
+  if (after === before) return false;
+  fs.writeFileSync(docPath, after, "utf8");
+  return true;
+}
+
+function writeProtectManifest(enhancerDir) {
+  const target = path.join(path.dirname(enhancerDir), "local-overlay.json");
+  const manifest = {
+    schema: 1,
+    protected: true,
+    name: "t3code-prism-ui",
+    repo: "https://github.com/AlexLIAOPOLY/t3code-prism-ui",
+    files: OVERLAY_MAP.map(([src]) => path.basename(src)),
+    runtimePaths: OVERLAY_MAP.map(([, rel]) => path.join(path.basename(enhancerDir), rel)),
+    updatedAt: new Date().toISOString(),
+    note: "Protected local overlay. Remove this file or set protected=false to allow automatic upstream enhancer updates.",
+  };
+  fs.writeFileSync(target, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  console.log(`Wrote protection manifest: ${target}`);
+}
+
+const opts = parseArgs(process.argv.slice(2));
+if (!fs.existsSync(path.join(opts.enhancerDir, "package.json"))) {
+  console.error(`Error: ${opts.enhancerDir} does not look like a t3code-enhancer source directory`);
+  process.exit(2);
+}
+
+if (opts.mode === "check") {
+  let aligned = true;
+  for (const [srcRel, dstRel] of OVERLAY_MAP) {
+    const src = path.join(ROOT, srcRel);
+    const dst = path.join(opts.enhancerDir, dstRel);
+    const same = fs.existsSync(dst) && sha256(src) === sha256(dst);
+    if (!same) aligned = false;
+    console.log(`${same ? "OK  " : "DIFF"} ${dstRel}`);
+  }
+  process.exit(aligned ? 0 : 1);
+}
+
+if (opts.mode === "restore") {
+  const bdir = backupDirFor(opts.enhancerDir);
+  if (!fs.existsSync(bdir)) {
+    console.error("No backup directory found:", bdir);
+    process.exit(1);
+  }
+  const latest = fs.readdirSync(bdir).sort().at(-1);
+  if (!latest) {
+    console.error("No backups found in:", bdir);
+    process.exit(1);
+  }
+  const snap = path.join(bdir, latest);
+  for (const [, dstRel] of OVERLAY_MAP) {
+    const bk = path.join(snap, path.basename(dstRel));
+    if (fs.existsSync(bk)) {
+      fs.copyFileSync(bk, path.join(opts.enhancerDir, dstRel));
+      console.log(`Restored ${dstRel} from ${latest}`);
+    }
+  }
+  process.exit(0);
+}
+
+const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+const snap = path.join(backupDirFor(opts.enhancerDir), stamp);
+fs.mkdirSync(snap, { recursive: true });
+for (const [srcRel, dstRel] of OVERLAY_MAP) {
+  const src = path.join(ROOT, srcRel);
+  const dst = path.join(opts.enhancerDir, dstRel);
+  if (fs.existsSync(dst)) fs.copyFileSync(dst, path.join(snap, path.basename(dstRel)));
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  const tmp = `${dst}.prism-tmp`;
+  fs.copyFileSync(src, tmp);
+  fs.renameSync(tmp, dst);
+  console.log(`Installed ${dstRel} (${sha256(dst).slice(0, 12)})`);
+}
+if (updateArchitectureDoc(opts.enhancerDir)) {
+  console.log("Updated docs/ARCHITECTURE.md markers");
+}
+if (opts.protect) writeProtectManifest(opts.enhancerDir);
+console.log(`Backup saved at ${snap}`);
