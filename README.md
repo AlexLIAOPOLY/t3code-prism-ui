@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="Tests: 16 passing" />
+  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="Tests: 19 passing" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
 </p>
@@ -98,8 +98,21 @@ T3 Code is fast, local-first and extensible. What it does not ship is the *usage
 </p>
 <p align="center"><sub>Desk companions on the composer: idle motion, reactions while a turn is streaming, drag to reposition.</sub></p>
 
+<p align="center">
+  <img src="docs/assets/demo-prism-settings.gif" alt="Navigating Settings -> Prism, filtering categories, searching, and switching themes" width="760" />
+</p>
+<p align="center"><sub><b>Settings → Prism</b> — live keyword search, 8 category filters and 11 languages across dark and light themes.</sub></p>
+
+| Multi-pool usage — dark | Multi-pool usage — light |
+| :---: | :---: |
+| <img src="docs/assets/usage-dark.png" width="410" alt="Sanitized usage page in dark theme" /> | <img src="docs/assets/usage-light.png" width="410" alt="Sanitized usage page in light theme" /> |
+
+| 3D pixel stage (rotating) | Screenshot & annotation studio |
+| :---: | :---: |
+| <img src="docs/assets/demo-pixel-stage.gif" width="320" alt="Rotating 3D voxel pixel stage island" /> | <img src="docs/assets/annotate-dark.png" width="460" alt="Screenshot annotation studio with pen, box, arrow and text tools" /> |
+
 <details>
-<summary><b>Appearance → Prism settings panel (dark / light)</b></summary>
+<summary><b>Settings → Prism panel & extras (dark / light)</b></summary>
 <p align="center">
   <img src="docs/assets/settings-dark.png" alt="Prism settings in the Appearance page, dark theme" width="380" />
   <img src="docs/assets/settings-light.png" alt="Prism settings in the Appearance page, light theme" width="380" />
@@ -203,7 +216,7 @@ The installer is designed to be run before you re-apply the enhancer bundle:
 <a id="ai-install"></a>
 ### Option A — install with an AI assistant (recommended)
 
-Copy the prompt below and hand it to your coding agent (Claude Code, Codex, Cursor, Windsurf, Zhanlu, …). It already contains the order of operations and the safety rules. Translations of this prompt (简体中文, 繁體中文, 日本語, 한국어) are in [`docs/ai-install.md`](docs/ai-install.md).
+Copy the prompt below and hand it to your coding agent (Claude Code, Codex, Cursor, Windsurf, OpenCode, …). It already contains the order of operations and the safety rules. Translations of this prompt (简体中文, 繁體中文, 日本語, 한국어) are in [`docs/ai-install.md`](docs/ai-install.md).
 
 ```text
 Install the t3code-prism-ui overlay for T3 Code on this computer.
@@ -216,7 +229,7 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 13 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 19 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
    `--no-companions` only if I explicitly ask for the MIT-only install without the GPL-3.0
    Obsidian Prism assets.
@@ -422,7 +435,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 13 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 19 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 

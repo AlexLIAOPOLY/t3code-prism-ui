@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="測試：16 項通過" />
+  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="測試：19 項通過" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
 </p>
@@ -88,8 +88,21 @@ T3 Code 快速、以本機為優先，也足夠可擴充。但它沒有內建許
 </p>
 <p align="center"><sub>輸入框上的桌寵夥伴：待機動畫、回覆進行中的回饋，可拖曳擺放。</sub></p>
 
+<p align="center">
+  <img src="docs/assets/demo-prism-settings.gif" alt="在設定 → Prism 中切換分類、搜尋與深淺色主題" width="760" />
+</p>
+<p align="center"><sub><b>設定 → Prism</b> —— 即時搜尋、8 大分類篩選、11 種語言，深淺主題自適應。</sub></p>
+
+| 多池用量頁 — 深色 | 多池用量頁 — 淺色 |
+| :---: | :---: |
+| <img src="docs/assets/usage-dark.png" width="410" alt="去識別化的深色主題用量頁" /> | <img src="docs/assets/usage-light.png" width="410" alt="去識別化的淺色主題用量頁" /> |
+
+| 3D 像素舞台（可旋轉） | 框選截圖批注 |
+| :---: | :---: |
+| <img src="docs/assets/demo-pixel-stage.gif" width="320" alt="可旋轉的 3D 像素浮島動圖" /> | <img src="docs/assets/annotate-dark.png" width="460" alt="截圖批注工作台：畫筆、方框、箭頭、文字工具" /> |
+
 <details>
-<summary><b>外觀 → Prism 設定面板（深色 / 淺色）</b></summary>
+<summary><b>設定 → Prism 面板與擴充（深色 / 淺色）</b></summary>
 <p align="center">
   <img src="docs/assets/settings-dark.png" alt="外觀頁中的 Prism 設定，深色主題" width="380" />
   <img src="docs/assets/settings-light.png" alt="外觀頁中的 Prism 設定，淺色主題" width="380" />
@@ -190,7 +203,7 @@ Context 浮層頂部是 Claude Desktop 風格的橫向分段條，下方依序�
 
 1. 先閱讀本儲存庫的 README 和 install.sh。
 2. 檢查前置條件：Node.js 18+、Python 3.9+、T3 Code 桌面應用程式，以及本機已有 t3code-enhancer 原始碼目錄（https://github.com/Barometer-2002/t3code-enhancer ，版本需與已安裝的 T3 Code 相符）。如果還沒安裝 enhancer，先依它的 README 裝好，再回到這裡繼續。
-3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 13 項測試通過。
+3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 19 項測試通過。
 4. 在儲存庫根目錄執行 `./install.sh <t3code-enhancer 原始碼目錄路徑>`。只有我明確要求不要 GPL-3.0 的 Obsidian Prism 資源、只要 MIT 部分時才加 `--no-companions`。
 5. macOS 上安裝腳本會把只監聽回環位址的統計服務（127.0.0.1:18482）註冊為 LaunchAgent；其他系統請在背景執行 `python3 server/prism_stats.py` 或把它加入開機自啟。
 6. 套用覆蓋層前，先確保 T3 Code 已完全結束（包括系統匣圖示），然後在 enhancer 原始碼目錄執行 `node cli.cjs install`（已有安裝則執行 `node cli.cjs repair`），再重新開啟 T3 Code。
@@ -370,7 +383,7 @@ install.sh  一行命令安裝腳本
 ## 開發
 
 ```bash
-node --test test/prism.test.mjs                  # 13 項測試，無需安裝 T3 Code
+node --test test/prism.test.mjs                  # 19 項測試，無需安裝 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安裝腳本選項
 ```
 

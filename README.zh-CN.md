@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="测试：16 项通过" />
+  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="测试：19 项通过" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
 </p>
@@ -44,7 +44,7 @@
 
 **Steam 场景壁纸与 3D 像素舞台** · 设置 → Prism → 壁纸与舞台
 
-点击「导入文件夹」，选择含 `project.json` 的 Wallpaper Engine 项目，通常位于 `steamapps/workshop/content/431960`。支持 MP4、WebM 和散装或 `scene.pkg` 内的基础图层，最多 12 层，支持常见 RGBA、BC1 至 BC3 TEX 纹理。有景深的图层可随指针移动。面板标明可读图层数或「仅预览图」。不执行脚本、原生着色器及粒子特效。媒体只保存在本机 IndexedDB，点「移除」即可删除。
+点击“导入文件夹”，选择含 `project.json` 的 Wallpaper Engine 项目，通常位于 `steamapps/workshop/content/431960`。支持 MP4、WebM 和散装或 `scene.pkg` 内的基础图层，最多 12 层，支持常见 RGBA、BC1 至 BC3 TEX 纹理。有景深的图层可随指针移动。面板标明可读图层数或“仅预览图”。不执行脚本、原生着色器及粒子特效。媒体只保存在本机 IndexedDB，点“移除”即可删除。
 
 浮岛可选大、小两档，拖动或用方向键旋转，双击复位。失焦暂停动效。两项默认关闭。
 
@@ -98,8 +98,21 @@ T3 Code 快速、以本地为先，也足够可扩展。但它没有自带许多
 </p>
 <p align="center"><sub>输入框上的桌宠伙伴：待机动画、回复进行中的反馈，可拖动摆放。</sub></p>
 
+<p align="center">
+  <img src="docs/assets/demo-prism-settings.gif" alt="在设置 → Prism 中切换分类、搜索与深浅色主题" width="760" />
+</p>
+<p align="center"><sub><b>设置 → Prism</b> —— 实时搜索、8 个分类筛选、11 种语言，深浅主题自适应。</sub></p>
+
+| 多池用量页 — 深色 | 多池用量页 — 浅色 |
+| :---: | :---: |
+| <img src="docs/assets/usage-dark.png" width="410" alt="脱敏后的深色主题用量页" /> | <img src="docs/assets/usage-light.png" width="410" alt="脱敏后的浅色主题用量页" /> |
+
+| 3D 像素舞台（可旋转） | 框选截图批注 |
+| :---: | :---: |
+| <img src="docs/assets/demo-pixel-stage.gif" width="320" alt="可旋转的 3D 像素浮岛动图" /> | <img src="docs/assets/annotate-dark.png" width="460" alt="截图批注工作台：画笔、方框、箭头、文字工具" /> |
+
 <details>
-<summary><b>外观 → Prism 设置面板（深色 / 浅色）</b></summary>
+<summary><b>设置 → Prism 面板与扩展（深色 / 浅色）</b></summary>
 <p align="center">
   <img src="docs/assets/settings-dark.png" alt="外观页中的 Prism 设置，深色主题" width="380" />
   <img src="docs/assets/settings-light.png" alt="外观页中的 Prism 设置，浅色主题" width="380" />
@@ -200,7 +213,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 
 1. 先阅读本仓库的 README 和 install.sh。
 2. 检查前置条件：Node.js 18+、Python 3.9+、T3 Code 桌面端，以及本地已有 t3code-enhancer 源码目录（https://github.com/Barometer-2002/t3code-enhancer ，版本需与已安装的 T3 Code 匹配）。如果还没安装 enhancer，先按它的 README 装好，再回到这里继续。
-3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 13 项测试通过。
+3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 19 项测试通过。
 4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不要 GPL-3.0 的 Obsidian Prism 资源、只要 MIT 部分时才加 `--no-companions`。
 5. macOS 上安装脚本会把只监听回环地址的统计服务（127.0.0.1:18482）注册为 LaunchAgent；其它系统请在后台运行 `python3 server/prism_stats.py` 或把它加入开机自启。
 6. 应用覆盖层前，先确保 T3 Code 已彻底退出（包括托盘图标），然后在 enhancer 源码目录运行 `node cli.cjs install`（已有安装则运行 `node cli.cjs repair`），再重新打开 T3 Code。
@@ -380,7 +393,7 @@ install.sh  一条命令安装脚本
 ## 开发
 
 ```bash
-node --test test/prism.test.mjs                  # 13 项测试，无需安装 T3 Code
+node --test test/prism.test.mjs                  # 19 项测试，无需安装 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 ```
 

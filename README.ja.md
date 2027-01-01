@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="テスト: 16 件成功" />
+  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="テスト: 19 件成功" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
 </p>
@@ -88,8 +88,21 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 </p>
 <p align="center"><sub>コンポーザー上のコンパニオン：待機中のアニメーション、応答中のリアクション、ドラッグで位置を変更。</sub></p>
 
+<p align="center">
+  <img src="docs/assets/demo-prism-settings.gif" alt="設定 → Prism でカテゴリ絞り込み、検索、ライト/ダーク切替" width="760" />
+</p>
+<p align="center"><sub><b>設定 → Prism</b> — リアルタイム検索、8 カテゴリ絞り込み、11 言語対応（ダーク / ライト両対応）。</sub></p>
+
+| マルチプール使用量 — ダーク | マルチプール使用量 — ライト |
+| :---: | :---: |
+| <img src="docs/assets/usage-dark.png" width="410" alt="匿名化済みのダークテーマ使用量ページ" /> | <img src="docs/assets/usage-light.png" width="410" alt="匿名化済みのライトテーマ使用量ページ" /> |
+
+| 3D ピクセルステージ（回転） | スクリーンショット注釈スタジオ |
+| :---: | :---: |
+| <img src="docs/assets/demo-pixel-stage.gif" width="320" alt="回転する 3D ボクセル浮島の GIF" /> | <img src="docs/assets/annotate-dark.png" width="460" alt="ペン・枠・矢印・テキスト対応の注釈スタジオ" /> |
+
 <details>
-<summary><b>外観 → Prism 設定パネル（ダーク / ライト）</b></summary>
+<summary><b>設定 → Prism パネルと拡張（ダーク / ライト）</b></summary>
 <p align="center">
   <img src="docs/assets/settings-dark.png" alt="外観ページの Prism 設定、ダークテーマ" width="380" />
   <img src="docs/assets/settings-light.png" alt="外観ページの Prism 設定、ライトテーマ" width="380" />
@@ -181,7 +194,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 <a id="ai-install"></a>
 ### 方法 A — AI アシスタントにインストールさせる（推奨）
 
-下のプロンプトをコーディングエージェント（Claude Code、Codex、Cursor、Windsurf、Zhanlu など）に貼り付けてください。実行順序と安全ルールはすでに含まれています。他言語版（简体中文、繁體中文、English、한국어）は [`docs/ai-install.md`](docs/ai-install.md) にあります。
+下のプロンプトをコーディングエージェント（Claude Code、Codex、Cursor、Windsurf、OpenCode など）に貼り付けてください。実行順序と安全ルールはすでに含まれています。他言語版（简体中文、繁體中文、English、한국어）は [`docs/ai-install.md`](docs/ai-install.md) にあります。
 
 ```text
 このコンピューターに T3 Code 向けの t3code-prism-ui オーバーレイをインストールしてください。
@@ -190,7 +203,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 
 1. まずこのリポジトリの README と install.sh を読んでください。
 2. 前提条件を確認：Node.js 18+、Python 3.9+、T3 Code デスクトップアプリ、ローカルの t3code-enhancer ソースディレクトリ（https://github.com/Barometer-2002/t3code-enhancer 、インストール済みの T3 Code と一致するリリース）。enhancer が未導入なら、その README に従って先にインストールし、その後ここへ戻ってください。
-3. このリポジトリで `node --test test/prism.test.mjs` を実行し、13 件のテストがすべて成功することを確認してください。
+3. このリポジトリで `node --test test/prism.test.mjs` を実行し、19 件のテストがすべて成功することを確認してください。
 4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。GPL-3.0 の Obsidian Prism 資産を除き MIT 部分だけを入れるよう私が明示した場合に限り `--no-companions` を付けてください。
 5. macOS ではインストーラーがループバック限定の統計サービス（127.0.0.1:18482）を LaunchAgent として登録します。それ以外の OS では `python3 server/prism_stats.py` をバックグラウンドで起動するか、自動起動に追加してください。
 6. オーバーレイを適用するには、T3 Code が完全に終了していること（トレイアイコンを含む）を確認し、enhancer ソースディレクトリで `node cli.cjs install`（既存インストールなら `node cli.cjs repair`）を実行してから T3 Code を起動し直してください。
@@ -370,7 +383,7 @@ install.sh  ワンコマンドインストーラー
 ## 開発
 
 ```bash
-node --test test/prism.test.mjs                  # 13 件のテスト、T3 Code 不要
+node --test test/prism.test.mjs                  # 19 件のテスト、T3 Code 不要
 node scripts/install-overlay.mjs --help          # インストーラーのオプション
 ```
 
