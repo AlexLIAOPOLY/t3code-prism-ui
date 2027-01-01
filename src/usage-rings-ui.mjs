@@ -1,3 +1,4 @@
+// 2027-01-01 · Independent T3 Code adaptation with Obsidian Prism by RMvdesi (GPL-3.0-only). See vendor/obsidian-prism/NOTICE.
 /**
  * Pure ES Module Runtime for T3 Code Usage Rings & Composer Enhancements.
  * Contains ZERO minified host variable names for cross-version resilience.
@@ -2251,6 +2252,7 @@ function t3EnsureEnhancerStyles() {
     .t3e-ctxwin-muted, .t3e-ctxwin-tok, .t3e-ctxwin-entry { color: var(--t3e-ctxwin-secondary); }
     .t3e-ctxwin-bar { display: flex; height: 5px; overflow: hidden; border-radius: 6px; background: color-mix(in srgb,var(--foreground) 9%,transparent); }
     .t3e-ctxwin-bar span { flex: none; }
+    .t3e-ctxwin-bar span + span { box-shadow:inset 1px 0 color-mix(in srgb,var(--background) 60%,transparent) }
     .t3e-ctxwin-row { display: grid; grid-template-columns: 8px minmax(0,1fr) minmax(0,max-content) 3.8em; gap: 9px; align-items: center; min-height: 22px; }
     .t3e-ctxwin-row[data-key="free"] { margin-top: 13px; }
     .t3e-ctxwin-row > :nth-child(2) { overflow-wrap: anywhere; }
@@ -2356,7 +2358,7 @@ function t3SliceColor(base) {
 }
 // Hue steps from the theme accent keep categories distinct inside any theme.
 const T3_CTX_HUES = { messages:0, rules:140, systemTools:-80, skills:90, mcp:50,
-  input:0, new:0, cached:-80, output:140, reasoning:50, used:0 };
+  input:0, new:0, cached:-80, output:140, reasoning:50, used:0, systemPrompt:32, mcpInstructions:-120, subagents:175, other:210 };
 export function t3ThemeColor(key,fallback,relative = Boolean(globalThis.CSS?.supports?.("color","oklch(from red l c calc(h + 1))"))) {
   if (relative && key in T3_CTX_HUES)
     return "oklch(from var(--app-theme-accent, var(--primary)) clamp(0.55, l, 0.75) max(c, 0.11) calc(h + " + T3_CTX_HUES[key] + "))";
@@ -2375,7 +2377,7 @@ const T3_CTX_CATEGORIES = [
   ["cached","Cached input","缓存输入","#14a78b"], ["output","Output","输出","#e47c31"],
   ["reasoning","Reasoning","推理","#cc6c99"],
   ["used","Context in use","上下文占用","#3686dc"], ["other","Other context","其他上下文","#8592a8"],
-  ["reserve","Above threshold","阈值以上空间"], ["free","Free space","剩余空间","var(--border)"],
+  ["reserve","Above threshold","阈值以上空间","#dd9235"], ["free","Free space","剩余空间","var(--border)"],
 ].map(([key,label,labelZh,color = "var(--muted-foreground)"]) => ({
   key,label,labelZh,color: t3ThemeColor(key,color),
   deferred: key.endsWith("Deferred"),
@@ -2665,7 +2667,14 @@ export function t3ContextBreakdownFrom(input = {}) {
     const spare = !unknown && maxTokens ? maxTokens - usedTokens : null;
     const reserveTokens = spare !== null && threshold ? Math.min(spare,maxTokens - threshold) : 0;
     const remainingTokens = spare === null ? null : spare - reserveTokens;
-    const { slices,deferred } = t3MeasuredSlices(reading,usedTokens,maxTokens,reserveTokens,remainingTokens);
+    let composition = reading;
+    if (reading && !composition?.contextBreakdown && !reading.lastInputTokens && !reading.inputTokens) {
+      const split = [usage,...turnReports].find(r => r && matches(r) && fresh(r) &&
+        r.usedTokens === realUsed && (!r.maxTokens || r.maxTokens === maxTokens) &&
+        (r.lastInputTokens || r.inputTokens) && t3ParseTimestamp(r.updatedAt) === t3ParseTimestamp(reading.updatedAt));
+      if (split) composition = split;
+    }
+    const { slices,deferred } = t3MeasuredSlices(composition,usedTokens,maxTokens,reserveTokens,remainingTokens);
     const groups = input.includeActivity ? t3ContextActivity(liveItems) : [];
 
     // Never pair a last-call numerator with a cumulative denominator, and reject clamped ACP reports.
@@ -3805,7 +3814,8 @@ export function createUsageRingsRuntime(host) {
       // The lower disclosure lists distinct items. The upper fallback counts events.
       const byKey = new Map(exactRows.map(row => [row.key,row]));
       const groupFor = new Map(groups.map(group => [group.key,group]));
-      const overview = ["messages","rules","systemTools","skills","mcp","systemPrompt",
+      const measuredParts = ["used","input","new","cached","output","reasoning"].filter(key => byKey.has(key));
+      const overview = [...measuredParts,"messages","rules","systemTools","skills","mcp","systemPrompt",
         "mcpInstructions","subagents","other","reserve","free","mcpDeferred","systemDeferred"]
         .map(key => byKey.get(key) ?? T3_CTX_CATEGORIES.find(c => c.key === key))
         .filter(row => !["other","reserve"].includes(row.key) || byKey.has(row.key));
@@ -3869,14 +3879,10 @@ export function createUsageRingsRuntime(host) {
             ] }),
             maxT && !b.unknown ? jsx("div", { className:"t3e-ctxwin-bar", role:"meter",
               "aria-label":exact, "aria-valuemin":0, "aria-valuemax":maxT, "aria-valuenow":usedTokens,
-              // Token composition (cached/new/output) is not a category: reusing its colors
-              // would read as "System tools" or "Messages" in the legend below.
-              children:(slices.some(s => ["new","cached","input","output","reasoning","used"].includes(s.key))
-                ? [{ key:"used", pct:100 * usedTokens / maxT, color:"color-mix(in srgb,var(--foreground) 45%,transparent)",
-                     title:exact }]
-                : slices.filter(s => s.key !== "free" && s.key !== "reserve" && s.tokens > 0)
-                    .map(s => ({ key:s.key, pct:s.pct, color:s.color, title:caption(s) }))
-              ).map(s => jsx("span", { title:s.title, style:{ width:s.pct+"%",backgroundColor:s.color } },s.key)) }) : null,
+              children:slices.filter(s => s.key !== "free" && s.tokens > 0)
+                .map(s => jsx("span", { "data-segment":s.key, title:caption(s), style:{
+                  width:s.pct+"%", backgroundColor:s.color
+                } },s.key)) }) : null,
           ] }),
           jsx("div", { className:"t3e-ctxwin-list",
             children:overview.map(s => {
@@ -7777,14 +7783,35 @@ export function t3StartLanding(win = globalThis.window) {
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
   const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
-  const poke = () => {
-    lastInput = Date.now(); jumpUntil = Date.now()+550;
-    if (settings.petTalk) {
-      refresh();
-      const lines = t3PetLines(stats,settings,zh());
-      bubble.textContent = lines[sayIndex++ % lines.length];
-      sayUntil = Date.now()+3500;
+  let nextSpeech = 0, lastActor = null, wasBusy = false;
+  const say = (actor, now, working) => {
+    if (!settings.petTalk) return;
+    const lines = t3PetLines(stats,settings,zh(),new Date(now));
+    lines.push(t("Stretch your shoulders?", "伸伸肩膀吧～"), t("Water break!", "喝口水再继续吧。"));
+    bubble.textContent = working && sayIndex % 3 === 0 ? t("I'm on watch.", "我在这儿盯着呢。") : lines[sayIndex % lines.length];
+    sayIndex++;
+    lastActor = actor;
+    sayUntil = now + 4800;
+    nextSpeech = now + 28000 + Math.floor(Math.random()*12000);
+  };
+  const updateSpeech = (actor, working) => {
+    const now = Date.now();
+    if (!settings.petTalk || !actor) {
+      bubble.hidden = true; nextSpeech = sayUntil = 0; lastActor = null;
+      return;
     }
+    if (!nextSpeech) nextSpeech = now + 4000;
+    if (now >= nextSpeech || (wasBusy && !working && now > sayUntil + 8000)) say(actor,now,working);
+    wasBusy = working;
+    bubble.hidden = now >= sayUntil;
+    if (bubble.hidden) return;
+    const r = (lastActor?.isConnected ? lastActor : actor).getBoundingClientRect();
+    bubble.style.left = Math.round(Math.max(8,Math.min(win.innerWidth - bubble.offsetWidth - 8, r.left + r.width/2 - bubble.offsetWidth/2)))+"px";
+    bubble.style.top = Math.round(Math.max(8,r.top - bubble.offsetHeight - 8))+"px";
+  };
+  const poke = () => {
+    lastInput = Date.now(); jumpUntil = lastInput+550;
+    if (settings.petTalk) { refresh(); say(pet,lastInput,false); }
     tick();
   };
   pet.addEventListener("pointerdown",e => { drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId); });
@@ -7897,7 +7924,14 @@ export function t3StartLanding(win = globalThis.window) {
     const winter = Boolean(doc.documentElement.dataset.themeId?.includes("xmas") || /xmas|winter|snow/i.test(doc.documentElement.className) || trim.textContent.length > 0 || [11,0,1].includes(new Date().getMonth()));
     const state = { mascot:settings.companions, streaming:working, winter, camp:"claude",
       reducedMotion:!settings.petMotion || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) };
-    if (!rigHost) { rigHost = el("div","t3e-rig"); doc.body.append(rigHost); }
+    if (!rigHost) {
+      rigHost = el("div","t3e-rig");
+      rigHost.addEventListener("click", e => {
+        const actor = e.target.closest?.(".ag-v2-mascot-actor");
+        if (actor && settings.petTalk) { say(actor,Date.now(),false); updateSpeech(actor,false); }
+      },true);
+      doc.body.append(rigHost);
+    }
     Object.assign(rigHost.style,{ left:Math.round(shell.left)+"px", width:Math.round(shell.width)+"px", top:Math.round(stack.top-84+2)+"px" });
     rigHost.hidden = false;
     if (!rig) { rig = rigModule.mountDualMascotStage(rigHost,state); rigSpec = JSON.stringify(state); }
@@ -8265,7 +8299,7 @@ export function t3StartLanding(win = globalThis.window) {
       drawPrefs();
       const blocked = doc.hidden || [...doc.querySelectorAll('[role="alertdialog"],[role="dialog"][aria-modal="true"]:not([data-slot="popover-popup"])')].some(visible);
       const form = doc.querySelector("[data-chat-composer-form]");
-      const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
+      const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form?.querySelector('[data-slot="composer-shell"]') ?? form);
       const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
       const title = doc.querySelector(".t3e-nc-hero-title");
       const heroWrap = title?.closest?.(".t3e-nc-hero");
@@ -8303,13 +8337,15 @@ export function t3StartLanding(win = globalThis.window) {
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
       if (showPet && useRig()) {
-        pet.hidden = true; bubble.hidden = true;
-        showRig(stack,shell,Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]')));
+        pet.hidden = true;
+        const busy = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
+        showRig(stack,shell,busy);
+        updateSpeech(rigHost.querySelector(".ag-v2-mascot-actor"),busy);
         return;
       }
       if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
       pet.hidden = !showPet;
-      if (!showPet) { bubble.hidden = true; return; }
+      if (!showPet) { updateSpeech(null,false); return; }
       const scale = { s:3, m:4, l:5 }[settings.petSize], w = 12*scale, h = 7*scale;
       if (pet.dataset.kind !== settings.petKind) { pet.innerHTML = t3PetSvg(settings.petKind); pet.dataset.kind = settings.petKind; }
       pet.setAttribute("aria-label",settings.petName || t("Desk pet","桌宠"));
@@ -8320,7 +8356,7 @@ export function t3StartLanding(win = globalThis.window) {
         : shell.right - w - 28)+"px", top:Math.round(stack.top - h + 1)+"px" });
       pet.toggleAttribute("data-motion",settings.petMotion);
       const now = Date.now();
-      const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
+      const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
       const state = now < jumpUntil ? "jump" : working ? "work" : now - lastInput > 120000 ? "sleep" : "idle";
       if (pet.dataset.state !== state) pet.dataset.state = state;
       if (!settings.petMotion || state === "sleep") walk = 0;
@@ -8329,12 +8365,7 @@ export function t3StartLanding(win = globalThis.window) {
       if (settings.petPos >= 0 || drag) walk = 0;
       pet.style.transition = drag ? "none" : "";
       pet.style.transform = "translateX("+walk+"px)";
-      bubble.hidden = now >= sayUntil;
-      if (!bubble.hidden) {
-        const r = pet.getBoundingClientRect();
-        bubble.style.left = Math.round(Math.max(8,Math.min(win.innerWidth - bubble.offsetWidth - 8, r.left + r.width/2 - bubble.offsetWidth/2)))+"px";
-        bubble.style.top = Math.round(r.top - bubble.offsetHeight - 8)+"px";
-      }
+      updateSpeech(pet,working);
     } catch { card.hidden = pet.hidden = bubble.hidden = true; }
   };
 
@@ -8539,14 +8570,14 @@ export function t3ExtraCss(s) {
   if (size) css.push(`${msg},${msg} p,${msg} li,[data-chat-composer-form] [contenteditable]{font-size:${size}!important}`);
   if (s.ligatures) css.push(`pre,code{font-variant-ligatures:contextual common-ligatures!important}`);
   if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
-  if (s.rim) css.push(`[data-slot="composer-shell"]{position:relative}`);
+  if (s.rim) css.push(`[data-slot="composer-shell"],.t3e-card[data-ag-cs-prism-box]{position:relative}`);
   if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
   // With contained long code the header already sits above the scrolling box.
   if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
   if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
   if (s.codexFlow) css.push(`[data-timeline-row-kind="work"] .border,[data-timeline-row-kind="working"] .border{border-color:color-mix(in srgb,var(--border) 35%,transparent)!important;background:transparent!important}[data-timeline-row-kind="work"]{padding-top:2px!important;padding-bottom:2px!important}`);
-  if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
+  if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .4s cubic-bezier(.2,.7,.2,1)}@keyframes t3e-fade{from{opacity:.16;translate:0 5px}to{opacity:1;translate:0 0}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
   if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
   const uiF = t3CleanFont(s.uiFontCustom) || T3_CHAT_FONTS[s.uiFont] || "";
@@ -8569,12 +8600,12 @@ export function t3ExtraCss(s) {
   if (s.composerRestyle) css.push(`[data-slot="composer-shell"]{background:color-mix(in srgb,var(--card,var(--background)) 82%,transparent)!important;backdrop-filter:blur(22px) saturate(165%)!important;border:1px solid color-mix(in srgb,var(--foreground) 14%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.16)!important}`);
   if (s.sidebarRestyle) css.push(`[data-sidebar="sidebar"],aside[data-slot="sidebar"]{background:color-mix(in srgb,var(--sidebar,var(--card,var(--background))) 84%,transparent)!important;backdrop-filter:blur(20px) saturate(150%)!important;border-right:1px solid color-mix(in srgb,var(--border) 78%,transparent)!important}`);
   if (s.sidebarNavFold) css.push(`[data-sidebar="content"] [data-thread-item]{margin-top:0!important;margin-bottom:0!important}[data-sidebar="header"]{padding-top:6px!important;padding-bottom:6px!important}`);
-  if (s.sidePanelVerticalTabs) css.push(`[data-slot="tabs-list"],[data-right-panel-tabs]{flex-direction:column!important;align-items:stretch!important;width:auto!important}`);
+  if (s.sidePanelVerticalTabs) css.push(`[data-right-panel-tab-list]{flex-direction:column!important;align-items:stretch!important;width:auto!important;height:auto!important;overflow:visible!important}[data-right-panel-tab-list] > div{flex-direction:column!important;align-items:stretch!important;width:auto!important;height:auto!important}[data-right-panel-tab-list] [data-active-tab]{max-width:none!important;width:auto!important;justify-content:flex-start!important}[data-right-panel-tab-list] .t3e-new-tab-add{position:static!important;flex:none!important}`);
   if (s.permissionIconTone === "duotone") css.push(`.t3e-perm-btn svg,[data-chat-composer-form] button[aria-label*="access" i] svg{color:var(--primary)!important;fill:color-mix(in srgb,var(--primary) 22%,transparent)!important}`);
   if (s.placeholderStyle === "studio") css.push(`[data-chat-composer-form] [contenteditable][data-empty="true"]::before,[data-chat-composer-form] [data-placeholder]::before{font-style:italic!important;letter-spacing:.015em!important;opacity:.7!important}`);
   const amb = Math.max(0, Math.min(100, Number.isFinite(s.ambientIntensity) ? s.ambientIntensity : 100)) / 100;
   if (amb !== 1 || s.auroraOrb === "on" || s.glow !== "off" || s.darkAura !== "off") {
-    css.push(`:root{--t3e-amb:${amb}}.t3e-aurora-orb{opacity:${(0.38 * amb).toFixed(3)}!important}.t3e-glow{opacity:${Math.max(0.05, amb).toFixed(2)}}`);
+    css.push(`:root{--t3e-amb:${amb}}.t3e-aurora-orb{opacity:${(0.64 * amb).toFixed(3)}!important}`);
   }
   // The picture sits above the theme's own art with adjustable transparency and
   // never takes clicks, so theme decorations stay visible around it.
@@ -8678,8 +8709,17 @@ html:not(.dark){
  --ag-prism-shadow-popover:0 20px 48px rgba(15,23,42,.16);
  --ag-borealis-island-shadow:0 20px 48px rgba(15,23,42,.14);
 }
-.t3e-glow{position:fixed;pointer-events:none;z-index:5;opacity:.82;-webkit-mask-image:radial-gradient(52% 62% at 50% 72%,#000 58%,transparent 100%);mask-image:radial-gradient(52% 62% at 50% 72%,#000 58%,transparent 100%)}
-html.dark .t3e-glow{mix-blend-mode:screen;opacity:.96}
+.t3e-glow,.t3e-glow-edge{position:fixed;pointer-events:none;z-index:5}
+.t3e-glow{mask-image:radial-gradient(51% 72% at 50% 70%,#000 58%,transparent),linear-gradient(transparent,#000 24%,#000 94%,transparent);mask-composite:intersect}
+html.dark .t3e-glow{mix-blend-mode:screen}
+.t3e-glow-edge[data-live][data-flow]::before{content:"";position:absolute;inset:-2px;padding:2px;border-radius:inherit;background:linear-gradient(110deg,transparent 18%,var(--halo) 36%,#51d5ff 48%,#bd8aff 58%,transparent 76%) 100% 0/240% 100%;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:t3e-orbit 2.8s linear infinite}
+@keyframes t3e-orbit{to{background-position:-70% 0}}
+html[data-ag-cs-motion="ultra"] .t3e-ctx-speed-dot{animation:t3e-live-beat 1.7s ease-out infinite}
+@keyframes t3e-live-beat{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--app-theme-accent,var(--primary)) 75%,transparent)}70%,to{box-shadow:0 0 0 6px transparent}}
+@media(prefers-reduced-motion:reduce){html:not([data-ag-cs-ignore-rm="1"]) :is(.t3e-ctx-speed-dot,.t3e-aurora-orb,[data-message-role="assistant"] :is(p,li,pre,table)){animation:none!important}}
+.t3e-glow-edge{--halo:color-mix(in oklab,var(--app-theme-accent,var(--primary,#5986ef)) 65%,#7584ff);
+box-shadow:0 0 0 1px color-mix(in srgb,var(--halo) 72%,transparent),0 0 14px 2px color-mix(in srgb,var(--halo) 46%,transparent),0 5px 35px 5px color-mix(in srgb,var(--halo) 26%,transparent)}
+@media(prefers-reduced-motion:no-preference){.t3e-glow-edge[data-flow]{transition:opacity .22s ease}}
 .t3e-crystal-bar{position:fixed;pointer-events:none;z-index:8;border-radius:999px;opacity:.96;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .t3e-crystal-bar[hidden]{display:none}
 .t3e-shader-world,.t3e-shader-atmo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482990}
@@ -8703,7 +8743,7 @@ html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-s
 .t3e-tavern-slots button,.t3e-tavern-bar>.t3e-tv-act{flex:1;min-width:0;font:600 10.5px var(--font-sans,inherit);padding:3px 5px;border-radius:7px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--background) 42%,transparent);color:var(--muted-foreground);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t3e-tavern-slots button[aria-pressed="true"]{color:var(--foreground);border-color:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 72%,transparent);background:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 22%,transparent)}
 .t3e-tavern-bar>.t3e-tv-act{flex:none;padding:3px 7px}
-.ag-cs-prism-rim-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;margin:0!important;padding:0!important;border:0!important}
+.ag-cs-prism-rim-cv{filter:saturate(1.45) drop-shadow(0 0 3px var(--ag-wp-prism-2,var(--primary)));position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;margin:0!important;padding:0!important;border:0!important}
 .ag-cs-smooth-caret{position:absolute;inset:0 auto auto 0;width:2px;height:20px;border-radius:1px;contain:layout style;will-change:transform,opacity;background:var(--primary);box-shadow:0 0 6px color-mix(in srgb,var(--primary) 55%,#0000);pointer-events:none;z-index:12;opacity:0;visibility:hidden;transition:transform 55ms ease,opacity 70ms ease}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"]{opacity:1;visibility:visible;animation:t3e-caret 1.05s step-end infinite}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"][data-ag-cs-caret-typing="1"]{animation:none}
@@ -8773,7 +8813,8 @@ html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,c
 .t3e-rim-canvas[hidden]{display:none}
 .t3e-ripple-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 .t3e-ripple-canvas[hidden]{display:none}
-.t3e-ctx-guard{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--font-sans,inherit);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 88%,#f59e0b 12%);color:var(--foreground);backdrop-filter:blur(12px);pointer-events:none}
+.t3e-ctx-guard{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--font-sans,inherit);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 88%,#f59e0b 12%);color:var(--foreground);backdrop-filter:blur(12px);pointer-events:auto;cursor:pointer;font-family:inherit;line-height:1.35}
+.t3e-ctx-guard:hover{filter:brightness(1.06)}
 .t3e-ctx-guard[data-high="1"]{border-color:color-mix(in srgb,#ef4444 65%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 86%,#ef4444 14%)}
 .t3e-ctx-guard[hidden]{display:none}
 .t3e-enhance-preset{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--card,var(--background)) 86%,transparent);backdrop-filter:blur(12px)}
@@ -8831,9 +8872,19 @@ html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,c
 .t3e-lfv-body[data-wrap="1"] .t3e-lfv-row{white-space:pre-wrap;height:auto;min-height:20px;overflow-wrap:anywhere}
 .t3e-lfv-ln{flex:none;width:48px;text-align:right;color:var(--muted-foreground);user-select:none;opacity:.7}
 .t3e-lfv-row[data-hit="1"]{background:color-mix(in srgb,var(--primary) 16%,transparent)}
-.t3e-aurora-orb{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.48;background:radial-gradient(52vw 38vw at 82% 18%,color-mix(in srgb,var(--primary) 42%,transparent),transparent 70%),radial-gradient(46vw 32vw at 16% 84%,color-mix(in srgb,var(--app-theme-accent,var(--primary)) 30%,transparent),transparent 72%);animation:t3e-orb 16s ease-in-out infinite alternate}
+.t3e-lfv-code{min-width:0;flex:1}
+.t3e-lfv-row .ag-dt-kw{color:#7c3aed}
+.t3e-lfv-row .ag-dt-str{color:#15803d}
+.t3e-lfv-row .ag-dt-num{color:#b45309}
+.t3e-lfv-row .ag-dt-cmt{color:var(--muted-foreground);font-style:italic}
+.t3e-lfv-row .ag-dt-fn{color:#2563eb}
+html.dark .t3e-lfv-row .ag-dt-kw{color:#c4b5fd}
+html.dark .t3e-lfv-row .ag-dt-str{color:#86efac}
+html.dark .t3e-lfv-row .ag-dt-num{color:#fbbf24}
+html.dark .t3e-lfv-row .ag-dt-fn{color:#93c5fd}
+.t3e-aurora-orb{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.48;background:radial-gradient(52vw 38vw at 82% 18%,color-mix(in srgb,color-mix(in oklab,var(--app-theme-accent,var(--primary)) 56%,#9773ff) 46%,transparent),transparent 70%),radial-gradient(46vw 32vw at 16% 84%,color-mix(in srgb,color-mix(in oklab,var(--app-theme-accent,var(--primary)) 55%,#1dcadd) 38%,transparent),transparent 72%);animation:t3e-orb 10s ease-in-out infinite alternate}
 html.dark .t3e-aurora-orb{mix-blend-mode:screen}
-@keyframes t3e-orb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2%,2%,0) scale(1.06)}}
+@keyframes t3e-orb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-4%,4%,0) scale(1.12)}}
 .t3e-aurora-orb[data-paused="1"]{animation-play-state:paused}
 .t3e-ctx-menu{position:fixed;z-index:2147482900;min-width:168px;display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--app-theme-border,var(--border));border-radius:10px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 96%,transparent);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(12px);box-shadow:0 12px 36px #0004}
 .t3e-ctx-menu[hidden]{display:none}
@@ -9241,14 +9292,15 @@ export function t3StartExtras(win = globalThis.window) {
   const button = (label,pressed,onClick) => { const b = el("button","",label); b.type = "button"; b.setAttribute("aria-pressed",String(pressed)); b.addEventListener("click",onClick); return b; };
 
   // Real Obsidian Prism WebGL2 Horizon Aura driven by conv-aura optical phase state machine.
-  let canvas = null, glow = null, frame = 0, drawnAt = 0, box = null, glowFrames = 0;
+  let canvas = null, edge = null, glow = null, frame = 0, drawnAt = 0, box = null, glowFrames = 0;
   let auraPhase = "idle", auraPhaseAt = 0, auraWasWorking = false;
   const auraOptOut = {};
-  const dropGlow = () => { win.cancelAnimationFrame?.(frame); frame = 0; try { glow?.dispose?.(); } catch {} canvas?.remove(); canvas = glow = null; box = null; glowFrames = 0; };
+  const dropGlow = () => { win.cancelAnimationFrame?.(frame); frame = 0; try { glow?.dispose?.(); } catch {} canvas?.remove(); edge?.remove(); canvas = glow = edge = null; box = null; glowFrames = drawnAt = 0; auraPhase = "idle"; auraWasWorking = false; };
   const paint = now => {
     frame = 0;
     if (!glow || !box) return;
-    if (!doc.hidden && now - drawnAt >= 20) {
+    if (doc.hidden) return;
+    if (!drawnAt || now - drawnAt >= (box.working ? 32 : box.focused ? 48 : 100)) {
       drawnAt = now;
       const dark = doc.documentElement.classList.contains("dark");
       const rm = still();
@@ -9259,7 +9311,8 @@ export function t3StartExtras(win = globalThis.window) {
         ? convMod.computeConvAuraOptics(auraPhase, auraPhaseAt, now, dark, auraWasWorking, auraOptOut, daKey)
         : { strength: box.working ? 0.85 : 0.56, reach: 0.58, prism: 0.72, surge: box.working ? 0.3 : 0.04, speed: box.working ? 1.45 : 0.65, semantic: "none" };
       const auraLv = { off:0, subtle:0.52, medium:0.78, full:1 }[s.darkAura] || 0;
-      const strength = Math.min(1, Math.max(s.glow !== "off" ? opt.strength : 0, auraLv * (0.72 + 0.28 * opt.strength)) * Math.max(0.2, amb));
+      // The upstream renderer multiplies strength by ambientIntensity itself.
+      const strength = Math.min(1, Math.max(box.level, opt.strength * (0.78 + auraLv * 0.42)));
       const spec = s.darkAuraStyle === "prism"
         ? (s.accentTone === "follow" ? "default" : s.accentTone)
         : (s.darkAuraStyle === "classic" ? (s.accentTone === "follow" ? "default" : s.accentTone) : s.darkAuraStyle);
@@ -9283,7 +9336,7 @@ export function t3StartExtras(win = globalThis.window) {
     }
     frame = win.requestAnimationFrame(paint);
   };
-  const showGlow = (rect, working) => {
+  const showGlow = (shell, rect, working) => {
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     if (!core?.mountBrandHorizonGlow) return;
     const now = win.performance?.now?.() || Date.now();
@@ -9292,8 +9345,16 @@ export function t3StartExtras(win = globalThis.window) {
     else if (!working && auraWasWorking) { auraPhase = "long-task-complete"; auraPhaseAt = now; }
     else if (!working && auraPhase === "long-task-complete" && now - auraPhaseAt > 1250) { auraPhase = "idle"; auraPhaseAt = now; }
     auraWasWorking = working;
-    const width = Math.round(rect.width + 480), height = 300;
+    const focused = shell.matches(":focus-within");
+    const active = s.glow === "always" || (s.glow === "running" && working);
+    const baseLevel = { off:0, subtle:0.45, medium:0.68, full:0.85 }[s.darkAura] || 0;
+    const level = Math.min(1, Math.max(baseLevel, active ? 0.62 : 0) + (working ? 0.33 : focused ? 0.2 : 0));
+    const pad = Math.min(144,Math.round(rect.width * 0.23));
+    const width = Math.round(rect.width) + 2*pad, height = Math.round(Math.max(180,Math.min(360,win.innerHeight*0.32)));
+    const bottom = Math.min(24,Math.max(0,win.innerHeight - rect.bottom));
+    const radius = Math.min(rect.height/2,rect.width/2,parseFloat(win.getComputedStyle(shell,"::before").borderTopLeftRadius) || parseFloat(win.getComputedStyle(shell).borderTopLeftRadius) || 0);
     if (!canvas) {
+      edge = el("div","t3e-glow-edge"); edge.setAttribute("aria-hidden","true"); doc.body.append(edge);
       canvas = el("canvas","t3e-glow"); canvas.setAttribute("aria-hidden","true"); doc.body.append(canvas);
       glow = core.mountBrandHorizonGlow(canvas, { prefer2D: false, width, height });
       if (!glow || glow.mode === "none") {
@@ -9303,9 +9364,23 @@ export function t3StartExtras(win = globalThis.window) {
       canvas.dataset.backend = glow?.mode || "none";
       canvas.dataset.frames = "0";
     }
-    Object.assign(canvas.style, { left:Math.round(rect.left - 240)+"px", top:Math.round(rect.bottom - height*0.68)+"px", width:width+"px", height:height+"px" });
-    if (box?.width !== width) { canvas.width = width; canvas.height = height; glow?.resize?.(width, height); }
-    box = { width, working };
+    const rm = still();
+    edge.toggleAttribute("data-flow",!rm && s.motion === "full");
+    edge.toggleAttribute("data-live",working);
+    Object.assign(edge.style, { left:rect.left+"px", top:rect.top+"px", width:rect.width+"px", height:rect.height+"px",
+      borderRadius:radius+"px", opacity:String(level * s.ambientIntensity / 100) });
+    // Keep the entire horizon in view and cut the rounded editor out of the
+    // canvas so neither its text nor its controls are tinted by the shader.
+    const x = pad, y = height - bottom - rect.height, r = radius, right = x + rect.width, end = height - bottom;
+    const cutout = `M${x+r} ${y} H${right-r} Q${right} ${y} ${right} ${y+r} V${end-r} Q${right} ${end} ${right-r} ${end} H${x+r} Q${x} ${end} ${x} ${end-r} V${y+r} Q${x} ${y} ${x+r} ${y} Z`;
+    Object.assign(canvas.style, { left:(rect.left-pad)+"px", top:(rect.bottom-end)+"px", width:width+"px", height:height+"px",
+      clipPath:`path(evenodd, "M0 0 H${width} V${height} H0 Z ${cutout}")` });
+    const resized = box?.width !== width || box?.height !== height;
+    if (resized) glow?.resize?.(width, height);
+    const key = [working, focused, level, s.ambientIntensity, s.darkAuraStyle, s.accentTone, doc.documentElement.classList.contains("dark")].join("/");
+    if (rm && box?.rm && box.key === key && !resized) return;
+    box = { width, height, working, focused, level, key, rm };
+    if (rm || resized) drawnAt = 0;
     if (!frame) frame = win.requestAnimationFrame(paint);
   };
 
@@ -9495,7 +9570,8 @@ export function t3StartExtras(win = globalThis.window) {
     setIf("data-ag-cs-accent", s.accentTone || "follow");
     setIf("data-ag-cs-palette", s.palette === "warm" || s.palette === "terracotta" ? "warm" : "obsidian");
     setIf("data-ag-cs-light-preset", s.palette === "alabaster" || s.palette === "terracottaDay" ? "alabaster" : "crystal");
-    setIf("data-ag-cs-ignore-rm", s.ignoreReducedMotion ? "1" : "0");
+    if (typeof t3PrismReducedMotionGuard !== "undefined") t3PrismReducedMotionGuard.applyIgnoreReducedMotion(s.ignoreReducedMotion,doc,win);
+    else setIf("data-ag-cs-ignore-rm", s.ignoreReducedMotion ? "1" : "0");
     if (s.rim && s.accentTone === "follow") {
       const oc = typeof t3PrismOpticsColor !== "undefined" ? t3PrismOpticsColor : globalThis.__agPrismWpOpticsColor;
       const mix = oc?.mixRgb || lerpRgb;
@@ -9524,16 +9600,18 @@ export function t3StartExtras(win = globalThis.window) {
   const still = () => s.motion === "off" || Boolean(batteryCtl?.getState?.().saving) || (!s.ignoreReducedMotion && Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
 
   // Real Obsidian Prism motion-engine.js spring micro-interactions
-  let motionBind = null;
+  let motionBind = null, motionTier = null;
   const syncMotionEngine = () => {
     const me = typeof t3PrismMotion !== "undefined" ? t3PrismMotion : globalThis.__agMotionEngine;
     if (!me?.bindMicroInteractions) return;
-    if (s.motion !== "off" && !motionBind) {
-      try { motionBind = me.bindMicroInteractions(win, { motionTier: s.motion === "calm" ? "subtle" : "ultra" }); } catch {}
-    } else if (s.motion === "off" && motionBind) {
-      try { motionBind.unbind?.(); } catch {}
-      motionBind = null;
+    const tier = still() ? "off" : s.motion === "calm" ? "subtle" : "ultra";
+    if (motionTier === tier) return;
+    try { motionBind?.unbind?.(); } catch {}
+    motionBind = null;
+    if (tier !== "off") {
+      try { motionBind = me.bindMicroInteractions(win, { motionTier:tier }); } catch { return; }
     }
+    motionTier = tier;
   };
   const springOpen = (target, kind = "panel") => {
     const me = typeof t3PrismMotion !== "undefined" ? t3PrismMotion : globalThis.__agMotionEngine;
@@ -9565,7 +9643,7 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const syncCrystal = (rect, blocked) => {
     const cm = typeof t3PrismCrystal !== "undefined" ? t3PrismCrystal : globalThis.__agCrystalPrismCore;
-    if (!s.rim || blocked || !rect?.width || !cm?.mountCrystalPrismBar) { if (crystalCtl) dropCrystal(); return; }
+    if (!s.rim || s.ambientIntensity === 0 || blocked || !rect?.width || !cm?.mountCrystalPrismBar) { if (crystalCtl) dropCrystal(); return; }
     const barW = Math.max(120, Math.round(rect.width - 28)), barH = 12;
     Object.assign(crystalCv.style, { left:Math.round(rect.left + 14)+"px", top:Math.max(4, Math.round(rect.top - 5))+"px", width:barW+"px", height:barH+"px" });
     crystalCv.hidden = false;
@@ -9602,7 +9680,7 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const syncRealRim = (shell, blocked) => {
     const rm = typeof t3PrismRim !== "undefined" ? t3PrismRim : globalThis.__agPrismRimCanvas;
-    if (!s.rim || blocked || !rm?.createPrismRimCanvasController) { if (rimCtl) dropRimCtl(); return; }
+    if (!s.rim || s.ambientIntensity === 0 || blocked || !rm?.createPrismRimCanvasController) { if (rimCtl) dropRimCtl(); return; }
     syncPrismHtmlAttrs();
     const tag = (node, mirror = false) => {
       if (!node) return;
@@ -9610,6 +9688,7 @@ export function t3StartExtras(win = globalThis.window) {
       if (mirror && node.getAttribute("data-ag-cs-prism-mirror") !== "1") node.setAttribute("data-ag-cs-prism-mirror", "1");
     };
     tag(shell, false);
+    for (const panel of doc.querySelectorAll(".t3e-card,.t3e-prefs-toolbar,.t3e-ctx-menu:not([hidden])")) tag(panel);
     tag(doc.querySelector(".t3e-landing"), true);
     if (!dock.hidden) tag(dock, false);
     if (!keys.hidden) tag(keys.querySelector(".t3e-keys-panel"), false);
@@ -9673,7 +9752,7 @@ export function t3StartExtras(win = globalThis.window) {
     return Boolean(ripField && ripField.mode !== "none");
   };
   const rippleEnabledHere = () => {
-    if (still() || doc.hidden) return false;
+    if (still() || doc.hidden || !s.ambientIntensity) return false;
     const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
     return isHome ? s.ripple : s.convRipple !== "off";
   };
@@ -9683,21 +9762,22 @@ export function t3StartExtras(win = globalThis.window) {
     const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
     const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
     const lvMul = isHome ? 1 : ({ subtle:0.62, medium:0.86, full:1.1 }[s.convRipple] || 0);
-    const toneCode = { follow:0, cobalt:2, iris:3, amber:4, mono:5 }[s.accentTone] ?? 0;
+    const intensity = Math.min(1, amb * lvMul);
     const neb = core?.computeNebulaLobes ? core.computeNebulaLobes(now / 1000, win.innerWidth, win.innerHeight, false, nebulaBuf) : undefined;
     const tRgb = s.accentTone === "follow" ? readThemeAccentRgb() : null;
     return {
       dark,
       ink: tRgb ? tRgb : (dark ? [168, 178, 200] : [85, 102, 130]),
       wave: tRgb ? tRgb : (dark ? [124, 166, 255] : [37, 99, 235]),
-      ambientIntensity: amb * lvMul,
-      prismStrength: 0.96 * amb * lvMul,
-      alphaScale: Math.min(1, amb * lvMul),
-      nebulaLiftScale: isHome ? 1 : 0.72,
-      auraLiftScale: isHome ? 1 : 0.75,
-      spectrumCode: toneCode,
+      conv: !isHome,
+      ambientIntensity: intensity,
+      prismStrength: 1,
+      alphaScale: Math.sqrt(intensity),
+      nebulaLiftScale: isHome ? 1 : 0.92,
+      auraLiftScale: 1,
+      spectrum: s.accentTone === "follow" ? undefined : s.accentTone,
       nebula: neb,
-      aura: { x: rimPtr.x, y: rimPtr.y, radius: 240, strength: rimPtr.inside ? amb * lvMul : 0, active: rimPtr.inside },
+      aura: { x: rimPtr.x, y: rimPtr.y, radius: 270, strength: rimPtr.inside ? 1 : 0, active: rimPtr.inside },
       auraPhase: now * 0.0006,
     };
   };
@@ -9707,9 +9787,10 @@ export function t3StartExtras(win = globalThis.window) {
     const active = Boolean(ripWaves.active() || ripField.busy());
     const minGap = active ? 16 : 33;
     if (ripFrames === 0 || now - ripLastDraw >= minGap) {
+      const dt = ripLastDraw ? Math.min(0.066,(now-ripLastDraw)/1000) : 0.016;
       ripLastDraw = now;
       try {
-        ripWaves.advance(0.016, 2);
+        ripWaves.advance(dt, 4);
         ripField.draw(now, getRipplePal(now), false);
         rippleCv.dataset.frames = String(++ripFrames);
       } catch {}
@@ -9886,7 +9967,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (!rm && now - shaderLast < 30) { shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0; return; }
     shaderLast = now;
     const dark = doc.documentElement.classList.contains("dark");
-    const op = dark ? Math.max(0.08, (100 - s.wallDim) / 185) : Math.max(0.05, (100 - s.wallDim) / 360);
+    const op = (1 - s.wallDim / 100) * (dark ? 0.76 : 0.47);
     shaderCv.style.opacity = op.toFixed(3);
     if (shaderAtmoCv) shaderAtmoCv.style.opacity = Math.min(0.85, op * 1.15).toFixed(3);
     const ripProg = shaderRippleAt ? Math.max(0, Math.min(1, (now - shaderRippleAt) / 1200)) : 0;
@@ -10390,12 +10471,69 @@ export function t3StartExtras(win = globalThis.window) {
   // ---- Thought translation (off / button / auto; never mutates React text) ----
   const thoughtCache = new Map();
   const thoughtBusy = new Set();
+  // Static tool-step verbs (vendored Obsidian Prism tool-step-verbs.js; zero API, text-node only so React/icon structure stays intact)
+  const toolVerbNodes = new WeakMap();
+  let toolVerbActive = false;
+  const toolVerbMod = () => (typeof t3PrismToolStepVerbs !== "undefined" ? t3PrismToolStepVerbs : globalThis.__agPrismToolStepVerbs) || null;
+  const eachWorkHeaderText = fn => {
+    for (const row of doc.querySelectorAll('[data-timeline-row-kind="work"],[data-timeline-row-kind="working"]')) {
+      const hdr = row.querySelector("button,summary");
+      if (!hdr) continue;
+      if (typeof doc.createTreeWalker === "function") {
+        try {
+          const w = doc.createTreeWalker(hdr, 4);
+          let n; while ((n = w.nextNode())) fn(n);
+        } catch { fn(hdr); }
+      } else fn(hdr);
+    }
+  };
+  const restoreToolVerbs = () => {
+    if (!toolVerbActive) return;
+    eachWorkHeaderText(node => {
+      const rec = toolVerbNodes && toolVerbNodes.get(node);
+      if (!rec) return;
+      const cur = node.nodeValue || "";
+      const tail = cur.startsWith(rec.loc) ? cur.slice(rec.loc.length) : cur.slice(rec.raw.length);
+      node.nodeValue = rec.raw + tail;
+      toolVerbNodes.delete(node);
+    });
+    toolVerbActive = false;
+  };
+  const localizeToolVerbs = () => {
+    const tv = toolVerbMod(); if (!tv?.lookupStaticToolVerb) return;
+    const lang = curLang();
+    eachWorkHeaderText(node => {
+      const rec = toolVerbNodes.get(node);
+      const cur = node.nodeValue || "";
+      if (rec) {
+        if (rec.lang !== lang) {
+          const tail = cur.startsWith(rec.loc) ? cur.slice(rec.loc.length) : cur.slice(rec.raw.length);
+          const next = tv.lookupStaticToolVerb(rec.raw, lang);
+          if (next) { node.nodeValue = next + tail; rec.loc = next; rec.lang = lang; }
+          else { node.nodeValue = rec.raw + tail; toolVerbNodes.delete(node); }
+        } else if (!cur.startsWith(rec.loc)) {
+          const m = cur.match(/^(\s*)([A-Za-z]{3,14})(?=[\s.,:;·—–-]|$)([\s\S]*)$/);
+          if (m && m[2] === rec.raw) node.nodeValue = m[1] + rec.loc + m[3];
+        }
+        return;
+      }
+      const m = cur.match(/^(\s*)([A-Za-z]{3,14})(?=[\s.,:;·—–-]|$)([\s\S]*)$/);
+      if (!m) return;
+      const loc = tv.lookupStaticToolVerb(m[2], lang);
+      if (!loc || loc === m[2]) return;
+      toolVerbNodes.set(node, { raw: m[2], loc, lang });
+      node.nodeValue = m[1] + loc + m[3];
+      toolVerbActive = true;
+    });
+  };
   const syncThoughts = () => {
     if (s.thoughtTranslate === "off") {
       doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr").forEach(n => n.remove());
       doc.querySelectorAll(".t3e-thought-orig-hidden").forEach(n => n.classList.remove("t3e-thought-orig-hidden"));
+      restoreToolVerbs();
       return;
     }
+    localizeToolVerbs();
     const candSet = new Set([
       ...doc.querySelectorAll(".rounded-md.border.bg-muted\\/15.italic"),
       ...doc.querySelectorAll('[data-timeline-row-kind="reasoning"]'),
@@ -10706,7 +10844,7 @@ export function t3StartExtras(win = globalThis.window) {
   // ---- Inline Diff Enhancer & Virtualized Large File Viewer ----
   const lfv = el("div","t3e-lfv"); lfv.hidden = true; lfv.setAttribute("role","dialog"); lfv.setAttribute("aria-modal","true"); doc.body.append(lfv);
   const closeLfv = () => { const had = lfv.contains(doc.activeElement); lfv.hidden = true; lfv.replaceChildren(); if (had) giveBackFocus(); };
-  const openLfv = (title, rawText) => {
+  const openLfv = (title, rawText, lang = "txt") => {
     if (lfv.hidden) cameFrom = doc.activeElement;
     const text = String(rawText ?? "");
     const lines = text.split("\n");
@@ -10725,11 +10863,21 @@ export function t3StartExtras(win = globalThis.window) {
       const winSlice = t3SliceLinesWindow(text, start, count);
       const hitSet = new Set(matches);
       content.style.top = (winSlice.start * rowH) + "px";
+      const syn = (typeof t3PrismInlineDiffSyntax !== "undefined" ? t3PrismInlineDiffSyntax : globalThis.__agPrismInlineDiffSyntax) || null;
       content.replaceChildren(...winSlice.lines.map((line, i) => {
         const ln = winSlice.start + i;
         const row = el("div","t3e-lfv-row");
         if (hitSet.has(ln)) row.setAttribute("data-hit","1");
-        row.append(el("span","t3e-lfv-ln",String(ln + 1)), el("span","",line || " "));
+        const code = el("span","t3e-lfv-code");
+        let tokens = null;
+        try { tokens = syn?.tokenizeCodeLine ? syn.tokenizeCodeLine(line, lang) : null; } catch { tokens = null; }
+        if (tokens?.length) {
+          for (const tk of tokens) {
+            if (tk.t) code.append(el("span","ag-dt-" + tk.t, tk.v));
+            else code.append(doc.createTextNode(tk.v));
+          }
+        } else code.textContent = line || " ";
+        row.append(el("span","t3e-lfv-ln",String(ln + 1)), code);
         return row;
       }));
     };
@@ -10803,7 +10951,10 @@ export function t3StartExtras(win = globalThis.window) {
         btn = el("button","t3e-lfv-open",tr("largeViewer","Large viewer")); btn.type = "button";
         btn.addEventListener("click", ev => {
           ev.preventDefault(); ev.stopPropagation();
-          openLfv(block.querySelector(".chat-markdown-codeblock-header")?.textContent?.slice(0,40)?.trim() || "Code", preText);
+          const codeEl = block.querySelector("code");
+          const langRaw = (String(codeEl?.className || "").match(/language-([\w+-]+)/i)?.[1] || String(block.className || "").match(/language-([\w+-]+)/i)?.[1] || "").toLowerCase();
+          const langMap = { javascript:"js", typescript:"ts", jsx:"js", tsx:"ts", python:"py", shell:"sh", bash:"sh", yaml:"yml", jsonc:"json", markdown:"md", plaintext:"txt" };
+          openLfv(block.querySelector(".chat-markdown-codeblock-header")?.textContent?.slice(0,40)?.trim() || "Code", preText, langMap[langRaw] || langRaw || "txt");
         });
         hdr.append(btn);
       }
@@ -11039,8 +11190,8 @@ export function t3StartExtras(win = globalThis.window) {
       const shell = form?.closest('[data-slot="composer-shell"]') ?? form?.querySelector('[data-slot="composer-shell"]') ?? form;
       const rect = shell?.getBoundingClientRect();
       const blocked = doc.hidden || [...doc.querySelectorAll('[role="alertdialog"],[role="dialog"][aria-modal="true"]:not([data-slot="popover-popup"])')].some(n => n.getBoundingClientRect().width > 0);
-      const working = Boolean(form?.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
-      if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working) || s.darkAura !== "off")) showGlow(rect,working); else if (canvas) dropGlow();
+      const working = Boolean(form?.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
+      if (!blocked && rect?.width && rect.height && s.ambientIntensity > 0 && (s.glow === "always" || (s.glow === "running" && working) || s.darkAura !== "off")) showGlow(shell,rect,working); else if (canvas) dropGlow();
       if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
       if (!s.quote) quote.hidden = true;
       syncPrismHtmlAttrs();
@@ -11048,10 +11199,13 @@ export function t3StartExtras(win = globalThis.window) {
       syncRealRim(shell, blocked);
       syncCrystal(rect, blocked);
       try { syncShaderWorld(blocked); } catch { dropShaderWorld(); }
-      if (rippleEnabledHere()) { if (!ripField && ensureGlyphRipple()) wakeGlyphRipple(); else if (ripField && !ripRaf) wakeGlyphRipple(); }
+      if (!blocked && rippleEnabledHere() && ensureGlyphRipple()) {
+        ripField.setCalmZones?.(rect ? [{ x:rect.left-6, y:rect.top-6, w:rect.width+12, h:rect.height+12, alpha:0, feather:24 }] : []);
+        wakeGlyphRipple();
+      }
       else if (ripField) dropGlyphRipple();
       syncContextGuard(rect, blocked);
-      if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
+      if (s.snow && !doc.hidden && !still()) showSnow(); else if (snowCanvas) dropSnow();
       try { syncDecor(blocked,working); } catch { stopDecor(); }
       try { syncVideo(); } catch { dropVideo(); }
       try {
@@ -11105,14 +11259,23 @@ export function t3StartExtras(win = globalThis.window) {
   doc.addEventListener("pointerdown", noteActivity, { capture:true, passive:true });
   doc.addEventListener("keydown", noteActivity, { capture:true, passive:true });
   const orb = el("div","t3e-aurora-orb"); orb.hidden = true; orb.setAttribute("aria-hidden","true"); doc.body.append(orb);
-  const guardPill = el("div","t3e-ctx-guard"); guardPill.hidden = true; guardPill.setAttribute("aria-live","polite"); doc.body.append(guardPill);
+  const guardPill = el("button","t3e-ctx-guard"); guardPill.type = "button"; guardPill.hidden = true; guardPill.setAttribute("aria-live","polite"); doc.body.append(guardPill);
+  guardPill.addEventListener("click", () => {
+    const isCompactBtn = b => !b.closest?.(".t3e-ctx-guard") && /^(Compact now|立即压缩)$/i.test((b.textContent || "").trim());
+    const compact = [...doc.querySelectorAll("button,[role='button']")].find(isCompactBtn);
+    if (compact) { compact.click(); return; }
+    const ctxBtn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
+    if (!ctxBtn) return;
+    ctxBtn.click();
+    win.setTimeout(() => { try { [...doc.querySelectorAll("button,[role='button']")].find(isCompactBtn)?.click(); } catch {} }, 90);
+  });
   const syncContextGuard = (rect, blocked) => {
     if (!s.contextGuard || blocked || !rect?.width) { guardPill.hidden = true; return; }
     const btn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
     const m = btn?.getAttribute("aria-label")?.match(/([\d.]+)%/);
     const pct = m ? Number(m[1]) : 0;
     if (pct < 80) { guardPill.hidden = true; return; }
-    guardPill.textContent = t(`Context ${pct}% — consider /compact`, `上下文已用 ${pct}% · 建议压缩`);
+    guardPill.textContent = t(`Context ${pct}% — click to compact`, `上下文已用 ${pct}% · 点击压缩`);
     guardPill.setAttribute("data-high", pct >= 90 ? "1" : "0");
     Object.assign(guardPill.style, { left:Math.round(rect.left + 8)+"px", top:Math.max(8, Math.round(rect.top - 30))+"px" });
     guardPill.hidden = false;
@@ -11337,6 +11500,7 @@ export function t3StartExtras(win = globalThis.window) {
   const timer = win.setInterval(tick,400);
   tick();
   return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
+    restoreToolVerbs();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     doc.querySelectorAll(".t3e-thought-orig-hidden").forEach(n => n.classList.remove("t3e-thought-orig-hidden"));
     scroller?.destroy?.(); focusGuard?.destroy?.();

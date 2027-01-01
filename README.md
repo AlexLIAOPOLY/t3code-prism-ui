@@ -7,12 +7,12 @@
 **Claude Desktop–style context meter, pooled quota rings, live throughput, a local new-chat dashboard and desk companions — as a theme-aware overlay for [T3 Code](https://github.com/pingdotgg/t3code).**
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0-6c47ff?style=flat-square" alt="License: MIT + GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-6c47ff?style=flat-square" alt="License: GPL-3.0-only" /></a>
   <img src="https://img.shields.io/badge/T3%20Code-0.1.18-4c8bf5?style=flat-square" alt="T3 Code 0.1.18" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="Tests: 23 passing" />
+  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f?style=flat-square" alt="Tests: 24 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,9 +29,11 @@
 
 ---
 
-> **Attribution:** The core optical effects, WebGL2 shaders, 3D Star Tavern diorama, companion bond/codex, share card studio, and motion physics in this overlay are **referenced from and directly ported from [Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)** (GPL-3.0, 24 unmodified vendored engines in [`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md)), fused natively with local T3 Code themes (`--app-theme-*` tokens & snow-cap trim), and layered onto [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer).
+**2027-01-01 · Independent T3 Code adaptation.** We changed the composer lighting, companion speech, context meter, settings integration and installer. The [theme gallery](https://alexliaopoly.github.io/t3code-prism-ui/#themes) shows eleven T3 themes. The 27 upstream modules are preserved verbatim. Host-specific quota sources, integrations and Wallpaper Engine compatibility differ from Antigravity.
 
-**24 directly vendored Obsidian Prism engines, Settings → Prism, Apple Liquid Glass toolbar, Theme-Native Dock & deep local T3 theme fusion**
+> **Attribution:** The core optical effects, WebGL2 shaders, 3D Star Tavern diorama, companion bond/codex, share card studio, and motion physics in this overlay are **referenced from and directly ported from [Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)** (GPL-3.0, 27 unmodified vendored engines in [`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md)), fused natively with local T3 Code themes (`--app-theme-*` tokens & snow-cap trim), and layered onto [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer).
+
+**27 directly vendored Obsidian Prism engines, Settings → Prism, Apple Liquid Glass toolbar, Theme-Native Dock & deep local T3 theme fusion**
 
 Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting inside an **Apple Liquid Glass floating pill toolbar** (`backdrop-filter: blur(28px)`) with compact search, a **sticky scroll-spy bar**, **zero fluff** descriptions, and **zero-flicker in-place updates** across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop (`t3code://app`), localhost, LAN, Tailscale, mobile viewports, and remote origins — the New-Chat stats card inherits native `--card` theme colors and snow-cap ornaments automatically, and native context ceilings (`nativeMaxTokens`) stay locked without jumping between `512K` and `1M`.
 
@@ -263,10 +265,9 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 23 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 24 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
-   `--no-companions` only if I explicitly ask for the MIT-only install without the GPL-3.0
-   Obsidian Prism assets.
+   `--no-companions` only if I explicitly ask for the lightweight install without companion assets.
 5. On macOS the installer registers the loopback-only stats service (127.0.0.1:18482) as a
    LaunchAgent. On other systems start `python3 server/prism_stats.py` in the background or add
    it to my autostart.
@@ -359,7 +360,7 @@ python3 server/install_service.py --uninstall      # macOS stats LaunchAgent
 
 - **T3 Code upgrades:** follow the enhancer's own upgrade notes first (`node cli.cjs status`, then `node cli.cjs repair` after quitting T3 Code), then re-run `./install.sh /path/to/t3code-enhancer` if the enhancer source was replaced.
 - **Enhancer upgrades:** re-run `./install.sh` after replacing the enhancer source directory. `--protect` writes the `local-overlay.json` manifest next to the enhancer directory so wrapper scripts that honour it can hold automatic upstream overwrites.
-- **No companion assets:** `./install.sh /path/to/t3code-enhancer --no-companions` (or add `--no-companions` to `install-overlay.mjs`) keeps the GPL-3.0 Obsidian Prism files out of the install; the companions and their depending extras stay unavailable, everything else works.
+- **No companion assets:** `./install.sh /path/to/t3code-enhancer --no-companions` (or add `--no-companions` to `install-overlay.mjs`) keeps the vendored Obsidian Prism companion files out of the install; the companions and their depending extras stay unavailable, everything else works.
 
 <a id="settings"></a>
 ## Settings
@@ -469,7 +470,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 23 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 24 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 
@@ -479,7 +480,7 @@ Tests cover context totals, measured partitions, suspect-usage detection, throug
 ## Credits
 
 - **[t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer)** by Barometer-2002 — the T3 Code UI/UX enhancer this overlay extends.
-- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** by [@RMvdesi](https://github.com/RMvdesi) — primary reference and source of the 24 unmodified GPL-3.0 engines vendored in `vendor/obsidian-prism/` (Canvas Prism Rim, `optics-color`, WebGL2 Glyph Wave Ripple, `conv-aura`, `crystal-prism-core`, `motion-engine`, `master-shaders`, `wallpaper-procedural`, `wallpaper-admire`, HD-2D Star Tavern `octopath-stage-webgl` + `tavern-atlas-data`, `dual-mascot-rig`, `mascot-hop-transition`, `mascot-winter-decor`, `mascot-bond-core` + `i18n` + `codex-ui`, `context-menu-i18n`, `context-menu-share-card`, `smooth-caret`, `middle-autoscroll`, `strict-input-focus`, `markdown-single-tilde-guard`, `battery-power-guard`). Its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are preserved verbatim.
+- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** by [@RMvdesi](https://github.com/RMvdesi) — primary reference and source of the 27 unmodified GPL-3.0 engines vendored in `vendor/obsidian-prism/` (Canvas Prism Rim, `optics-color`, WebGL2 Glyph Wave Ripple, `conv-aura`, `crystal-prism-core`, `motion-engine`, `master-shaders`, `wallpaper-procedural`, `wallpaper-admire`, HD-2D Star Tavern `octopath-stage-webgl` + `tavern-atlas-data`, `dual-mascot-rig`, `mascot-hop-transition`, `mascot-winter-decor`, `mascot-bond-core` + `i18n` + `codex-ui`, `context-menu-i18n`, `context-menu-share-card`, `smooth-caret`, `middle-autoscroll`, `strict-input-focus`, `markdown-single-tilde-guard`, `battery-power-guard`). Its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are preserved verbatim.
 - **[T3 Code](https://github.com/pingdotgg/t3code)** — the desktop app this overlay targets.
 - Context card layout inspired by Claude Desktop's context meter.
 
@@ -488,6 +489,6 @@ Not affiliated with Anthropic, Google, T3 Code, or t3code-enhancer.
 <a id="license"></a>
 ## License
 
-- **This repository's original code** is released under the **[MIT License](LICENSE)**.
-- **`vendor/obsidian-prism/`** (dual-mascot rig, ripple/aura core, smooth caret) is **GPL-3.0-only**; see [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE), [`NOTICE`](vendor/obsidian-prism/NOTICE) and [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md).
-- An installation that includes those assets (the default) combines them with the overlay into a work distributed under **GPL-3.0**. Use `./install.sh <enhancer-dir> --no-companions` to install the MIT-only overlay without the GPL-3.0 assets.
+- **This repository** is released under the **[GNU General Public License v3.0](LICENSE)** (**GPL-3.0-only**), the same license as Obsidian Prism.
+- **`vendor/obsidian-prism/`** keeps the upstream **GPL-3.0-only** license and notices; see [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE), [`NOTICE`](vendor/obsidian-prism/NOTICE) and [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md).
+- The overlay and the vendored Obsidian Prism engines are distributed together under **GPL-3.0-only**. `./install.sh <enhancer-dir> --no-companions` is an optional lightweight mode that leaves out companion assets; the repository remains GPL-3.0-only.

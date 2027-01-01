@@ -7,12 +7,12 @@
 **类 Claude Desktop 的上下文占用条、多配额池同心环、实时吞吐、本机新会话统计卡片与桌宠伙伴 —— 面向 [T3 Code](https://github.com/pingdotgg/t3code) 的主题自适应界面增强层。**
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0-6c47ff?style=flat-square" alt="许可：MIT + GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-6c47ff?style=flat-square" alt="许可：GPL-3.0-only" /></a>
   <img src="https://img.shields.io/badge/T3%20Code-0.1.18-4c8bf5?style=flat-square" alt="T3 Code 0.1.18" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="测试：23 项通过" />
+  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f?style=flat-square" alt="测试：24 项通过" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方网站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -29,9 +29,11 @@
 
 ---
 
-> **致谢与溯源：** 本项目的主要光学特效、WebGL2 着色器、HD-2D 3D 星辰酒馆、桌宠羁绊与图鉴、冬日装扮、分享卡片工坊及物理动效均**参考并直接移植自 [Obsidian Prism（黑曜棱镜 · `RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，[`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md) 直装 24 个原版未改动引擎），与本地 T3 Code 主题（`--app-theme-*` 变量与雪帽纹样）深度融合，并构建于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer) 之上。
+**2027-01-01 · T3 Code 独立移植版**。本次调整了输入框光效、桌宠气泡、上下文分色、设置与安装流程。[主题展厅](https://alexliaopoly.github.io/t3code-prism-ui/#themes) 可切换 11 套 T3 主题。27 个上游模块保留原样。额度来源、宿主集成与 Wallpaper Engine 兼容范围受平台差异影响。
 
-**直装 24 个原版 Obsidian Prism 引擎、独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock 与本地主题深度融合**
+> **致谢与溯源：** 本项目的主要光学特效、WebGL2 着色器、HD-2D 3D 星辰酒馆、桌宠羁绊与图鉴、冬日装扮、分享卡片工坊及物理动效均**参考并直接移植自 [Obsidian Prism（黑曜棱镜 · `RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，[`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md) 直装 27 个原版未改动引擎），与本地 T3 Code 主题（`--app-theme-*` 变量与雪帽纹样）深度融合，并构建于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer) 之上。
+
+**直装 27 个原版 Obsidian Prism 引擎、独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock 与本地主题深度融合**
 
 在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），顶部配备 **Apple 液态玻璃单行胶囊工具栏**（`backdrop-filter: blur(28px)`）、紧凑搜索框、**吸顶滚动联动导航栏**与**原地更新零闪烁不回顶**体验，支持 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与雪帽装饰，并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
 
@@ -70,7 +72,7 @@
   <img src="docs/assets/share-card-dark.png" alt="2x 高清分享卡片工坊弹窗" width="430" />
 </p>
 
-最新直装的 24 个原版 GPL-3.0 引擎亮点：**OKLCH 本地主题光谱联动**（`optics-color.js` 实时推导 `--ag-wp-prism-0..3` 与 `--ag-prism-*` 弹窗配色）、**11 语言分享卡片工坊**（`context-menu-i18n.js`）、**桌宠弹性跃迁**（`mascot-hop-transition.js`）、**冬日装扮**（毛线帽、红金围巾与积雪）、**桌宠羁绊与图鉴**（4 伙伴、18 项互动条目）、**WebGL2 光影世界**（黑曜焦散、液态云母与程序化晶面）、**纯享壁纸模式**（`Alt+Shift+V`）、**单波浪号保护**（防 `~50%` 误转删除线）、**省电模式电池守卫**与 **`CSS.highlights` 五阶流式墨韵淡入**。
+最新直装的 27 个原版 GPL-3.0 引擎亮点：**OKLCH 本地主题光谱联动**（`optics-color.js` 实时推导 `--ag-wp-prism-0..3` 与 `--ag-prism-*` 弹窗配色）、**11 语言分享卡片工坊**（`context-menu-i18n.js`）、**桌宠弹性跃迁**（`mascot-hop-transition.js`）、**冬日装扮**（毛线帽、红金围巾与积雪）、**桌宠羁绊与图鉴**（4 伙伴、18 项互动条目）、**WebGL2 光影世界**（黑曜焦散、液态云母与程序化晶面）、**纯享壁纸模式**（`Alt+Shift+V`）、**单波浪号保护**（防 `~50%` 误转删除线）、**省电模式电池守卫**与 **`CSS.highlights` 五阶流式墨韵淡入**。
 
 <a id="toc"></a>
 ## 目录
@@ -247,8 +249,8 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 
 1. 先阅读本仓库的 README 和 install.sh。
 2. 检查前置条件：Node.js 18+、Python 3.9+、T3 Code 桌面端，以及本地已有 t3code-enhancer 源码目录（https://github.com/Barometer-2002/t3code-enhancer ，版本需与已安装的 T3 Code 匹配）。如果还没安装 enhancer，先按它的 README 装好，再回到这里继续。
-3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 23 项测试通过。
-4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不要 GPL-3.0 的 Obsidian Prism 资源、只要 MIT 部分时才加 `--no-companions`。
+3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 24 项测试通过。
+4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不安装伙伴资源、使用轻量模式时才加 `--no-companions`。
 5. macOS 上安装脚本会把只监听回环地址的统计服务（127.0.0.1:18482）注册为 LaunchAgent；其它系统请在后台运行 `python3 server/prism_stats.py` 或把它加入开机自启。
 6. 应用覆盖层前，先确保 T3 Code 已彻底退出（包括托盘图标），然后在 enhancer 源码目录运行 `node cli.cjs install`（已有安装则运行 `node cli.cjs repair`），再重新打开 T3 Code。
 7. 校验：运行 `node scripts/install-overlay.mjs --enhancer-dir <路径> --check`，4 个文件都应显示 `OK`（若安装时用了 `--no-companions`，校验也要带上同样的参数）。然后打开 T3 Code → 设置 → 外观，确认页面底部出现 Prism 设置区。
@@ -427,7 +429,7 @@ install.sh  一条命令安装脚本
 ## 开发
 
 ```bash
-node --test test/prism.test.mjs                  # 23 项测试，无需安装 T3 Code
+node --test test/prism.test.mjs                  # 24 项测试，无需安装 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 ```
 
@@ -446,6 +448,6 @@ node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 <a id="license"></a>
 ## 许可
 
-- **本仓库自有代码**以 **[MIT 许可](LICENSE)** 发布。
-- **`vendor/obsidian-prism/`**（双吉祥物骨架、光晕/波纹核心、顺滑光标）为 **GPL-3.0-only**；见 [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE)、[`NOTICE`](vendor/obsidian-prism/NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md)。
-- 默认安装会把上述资源与覆盖层合并，合并后的作品按 **GPL-3.0** 分发。使用 `./install.sh <enhancer 目录> --no-companions` 可以只安装 MIT 部分、不包含这些 GPL-3.0 资源。
+- **本仓库整体**以 **[GNU 通用公共许可证 v3.0](LICENSE)**（**GPL-3.0-only**）发布，与 Obsidian Prism 原项目协议一致。
+- **`vendor/obsidian-prism/`** 保留上游 **GPL-3.0-only** 许可证与声明；见 [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE)、[`NOTICE`](vendor/obsidian-prism/NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md)。
+- 覆盖层与直装的 Obsidian Prism 引擎整体按 **GPL-3.0-only** 分发。`./install.sh <enhancer 目录> --no-companions` 是可选的轻量模式，仅排除伙伴资源，仓库其余部分仍为 GPL-3.0-only。

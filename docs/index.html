@@ -19,6 +19,7 @@
     </a>
     <div class="float-nav-links">
       <a href="#compare" data-i18n="navCompare">对比演示</a>
+      <a href="#themes" data-i18n="navThemes">主题</a>
       <a href="#features" data-i18n="navFeatures">核心特性</a>
       <a href="#gallery" data-i18n="navGallery">完整界面</a>
       <a href="#demos" data-i18n="navDemos">动态演示</a>
@@ -41,7 +42,8 @@
       <div class="topbar-right">
         <div class="nav-links">
           <a href="#compare" data-i18n="navCompare">对比演示</a>
-          <a href="#features" data-i18n="navFeatures">核心特性</a>
+          <a href="#themes" data-i18n="navThemes">主题</a>
+      <a href="#features" data-i18n="navFeatures">核心特性</a>
           <a href="#demos" data-i18n="navDemos">动态演示</a>
           <a href="#install" data-i18n="navInstall">快速安装</a>
           <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md" target="_blank" rel="noopener noreferrer" data-i18n="navDocs">安装指南</a>
@@ -62,9 +64,7 @@
         <span data-i18n="heroLine1">T3Code Prism UI</span>
         <span data-i18n="heroLine2">现在，一目了然</span>
       </h1>
-      <p class="hero-sub" data-i18n="heroSub">
-        类 Claude Desktop 的上下文分解条、多配额池同心环、Apple 液态玻璃设置栏与主题原生 Dock，搭配高清 Canvas 棱镜边框与 WebGL2 字符波纹 —— 完整移植 Obsidian Prism。
-      </p>
+      <p class="hero-sub" data-i18n="heroSub">查看上下文、速度与额度，让输入框、桌宠和工具面板跟随你的 T3 主题。</p>
       <div class="hero-ctas">
         <a class="pill-white" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
@@ -105,29 +105,9 @@
   </header>
 
   <main>
-    <!-- Concise trust & quality metrics -->
-    <div class="metrics">
-      <div class="metric">
-        <strong data-i18n="m1Val">24 个原版引擎</strong>
-        <span data-i18n="m1Lbl">直装 Obsidian Prism</span>
-      </div>
-      <div class="metric">
-        <strong data-i18n="m2Val">23 项全绿</strong>
-        <span data-i18n="m2Lbl">自动化单元测试</span>
-      </div>
-      <div class="metric">
-        <strong data-i18n="m3Val">11 + 自动</strong>
-        <span data-i18n="m3Lbl">内置界面语言</span>
-      </div>
-      <div class="metric">
-        <strong data-i18n="m4Val">仅本机</strong>
-        <span data-i18n="m4Lbl">无遥测 · 零正文上传</span>
-      </div>
-    </div>
-
     <div class="section" style="padding-top:14px;padding-bottom:10px;">
       <p style="margin:0 auto;max-width:860px;text-align:center;font-size:13.5px;line-height:1.65;color:var(--text-muted,#94a3b8);padding:12px 18px;border-radius:14px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.28);">
-        <span data-i18n="attrPre">致谢与溯源：主要光学特效、WebGL2 着色器、3D 星辰酒馆、桌宠羁绊、分享卡片与动效交互均参考并直接移植自 </span><a href="https://github.com/RMvdesi/obsidian-prism" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-weight:600;">Obsidian Prism (黑曜棱镜 · RMvdesi/obsidian-prism, GPL-3.0)</a><span data-i18n="attrMid">，深度融合本地 T3 Code 主题（--app-theme-* 变量与雪帽纹样），并叠加构建于 </span><a href="https://github.com/Barometer-2002/t3code-enhancer" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-weight:600;">t3code-enhancer</a><span data-i18n="attrPost"> 之上。</span>
+        <span data-i18n="attrPre">主要功能参考并移植自 </span><a href="https://github.com/RMvdesi/obsidian-prism" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-weight:600;">Obsidian Prism (黑曜棱镜 · RMvdesi/obsidian-prism, GPL-3.0)</a><span data-i18n="attrMid">，基于 </span><a href="https://github.com/Barometer-2002/t3code-enhancer" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-weight:600;">t3code-enhancer</a><span data-i18n="attrPost"> 构建。</span>
       </p>
     </div>
 
@@ -135,7 +115,7 @@
     <section id="compare" class="section">
       <div class="section-head">
         <h2 data-i18n="cmpTitle">左右拖动，一眼看清差异</h2>
-        <p data-i18n="cmpSub">完整窗口实拍、模型名称无打码。支持鼠标拖动、触控滑动、点击定位与方向键微调。</p>
+        <p data-i18n="cmpSub">支持鼠标拖动、触控滑动、点击定位与方向键微调。</p>
       </div>
 
       <div class="compare-shell" role="region" aria-label="Before and after comparison">
@@ -146,6 +126,11 @@
             <button type="button" role="tab" class="tab-btn" data-cmp="theme" aria-selected="false" data-i18n="cmpTabTheme">深色 vs 浅色主题</button>
             <button type="button" role="tab" class="tab-btn" data-cmp="chat" aria-selected="false" data-i18n="cmpTabChat">原生 vs Prism 对话</button>
             <button type="button" role="tab" class="tab-btn" data-cmp="settings" aria-selected="false" data-i18n="cmpTabSettings">液态玻璃设置 深/浅</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="dock" aria-selected="false" data-i18n="cmpTabDock">Dock 深/浅</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="studio" aria-selected="false" data-i18n="cmpTabStudio">主题商店 深/浅</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="extras" aria-selected="false" data-i18n="cmpTabExtras">扩展面板 深/浅</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="usage" aria-selected="false" data-i18n="cmpTabUsage">用量页 深/浅</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="stage" aria-selected="false" data-i18n="cmpTabStage">3D 舞台 深/浅</button>
           </div>
           <div class="cmp-pct-pill" id="cmp-pct" aria-live="off">50%</div>
         </div>
@@ -158,7 +143,7 @@
           <span id="cmp-label-left" class="cmp-badge cmp-badge-left">原生 T3</span>
           <span id="cmp-label-right" class="cmp-badge cmp-badge-right">Prism UI</span>
 
-          <div class="cmp-line" aria-hidden="true">
+          <div class="cmp-line">
             <div
               id="cmp-knob"
               class="cmp-knob"
@@ -182,19 +167,42 @@
           <div class="cmp-hint" data-i18n="cmpHint">拖动中线 · 点击跳转 · ← → 微调</div>
         </div>
       </div>
+
+      <div class="cmp-gallery-head">
+        <h3 data-i18n="cmpGridTitle">更多滑动对比</h3>
+        <p data-i18n="cmpGridSub">独立拖动每张图的分割线，比较两种界面。</p>
+      </div>
+      <div id="cmp-gallery" class="cmp-gallery" aria-label="More draggable before and after comparisons"></div>
+    </section>
+
+    <section id="themes" class="section">
+      <div class="section-head">
+        <h2 data-i18n="themeTitle">同一个工作台，十一种 T3 主题</h2>
+      </div>
+      <div class="theme-player">
+        <div class="theme-header">
+          <span id="theme-count"></span>
+          <strong id="theme-name" aria-live="polite"></strong>
+          <button type="button" data-theme-step="-1" aria-label="Previous theme">←</button>
+          <button type="button" data-theme-step="1" aria-label="Next theme">→</button>
+        </div>
+        <button class="theme-view" type="button" data-zoom="">
+          <img alt="" width="1600" height="1000">
+        </button>
+        <div class="theme-rail" role="group" aria-label="T3 themes"></div>
+      </div>
     </section>
 
     <!-- 2x2 Architectural Bento Grid -->
     <section id="features" class="section">
       <div class="section-head">
         <h2 data-i18n="sec1Title">能力不断拓展，工作由你掌控</h2>
-        <p data-i18n="sec1Sub">只展示真正测得的数值，原生融入每一个深浅主题，不改写 React 状态，弹窗不遮隐卡片与桌宠。</p>
       </div>
       <div class="bento">
         <article class="bento-card">
           <div class="bento-copy">
             <h3 data-i18n="b1Title">实测上下文与多池额度环</h3>
-            <p data-i18n="b1Desc">精准展示消息、工具、规则、技能与 MCP 占用分解，锁定原生上下文上限防止 512K / 1M 跳动；多配额池同心环实时更新，无数据留空，绝不估算或拿旧值冒充。</p>
+            <p data-i18n="b1Desc">按模型上报的分项为上下文着色，分别查看不同额度池的剩余量。</p>
           </div>
           <div class="bento-media-pair">
             <img src="./assets/context-dark.png" alt="Context breakdown card" loading="lazy" />
@@ -205,7 +213,7 @@
         <article class="bento-card">
           <div class="bento-copy">
             <h3 data-i18n="b2Title">Canvas 棱镜边框与 WebGL2 字符波纹</h3>
-            <p data-i18n="b2Desc">直装 24 个原版 Obsidian Prism 引擎：高分屏 Canvas 虹彩棱镜边框与鼠标追光、OKLCH 本地主题光谱联动（--ag-wp-prism-0..3 / --ag-prism-* 弹窗融合）、WebGL2 矩阵字符波场，打开小弹窗绝不隐藏卡片与桌宠。</p>
+            <p data-i18n="b2Desc">光标靠近时，棱镜边框映出主题色。回复时，流光沿输入框外沿移动。</p>
           </div>
           <div class="bento-media">
             <img src="./assets/compare-chat-after.png" alt="Canvas Prism Rim and WebGL2 glyph ripple in chat" loading="lazy" />
@@ -214,8 +222,8 @@
 
         <article class="bento-card">
           <div class="bento-copy">
-            <h3 data-i18n="b3Title">Apple 液态玻璃设置栏与零闪烁体验</h3>
-            <p data-i18n="b3Desc">单行胶囊悬浮工具栏配毛玻璃折射、分类横滑与紧凑搜索；彻底修复淡化滑块闪烁，补齐 macOS 中文字体栈（圆体、宋体、楷体、SF Mono）与自定义字体输入。</p>
+            <h3 data-i18n="b3Title">液态玻璃设置栏</h3>
+            <p data-i18n="b3Desc">在悬浮工具栏里搜索选项，切换分类，随时调整光效强度。</p>
           </div>
           <div class="bento-media-pair">
             <img src="./assets/full-settings-dark.png" alt="Liquid Glass Settings dark mode" loading="lazy" />
@@ -225,8 +233,8 @@
 
         <article class="bento-card">
           <div class="bento-copy">
-            <h3 data-i18n="b4Title">主题原生液态玻璃 Dock 与全量对齐</h3>
-            <p data-i18n="b4Desc">右侧 Prism Dock 继承当前主题色与雪帽纹样，支持拖拽改宽、图钉常驻、8 分类切换（数字键 1–8 / Alt+Shift+P）；完整移植 Obsidian Prism 气泡、极光、分享卡片与右键菜单。</p>
+            <h3 data-i18n="b4Title">跟随主题的玻璃 Dock</h3>
+            <p data-i18n="b4Desc">拖动调整宽度，固定常用面板。按 Alt+Shift+P 打开 Dock，用数字键 1–8 切换分类。</p>
           </div>
           <div class="bento-media-pair">
             <img src="./assets/full-dock-dark.png" alt="Liquid Glass Dock dark mode" loading="lazy" />
@@ -273,7 +281,7 @@
     <section id="gallery" class="section">
       <div class="section-head">
         <h2 data-i18n="galTitle">完整窗口 UI 实拍</h2>
-        <p data-i18n="galSub">点击任意截图放大浏览完整细节，深浅双色主题全覆盖，模型名称完整保留。</p>
+        <p data-i18n="galSub">点击任意截图放大浏览完整细节。</p>
       </div>
       <div class="full-ui-grid">
         <figure class="ui-shot" data-zoom="./assets/full-dock-dark.png" tabindex="0" role="button" aria-label="Zoom full Dock dark screenshot">
@@ -456,7 +464,7 @@ cd t3code-prism-ui
     <!-- Bottom centered glow CTA -->
     <section class="bottom-cta">
       <h2 data-i18n="botTitle">加入 Prism UI 开源生态</h2>
-      <p data-i18n="botSub">基于 MIT + GPL-3.0 协议开放源码，无遥测、无强制联网。欢迎提交 Issue、主题预设或功能 PR，一起把 T3 Code 打磨得更顺手。</p>
+      <p data-i18n="botSub">基于 GPL-3.0-only 协议开放源码（与 Obsidian Prism 一致）。欢迎提交 Issue、主题预设或功能 PR，一起把 T3 Code 打磨得更顺手。</p>
       <div class="cta-row">
         <a class="pill-white" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">查看 GitHub</a>
         <a class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md" target="_blank" rel="noopener noreferrer" data-i18n="botDocs">安装文档</a>
@@ -472,7 +480,7 @@ cd t3code-prism-ui
         <img src="./assets/logo.svg" alt="Prism UI logo" class="brand-mark" />
         <span>t3code-prism-ui</span>
       </a>
-      <span data-i18n="footerMid">开源 · MIT + GPL-3.0 · 主要视觉与动效移植自 RMvdesi/obsidian-prism</span>
+      <span data-i18n="footerMid">开源 · GPL-3.0-only · 主要视觉与动效移植自 RMvdesi/obsidian-prism</span>
       <div class="footer-links">
         <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">GitHub 仓库</a>
         <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md" target="_blank" rel="noopener noreferrer" data-i18n="footerGuide">AI 安装指南</a>
@@ -483,7 +491,7 @@ cd t3code-prism-ui
   <!-- Lightweight zoom lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
     <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close preview">×</button>
-    <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+    <img id="lightbox-img" class="lightbox-img" alt="" />
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -1,6 +1,6 @@
 # Vendored from Obsidian Prism
 
-The following 24 modules are copied unmodified from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) (`v1.1.6`) by @RMvdesi, licensed under GPL-3.0-only (see `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`):
+The following 27 modules are copied unmodified from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) (`v1.1.6`) by @RMvdesi, licensed under GPL-3.0-only (see `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`):
 
 - `mascot-winter-decor.js` — winter knit hats, red-and-gold scarves, claw snow caps & shoulder snow dust for pixel companions
 - `mascot-bond-i18n.js` — localized copy for the Companion Bond & Codex modal
@@ -26,5 +26,8 @@ The following 24 modules are copied unmodified from [RMvdesi/obsidian-prism](htt
 - `markdown-single-tilde-guard.js` — protects single-tilde tokens (e.g. `~50%`) from unintended `<del>` strikethrough
 - `battery-power-guard.js` — `navigator.getBattery()` adaptive low-power motion guard
 - `wallpaper-admire.js` — Hold-to-Admire (`Alt+Shift+V` / double-click background) wallpaper showcase controller
+- `tool-step-verbs.js` — localized tool step verbs
+- `inline-diff-syntax.js` — source syntax highlighting
+- `reduced-motion-guard.js` — reduced motion preference integration
 
-2027-01-01: at install time each file is wrapped in a function scope and bundled into the T3 overlay module. The host layout, local T3 theme fusion, and controls around it are written separately. Builds that include these modules are covered by GPL-3.0. This project is not an official Obsidian Prism release.
+2027-01-01: at install time each file is wrapped in a function scope and bundled into the T3 overlay module. The host layout, local T3 theme fusion, and controls around it are written separately. The whole repository (overlay + vendored engines) is distributed under GPL-3.0-only, matching Obsidian Prism. This project is not an official Obsidian Prism release.

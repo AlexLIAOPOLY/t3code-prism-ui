@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// 2027-01-01 · Independent T3 Code adaptation with Obsidian Prism by RMvdesi (GPL-3.0-only). See vendor/obsidian-prism/NOTICE.
 "use strict";
 
 import fs from "node:fs";
@@ -22,6 +23,9 @@ const MARKER_UPDATES = [
 ];
 
 const VENDOR = [
+  ["t3PrismToolStepVerbs", "tool-step-verbs.js"],
+  ["t3PrismInlineDiffSyntax", "inline-diff-syntax.js"],
+  ["t3PrismReducedMotionGuard", "reduced-motion-guard.js"],
   ["t3PrismWinterDecor", "mascot-winter-decor.js"],
   ["t3PrismBondI18n", "mascot-bond-i18n.js"],
   ["t3PrismBondCore", "mascot-bond-core.js"],
@@ -51,8 +55,8 @@ const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian
 const END = "// ---- vendor:obsidian-prism end ----\n";
 const MARK = "// ---- Landing stats card";
 
-// The companions are GPL-3.0 code kept apart in vendor/. They are combined with
-// the overlay here, on your machine; --no-companions leaves them out.
+// The vendored Obsidian Prism engines live in vendor/ under GPL-3.0-only.
+// --no-companions is an optional lightweight mode that leaves them out.
 function content(srcRel, companions) {
   const text = fs.readFileSync(path.join(ROOT, srcRel), "utf8");
   if (!companions || !srcRel.endsWith("usage-rings-ui.mjs")) return Buffer.from(text);

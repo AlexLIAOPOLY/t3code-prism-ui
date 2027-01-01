@@ -7,12 +7,12 @@
 **Claude Desktop 風のコンテキスト使用量メーター、マルチプールの同心クォータリング、ライブスループット、ローカル新規チャット統計カード、デスクペット／コンパニオン —— [T3 Code](https://github.com/pingdotgg/t3code) 向けのテーマ対応オーバーレイ。**
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0-6c47ff?style=flat-square" alt="ライセンス: MIT + GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-6c47ff?style=flat-square" alt="ライセンス: GPL-3.0-only" /></a>
   <img src="https://img.shields.io/badge/T3%20Code-0.1.18-4c8bf5?style=flat-square" alt="T3 Code 0.1.18" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="テスト: 23 件成功" />
+  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f?style=flat-square" alt="テスト: 24 件成功" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="公式サイト" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,9 +29,9 @@
 
 ---
 
-> **クレジット：** 本オーバーレイの主要な光学エフェクト、WebGL2 シェーダー、HD-2D 3D 酒場ステージ、コンパニオン絆／図鑑、共有カード工房、スプリング物理は **[Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0、24 個の無改変エンジンを同梱）を参照・移植し、ローカル T3 Code テーマ（`--app-theme-*` と装飾）に深く融合させています。
+> **クレジット：** 本オーバーレイの主要な光学エフェクト、WebGL2 シェーダー、HD-2D 3D 酒場ステージ、コンパニオン絆／図鑑、共有カード工房、スプリング物理は **[Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0、27 個の無改変エンジンを同梱）を参照・移植し、ローカル T3 Code テーマ（`--app-theme-*` と装飾）に深く融合させています。
 
-**24 個の Obsidian Prism 原版エンジン同梱、独立メニュー「設定 → Prism」、11 言語対応**
+**27 個の Obsidian Prism 原版エンジン同梱、独立メニュー「設定 → Prism」、11 言語対応**
 
 「設定」左サイドバーの **Prism**（「外観」の直下）は、不要な説明文を省いたすっきりした UI と、**スクロール連動の追従ナビゲーション**・**ちらつきなし＆先頭に戻らないインプレース更新**を備え、**11 言語 + 自動**に対応します。デスクトップ（`t3code://app`）・ローカル・LAN・Tailscale・モバイル表示でも動作し、新規チャット統計カードはテーマ固有の `--card` 色と装飾を自動継承。ネイティブのコンテキスト上限（`nativeMaxTokens`）を固定して `512K` / `1M` の往復を防ぎます。
 
@@ -210,8 +210,8 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 
 1. まずこのリポジトリの README と install.sh を読んでください。
 2. 前提条件を確認：Node.js 18+、Python 3.9+、T3 Code デスクトップアプリ、ローカルの t3code-enhancer ソースディレクトリ（https://github.com/Barometer-2002/t3code-enhancer 、インストール済みの T3 Code と一致するリリース）。enhancer が未導入なら、その README に従って先にインストールし、その後ここへ戻ってください。
-3. このリポジトリで `node --test test/prism.test.mjs` を実行し、23 件のテストがすべて成功することを確認してください。
-4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。GPL-3.0 の Obsidian Prism 資産を除き MIT 部分だけを入れるよう私が明示した場合に限り `--no-companions` を付けてください。
+3. このリポジトリで `node --test test/prism.test.mjs` を実行し、24 件のテストがすべて成功することを確認してください。
+4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。コンパニオン資産なしの軽量構成を私が明示した場合に限り `--no-companions` を付けてください。
 5. macOS ではインストーラーがループバック限定の統計サービス（127.0.0.1:18482）を LaunchAgent として登録します。それ以外の OS では `python3 server/prism_stats.py` をバックグラウンドで起動するか、自動起動に追加してください。
 6. オーバーレイを適用するには、T3 Code が完全に終了していること（トレイアイコンを含む）を確認し、enhancer ソースディレクトリで `node cli.cjs install`（既存インストールなら `node cli.cjs repair`）を実行してから T3 Code を起動し直してください。
 7. 検証：`node scripts/install-overlay.mjs --enhancer-dir <パス> --check` で 4 ファイルすべてが `OK` と表示されること（`--no-companions` で入れた場合は同じ引数を付ける）。続いて T3 Code → 設定 → 外観を開き、最下部に Prism セクションが表示されることを確認してください。
@@ -390,7 +390,7 @@ install.sh  ワンコマンドインストーラー
 ## 開発
 
 ```bash
-node --test test/prism.test.mjs                  # 23 件のテスト、T3 Code 不要
+node --test test/prism.test.mjs                  # 24 件のテスト、T3 Code 不要
 node scripts/install-overlay.mjs --help          # インストーラーのオプション
 ```
 
@@ -409,6 +409,6 @@ Anthropic、Google、T3 Code、t3code-enhancer とは提携していません。
 <a id="license"></a>
 ## ライセンス
 
-- **このリポジトリの独自コード**は **[MIT License](LICENSE)** で公開されています。
-- **`vendor/obsidian-prism/`**（デュアルマスコットリグ、リップル／オーラコア、スムーズキャレット）は **GPL-3.0-only** です。[`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE)、[`NOTICE`](vendor/obsidian-prism/NOTICE)、[`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md) を参照してください。
-- 既定のインストールでは、これらの資産をオーバーレイと結合するため、結合後の作品は **GPL-3.0** の下で配布されます。`./install.sh <enhancer ディレクトリ> --no-companions` を使うと、GPL-3.0 資産を含まない MIT のみのオーバーレイをインストールできます。
+- **このリポジトリ全体**は、Obsidian Prism と同じ **[GNU General Public License v3.0](LICENSE)**（**GPL-3.0-only**）で公開されています。
+- **`vendor/obsidian-prism/`** は上流の **GPL-3.0-only** ライセンスと通知を保持します。[`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE)、[`NOTICE`](vendor/obsidian-prism/NOTICE)、[`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md) を参照してください。
+- オーバーレイと同梱の Obsidian Prism エンジンは全体として **GPL-3.0-only** で配布されます。`./install.sh <enhancer ディレクトリ> --no-companions` はコンパニオン資産を省く任意の軽量モードで、リポジトリ自体は GPL-3.0-only のままです。

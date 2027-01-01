@@ -7,12 +7,12 @@
 **Claude Desktop 스타일 컨텍스트 사용량 미터, 멀티 풀 동심 쿼터 링, 실시간 처리량, 로컬 새 채팅 통계 카드, 데스크 펫·컴패니언 — [T3 Code](https://github.com/pingdotgg/t3code)용 테마 대응 오버레이.**
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0-6c47ff?style=flat-square" alt="라이선스: MIT + GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-6c47ff?style=flat-square" alt="라이선스: GPL-3.0-only" /></a>
   <img src="https://img.shields.io/badge/T3%20Code-0.1.18-4c8bf5?style=flat-square" alt="T3 Code 0.1.18" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="테스트: 23개 통과" />
+  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f?style=flat-square" alt="테스트: 24개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
@@ -29,9 +29,9 @@
 
 ---
 
-> **출처 및 감사:** 주요 광학 효과, WebGL2 셰이더, HD-2D 3D 스타 태번 무대, 컴패니언 유대/도감, 공유 카드 스튜디오, 스프링 물리는 **[Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)**(GPL-3.0, 원본 무수정 엔진 24개 내장)을 참고·이식했으며 로컬 T3 Code 테마(`--app-theme-*` 변수 및 장식)와 자연스럽게 융합했습니다.
+> **출처 및 감사:** 주요 광학 효과, WebGL2 셰이더, HD-2D 3D 스타 태번 무대, 컴패니언 유대/도감, 공유 카드 스튜디오, 스프링 물리는 **[Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)**(GPL-3.0, 원본 무수정 엔진 27개 내장)을 참고·이식했으며 로컬 T3 Code 테마(`--app-theme-*` 변수 및 장식)와 자연스럽게 융합했습니다.
 
-**24개 Obsidian Prism 원본 엔진 내장, 전용 메뉴 "설정 → Prism", 11개 언어 지원**
+**27개 Obsidian Prism 원본 엔진 내장, 전용 메뉴 "설정 → Prism", 11개 언어 지원**
 
 "설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)은 불필요한 설명 문구를 제거하고 **스크롤 연동 고정 내비게이션**과 **깜빡임·맨 위 점프 없는 제자리 업데이트**를 제공하며 **11개 언어 + 자동**을 지원합니다. 데스크톱(`t3code://app`), 로컬, LAN, Tailscale 및 모바일 화면에서도 동작하며 새 채팅 통계 카드는 테마 고유의 `--card` 색상과 장식을 자동 상속하고, 네이티브 컨텍스트 상한(`nativeMaxTokens`)을 고정해 `512K` / `1M` 변동을 막습니다.
 
@@ -210,8 +210,8 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 23개 테스트가 모두 통과하는지 확인해 주세요.
-4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. GPL-3.0 Obsidian Prism 자산을 빼고 MIT 부분만 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 24개 테스트가 모두 통과하는지 확인해 주세요.
+4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. 컴패니언 자산 없이 가볍게 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
 7. 검증: `node scripts/install-overlay.mjs --enhancer-dir <경로> --check`에서 4개 파일 모두 `OK`가 나와야 합니다(`--no-companions`로 설치했다면 같은 인자를 붙임). 그다음 T3 Code → 설정 → 모양을 열어 맨 아래에 Prism 설정 영역이 나타나는지 확인해 주세요.
@@ -390,7 +390,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 23개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 24개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 
@@ -409,6 +409,6 @@ Anthropic, Google, T3 Code, t3code-enhancer와 제휴 관계가 없습니다.
 <a id="license"></a>
 ## 라이선스
 
-- **이 저장소의 독자 코드**는 **[MIT License](LICENSE)**로 배포됩니다.
-- **`vendor/obsidian-prism/`**(듀얼 마스코트 리그, 리플/오라 코어, 부드러운 커서)는 **GPL-3.0-only**입니다. [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE), [`NOTICE`](vendor/obsidian-prism/NOTICE), [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md)를 참고하세요.
-- 기본 설치는 이 자산들을 오버레이와 결합하므로, 결합된 결과물이 **GPL-3.0**으로 배포됩니다. `./install.sh <enhancer 폴더> --no-companions`를 사용하면 GPL-3.0 자산 없이 MIT 부분만 설치할 수 있습니다.
+- **이 저장소 전체**는 Obsidian Prism과 동일한 **[GNU General Public License v3.0](LICENSE)**(**GPL-3.0-only**)으로 배포됩니다.
+- **`vendor/obsidian-prism/`**은 업스트림 **GPL-3.0-only** 라이선스와 고지를 유지합니다. [`vendor/obsidian-prism/LICENSE`](vendor/obsidian-prism/LICENSE), [`NOTICE`](vendor/obsidian-prism/NOTICE), [`THIRD_PARTY_NOTICES.md`](vendor/obsidian-prism/THIRD_PARTY_NOTICES.md)를 참고하세요.
+- 오버레이와 포함된 Obsidian Prism 엔진은 전체적으로 **GPL-3.0-only**로 배포됩니다. `./install.sh <enhancer 폴더> --no-companions`는 컴패니언 자산을 제외하는 선택적 경량 모드이며 저장소 자체는 GPL-3.0-only입니다.

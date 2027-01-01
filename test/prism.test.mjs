@@ -615,7 +615,7 @@ test("14 vendored real Obsidian Prism engines wired with shaderWorld, neon aura,
   assert.ok(installer.includes("t3PrismTavernAtlas"));
 });
 
-test("24 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
+test("27 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const d = ui.t3ExtraSettings("{}");
@@ -624,6 +624,7 @@ test("24 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   assert.equal(ui.t3ExtraCss(ui.T3_EXTRA_DEFAULTS), "");
   const vendorDir = new URL("../vendor/obsidian-prism", import.meta.url).pathname;
   const expectedFiles = [
+    "inline-diff-syntax.js", "tool-step-verbs.js", "reduced-motion-guard.js",
     "mascot-winter-decor.js", "mascot-bond-i18n.js", "mascot-bond-core.js", "mascot-codex-ui.js",
     "mascot-hop-transition.js", "dual-mascot-rig.js", "ripple-core.js", "smooth-caret.js",
     "middle-autoscroll.js", "strict-input-focus.js", "optics-color.js", "prism-rim-canvas.js",
@@ -686,4 +687,21 @@ test("24 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   assert.equal(de.getAttribute("data-ag-wp-tint"), "1");
   handle.stop();
   assert.equal(de.hasAttribute("data-ag-wp-tint"), false);
+});
+
+test("site ships every selectable theme, thumbnail and comparison asset", async () => {
+  const {readFileSync} = await import("node:fs");
+  const read = path => readFileSync(new URL("../docs/" + path, import.meta.url));
+  const script = read("site.js").toString();
+  const themes = [...script.split("const themes = [")[1].split("];")[0].matchAll(/\["([a-z0-9-]+)",/g)];
+  assert.equal(new Set(themes.map(m=>m[1])).size,11);
+  for (const [,name] of themes) {
+    for (const suffix of ["", "-thumb"]) {
+      assert.equal(read("assets/themes/" + name + suffix + ".webp").toString("ascii",8,12),"WEBP");
+    }
+  }
+  const assets = [...script.matchAll(/(?:before|after): "(\.\/assets\/[^"]+)"/g)];
+  assert.equal(assets.length,18);
+  for (const [,path] of assets) assert.ok(read(path).length > 0);
+  assert.doesNotMatch(read("index.html").toString(), /class="cmp-line" aria-hidden="true"/);
 });
