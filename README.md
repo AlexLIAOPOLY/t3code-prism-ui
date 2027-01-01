@@ -152,6 +152,8 @@ Everything lives in **Settings → Appearance → Prism** (see the table in [Set
 - **Video wallpaper** — MP4/WebM under 80 MB, kept in this browser, muted and looping.
 - **Turn jumping** (`Alt+↑/↓`) and a **sticky code header**.
 - The right panel and in-app browser are T3's own (**Settings → Browser → Open links in**); the dock links there.
+- **Interface font** and **fold long code** (blocks of 48+ lines get a fold button; nothing is cut).
+- **Model helpers** (bring your own OpenAI-compatible endpoint): translate a selection, improve your draft (you confirm before it replaces anything), and three follow-up ideas after a reply. Off by default; nothing is sent until you enter an address and model **and** switch a helper on.
 - **Settings file** — export `prism-settings.json` and import it on another computer; **Restore extras** returns everything to defaults.
 
 ### Cache-busting import map helper
@@ -333,6 +335,12 @@ Open **Settings → Appearance → Prism**. The first group controls the card, p
 | Jump between turns | On / Off | Off | `Alt+↑` / `Alt+↓` |
 | Sticky code header | On / Off | Off | |
 | Video wallpaper | MP4 / WebM file | none | Under 80 MB; not included in the settings file |
+| Interface font | Default / System / Serif / Rounded / Mono | Default | |
+| Fold long code | On / Off | Off | Blocks of 48+ lines |
+| Translate selection | On / Off | Off | Sends the selected text to your endpoint |
+| Improve my prompt | On / Off | Off | Sends your draft; confirm before replacing |
+| Follow-up ideas | On / Off | Off | Sends the last exchange after each reply |
+| Model address / name / API key | text | empty | `https://…/v1`, or `http://127.0.0.1…`. The key stays on this device and is never exported |
 | Custom CSS | textarea | empty | Up to 8,000 characters; applied on this device only |
 | Settings file | Export / Import | — | Exports `prism-settings.json` (`{ prism, extras }`); import reloads the page |
 | Restore extras | button | — | Resets the extras group to defaults |
@@ -370,6 +378,10 @@ install.sh  one-command installer
 - **Graceful degradation.** Missing DOM anchors, an older/newer T3 layout or a disabled stats service only hides the affected piece; T3 Code keeps working.
 - **Current alignment:** T3 Code **0.1.18** with the matching `t3code-enhancer` release. After upgrading T3 Code or the enhancer, follow the enhancer's repair flow and re-run this repository's installer.
 - **Companions are GPL-3.0.** See [License](#license) and `vendor/obsidian-prism/NOTICE` for the exact terms.
+
+## macOS desktop app: keychain prompt after an update
+
+Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login password to let **T3 Code** read `t3code Safe Storage`. Type it and choose **Always Allow**. Until you do, the window stays on the splash screen. This repeats after each overlay or app update.
 
 <a id="troubleshooting"></a>
 ## Troubleshooting

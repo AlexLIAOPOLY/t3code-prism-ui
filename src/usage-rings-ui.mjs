@@ -7963,6 +7963,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   drafts:false, stickyCode:false, quietDiff:false, outline:false, sideStage:false,
   motion:"full", snow:false, chime:false,
   modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false,
+  uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
@@ -7971,7 +7972,7 @@ const T3_EXTRA_CHOICES = {
   palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night",
     "terracottaNight","terracottaDay","jadeNight","jadeDay","violetNight","violetDay","oceanNight","oceanDay"],
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
-  modelKeys:["off","flat","deep"],
+  modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","mono"],
 };
 const T3_EXTRA_KEY = "t3e-prism-extras";
 const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
@@ -7988,6 +7989,10 @@ export function t3ExtraSettings(raw) {
       : k === "wallDim" ? Number.isInteger(v) && v >= 0 && v <= 95
       : k === "wallpaper" ? typeof v === "string" && (v === "" || /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)) && v.length < 4_000_000
       : k === "css" ? typeof v === "string" && v.length <= 8000
+      // Plain HTTP only for this computer: a key must not cross a network unencrypted.
+      : k === "aiUrl" ? typeof v === "string" && v.length <= 300 && (v === "" || /^https:\/\/[^\s"']+$|^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[^\s"']*)?$/.test(v))
+      : k === "aiKey" ? typeof v === "string" && v.length <= 400 && !/\s/.test(v)
+      : k === "aiModel" ? typeof v === "string" && v.length <= 120
       : k === "accent" ? v === "" || /^#[0-9a-f]{6}$/i.test(v)
       : typeof v === "boolean";
     if (ok) out[k] = v;
@@ -8056,6 +8061,8 @@ export function t3ExtraCss(s) {
   if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
   if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
+  if (T3_CHAT_FONTS[s.uiFont]) css.push(`:root,body,button,input,textarea,[data-sidebar]{font-family:${T3_CHAT_FONTS[s.uiFont]}!important}`);
+  if (s.foldCode) css.push(`.chat-markdown-codeblock[data-t3e-folded] pre{max-height:12em!important;overflow:hidden!important;-webkit-mask-image:linear-gradient(#000 60%,transparent)}.t3e-fold{display:block;width:100%;border:0;border-top:1px solid var(--border);background:transparent;color:var(--muted-foreground);font:inherit;font-size:11.5px;padding:3px;cursor:pointer}`);
   if (T3_CHAT_FONTS[s.chatFont]) css.push(`${msg},[data-chat-composer-form] [contenteditable]{font-family:${T3_CHAT_FONTS[s.chatFont]}!important}`);
   if (T3_CODE_FONTS[s.codeFont]) css.push(`:root{--font-mono:${T3_CODE_FONTS[s.codeFont]}!important}pre,code{font-family:${T3_CODE_FONTS[s.codeFont]}!important}`);
   const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
@@ -8090,6 +8097,29 @@ export function t3ModelKeys(props, query = "") {
     if (models.length) groups.push({ id:entry.instanceId, name:entry.displayName ?? entry.instanceId, models });
   }
   return groups;
+}
+
+// One OpenAI-compatible chat call to the endpoint the user typed in. Nothing is sent without it.
+export async function t3AiRequest(settings, system, user, fetchFn = globalThis.fetch) {
+  const base = String(settings?.aiUrl ?? "").replace(/\/+$/,""), model = String(settings?.aiModel ?? "").trim();
+  if (!base || !model) throw new Error("not-configured");
+  const url = base.endsWith("/chat/completions") ? base : base + "/chat/completions";
+  const response = await fetchFn(url, {
+    method:"POST", credentials:"omit", cache:"no-store", redirect:"error", signal:globalThis.AbortSignal?.timeout?.(60000),
+    headers:{ "Content-Type":"application/json", ...(settings.aiKey ? { Authorization:"Bearer " + settings.aiKey } : {}) },
+    body:JSON.stringify({ model, stream:false, messages:[{ role:"system", content:system },{ role:"user", content:String(user).slice(0,12000) }] }),
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const text = (await response.json())?.choices?.[0]?.message?.content;
+  if (typeof text !== "string" || !text.trim()) throw new Error("empty reply");
+  return text.trim();
+}
+export function t3Suggestions(reply) {
+  const text = String(reply ?? "");
+  let list;
+  try { list = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1)); }
+  catch { list = text.split("\n").map(line => line.replace(/^\s*(?:[-*]|\d+[.)])\s*/,"")); }
+  return (Array.isArray(list) ? list : []).filter(x => typeof x === "string" && x.trim()).slice(0,3).map(x => x.trim().slice(0,200));
 }
 
 export const t3QuoteText = selection => {
@@ -8147,11 +8177,24 @@ const T3_EXTRA_STYLE = `
 .t3e-store-grid button[aria-pressed=true]{border-color:var(--primary);outline:2px solid var(--primary)}
 .t3e-store-art{display:grid;grid-template-columns:1fr 2fr 8px;gap:4px;height:44px;padding:5px;border:1px solid var(--border);border-radius:7px}
 .t3e-store-art i{border-radius:3px}
+.t3e-ai-input{min-width:220px;max-width:100%;font:inherit;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--foreground)}
+.t3e-ai{position:fixed;z-index:2147481500;right:16px;bottom:96px;width:min(420px,calc(100vw - 32px));max-height:50vh;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--popover,var(--background));color:var(--foreground);box-shadow:0 16px 48px #0005}
+.t3e-ai[hidden],.t3e-ideas[hidden]{display:none}
+.t3e-ai header{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.t3e-ai-body{overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.5;user-select:text}
+.t3e-ai footer{display:flex;gap:6px;justify-content:flex-end}
+.t3e-ai button,.t3e-ideas button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
+.t3e-ideas{position:fixed;z-index:7;display:flex;flex-wrap:wrap;gap:6px}
 .t3e-prefs textarea{width:100%;min-height:72px;font:12px var(--font-mono);color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px}
 .t3e-prefs input[type=range]{width:160px;accent-color:var(--primary)}
 `;
 
 const T3_EXTRA_ROWS = [
+  ["uiFont","Interface font","界面字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["mono","Mono","等宽"]]],
+  ["foldCode","Fold long code","长代码折叠","Blocks over 48 lines get a fold button; nothing is cut off","超过 48 行的代码块可折叠，不会截断",[[true,"On","开"],[false,"Off","关"]]],
+  ["aiTranslate","Translate selection","划词翻译","Sends the selected text to your model below","把选中的文字发给下面填写的模型",[[true,"On","开"],[false,"Off","关"]]],
+  ["aiEnhance","Improve my prompt","提示词优化","Sends your draft to your model; you confirm before it replaces anything","把草稿发给你的模型，确认后才替换",[[true,"On","开"],[false,"Off","关"]]],
+  ["aiSuggest","Follow-up ideas","追问建议","After a reply, sends that exchange to your model","回复结束后把这一问一答发给你的模型",[[true,"On","开"],[false,"Off","关"]]],
   ["modelKeys","Model keyboard","模型键盘","A key grid of every model. Open with Alt+M or the button beside the message box","所有模型排成键盘，按 Alt+M 或点输入框旁的按钮打开",[["off","Off","关"],["flat","Flat","平面"],["deep","3D keys","立体键帽"]]],
   ["dock","Prism dock","Prism 侧边面板","A right-side drawer with themes and these settings (Alt+P)","右侧抽屉：主题商店和这些设置（Alt+P）",[[true,"On","开"],[false,"Off","关"]]],
   ["turnKeys","Jump between turns","轮次跳转","Alt+↑ / Alt+↓ moves between your messages","Alt+↑ / Alt+↓ 在你的提问之间跳转",[[true,"On","开"],[false,"Off","关"]]],
@@ -8289,7 +8332,91 @@ export function t3StartExtras(win = globalThis.window) {
     if (!handled) doc.execCommand?.("insertText",false,quoted);
     quote.hidden = true;
   });
-  const onUp = () => win.setTimeout(offerQuote,0);
+  // Helpers that use the user's own model endpoint.
+  const aiReady = () => Boolean(s.aiUrl && s.aiModel);
+  const pop = el("div","t3e-ai"); pop.hidden = true; pop.setAttribute("role","dialog"); doc.body.append(pop);
+  let aiRun = 0;
+  const closePop = () => { aiRun++; pop.hidden = true; pop.replaceChildren(); };
+  const showPop = (title,body,actions = []) => {
+    const head = el("header"), foot = el("footer");
+    head.append(el("strong","",title),button("✕",false,closePop));
+    foot.append(...actions);
+    pop.replaceChildren(head,el("div","t3e-ai-body",body),foot); pop.hidden = false;
+  };
+  const askModel = async (title,system,text,actions) => {
+    if (!aiReady()) return showPop(title,t("Fill in the model address and name under Settings → Appearance → Prism extras.","请先在 设置 → 外观 → Prism 扩展 里填写模型地址和模型名。"));
+    showPop(title,t("Working…","处理中…"));
+    const run = ++aiRun;
+    try {
+      const reply = await t3AiRequest(s,system,text,win.fetch.bind(win));
+      if (run === aiRun) showPop(title,reply,actions?.(reply) ?? []);
+    } catch (error) { if (run === aiRun) showPop(title,t("The request failed: ","请求失败：")+String(error?.message ?? error).slice(0,200)); }
+  };
+  const translate = el("button","t3e-quote"); translate.type = "button"; translate.hidden = true; doc.body.append(translate);
+  let picked = "";
+  const offerTranslate = () => {
+    const sel = win.getSelection?.();
+    const node = sel?.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).commonAncestorContainer : null;
+    const inChat = node && (node.nodeType === 1 ? node : node.parentElement)?.closest(".messages-timeline-scroll,[data-message-role]");
+    picked = s.aiTranslate && inChat ? sel.toString().trim().slice(0,6000) : "";
+    translate.hidden = !picked;
+    if (!picked) return;
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    translate.textContent = t("Translate","翻译");
+    translate.style.left = Math.round(Math.max(8,Math.min(win.innerWidth-80,r.left + r.width/2 + (quote.hidden ? -28 : 36))))+"px";
+    translate.style.top = Math.round(Math.max(8,r.top - 34))+"px";
+  };
+  translate.addEventListener("pointerdown",e => e.preventDefault());
+  translate.addEventListener("click",() => {
+    translate.hidden = true;
+    askModel(t("Translation","译文"), zh() ? "把用户给出的文字翻译成简体中文；如果原文是中文则翻译成英文。只输出译文。" : "Translate the text into English; if it is already English, into Simplified Chinese. Output only the translation.", picked);
+  });
+  const enhance = el("button","t3e-keys-open t3e-enhance","✨"); enhance.type = "button"; enhance.hidden = true; doc.body.append(enhance);
+  enhance.addEventListener("click",() => {
+    const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]'), draft = editor?.innerText.trim();
+    const title = t("Improved prompt","优化后的提示词");
+    if (!draft) return showPop(title,t("Write a draft first.","请先写草稿。"));
+    askModel(title,"Rewrite the user's prompt for a coding agent so that it is clear and specific. Keep the language, intent, file paths, @mentions and code unchanged. Do not invent requirements. Output only the rewritten prompt.",draft,reply => [
+      button(t("Replace draft","替换草稿"),false,() => {
+        closePop();
+        // Refuse if the draft changed while the model was working.
+        if (editor.innerText.trim() !== draft) return showPop(title,reply);
+        focusGuard?.allowReturnFocus?.(editor); editor.focus();
+        win.getSelection().selectAllChildren(editor);
+        win.setTimeout(() => {
+          const data = new win.DataTransfer(); data.setData("text/plain",reply);
+          if (editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }))) doc.execCommand?.("insertText",false,reply);
+        },30);
+      }), button(t("Keep mine","保留原文"),false,closePop)]);
+  });
+  const ideas = el("div","t3e-ideas"); ideas.hidden = true; doc.body.append(ideas);
+  let ideasPath = "", ideaRun = 0;
+  const dropIdeas = () => { ideaRun++; ideas.hidden = true; ideas.replaceChildren(); };
+  const suggest = async () => {
+    if (!aiReady()) return;
+    const last = role => [...doc.querySelectorAll(`[data-message-role="${role}"]`)].pop()?.innerText.trim().slice(-3000) ?? "";
+    const exchange = "User:\n"+last("user")+"\n\nAssistant:\n"+last("assistant"), path = win.location.pathname, run = ++ideaRun;
+    try {
+      const list = t3Suggestions(await t3AiRequest(s,"Suggest three short follow-up messages the user might send next, in the user's language. Reply with a JSON array of three strings only.",exchange,win.fetch.bind(win)));
+      if (run !== ideaRun || path !== win.location.pathname || !list.length) return;
+      ideasPath = path;
+      ideas.replaceChildren(...list.map(text => button(text,false,() => { const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]'); if (editor) insertText(editor,text); dropIdeas(); })), button("✕",false,dropIdeas));
+      ideas.hidden = false;
+    } catch {}
+  };
+
+  // Fold buttons for long code; the code itself is never removed.
+  const foldCode = () => {
+    for (const block of doc.querySelectorAll(".chat-markdown-codeblock")) {
+      let b = block.querySelector(":scope > .t3e-fold");
+      if (!s.foldCode || (block.querySelector("pre")?.textContent.split("\n").length ?? 0) < 48) { b?.remove(); block.removeAttribute("data-t3e-folded"); continue; }
+      const label = block.hasAttribute("data-t3e-folded") ? t("Show all","展开全部") : t("Fold","折叠");
+      if (!b) { b = el("button","t3e-fold"); b.type = "button"; b.addEventListener("click",() => { block.toggleAttribute("data-t3e-folded"); tick(); }); block.append(b); }
+      if (b.textContent !== label) b.textContent = label;
+    }
+  };
+
+  const onUp = () => win.setTimeout(() => { offerQuote(); offerTranslate(); },0);
   doc.addEventListener("pointerup",onUp,true);
   doc.addEventListener("keyup",onUp,true);
 
@@ -8367,7 +8494,9 @@ export function t3StartExtras(win = globalThis.window) {
   };
   restore.addEventListener("click",() => { const saved = readDrafts()[win.location.pathname], editor = editorEl(); if (saved && editor) insertText(editor,saved[0]); restore.hidden = true; });
   const onType = e => { if (e.target.closest?.("[data-chat-composer-form]")) { typedAt = Date.now(); draftPath = win.location.pathname; } };
-  doc.addEventListener("input",onType,true);
+  // The editor swallows input events on delete, and sending is a click or Enter.
+  const TYPING = ["input","beforeinput","keyup","cut","click"];
+  for (const type of TYPING) doc.addEventListener(type,onType,true);
 
   // Turn outline and image stage.
   const outline = el("nav","t3e-outline"); outline.hidden = true; doc.body.append(outline);
@@ -8450,10 +8579,18 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const keys = el("div","t3e-keys"); keys.hidden = true; keys.setAttribute("role","dialog"); keys.setAttribute("aria-modal","true"); doc.body.append(keys);
   const keysButton = el("button","t3e-keys-open","⌨"); keysButton.type = "button"; keysButton.hidden = true; doc.body.append(keysButton);
-  const closeKeys = () => { keys.hidden = true; keys.replaceChildren(); };
+  // A removed focused element makes T3 focus the whole chat area and ring it; hand focus back instead.
+  let cameFrom = null;
+  const giveBackFocus = () => {
+    const to = cameFrom?.isConnected && cameFrom !== doc.body ? cameFrom : doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
+    cameFrom = null;
+    if (to) { focusGuard?.allowReturnFocus?.(to); to.focus({ preventScroll:true }); }
+  };
+  const closeKeys = () => { const had = keys.contains(doc.activeElement); if (had) giveBackFocus(); keys.hidden = true; keys.replaceChildren(); };
   const openKeys = () => {
     const props = pickerProps();
     if (!props) return false;
+    if (keys.hidden) cameFrom = doc.activeElement;
     const panel = el("div","t3e-keys-panel"), search = el("input"), grid = el("div","t3e-keys-grid");
     keys.dataset.look = s.modelKeys; keys.setAttribute("aria-label",t("Model keyboard","模型键盘"));
     search.type = "search"; search.placeholder = t("Search models","搜索模型"); search.setAttribute("aria-label",search.placeholder);
@@ -8495,8 +8632,10 @@ export function t3StartExtras(win = globalThis.window) {
   const dockBody = el("div","t3e-dock-body");
   const go = path => { dock.hidden = true; win.history.pushState({},"",path); win.dispatchEvent(new win.PopStateEvent("popstate")); };
   const toggleDock = open => {
+    const had = dock.contains(doc.activeElement);
+    if (dock.hidden && (open ?? true)) cameFrom = doc.activeElement;
     dock.hidden = !(open ?? dock.hidden);
-    if (dock.hidden) return;
+    if (dock.hidden) { if (had) giveBackFocus(); return; }
     const head = el("header"), links = el("nav");
     head.append(el("strong","","Prism"),button("✕",false,() => toggleDock(false)));
     for (const [en,cn,path] of [["Appearance","外观","/settings/appearance"],["Built-in browser","内置浏览器","/settings/browser"],["Usage","用量","/usage"]])
@@ -8565,7 +8704,7 @@ export function t3StartExtras(win = globalThis.window) {
   const drawSection = (mount,own,after) => {
     const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },zh()]);
     if (own && (!after || own.previousElementSibling === after) && own.dataset.sig === signature) return;
-    if (own && own.contains(doc.activeElement) && doc.activeElement.tagName === "TEXTAREA") return;
+    if (own && own.contains(doc.activeElement) && /^(TEXTAREA|INPUT)$/.test(doc.activeElement.tagName)) return;
     const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
     own?.remove();
     // A sibling section, so the main block can redraw without dropping this one.
@@ -8614,6 +8753,18 @@ export function t3StartExtras(win = globalThis.window) {
       range.addEventListener("change",() => save("wallDim",Number(range.value)));
       row("Dimming","淡化").append(range);
     }
+    for (const [key,en,cn,hintEn,hintCn,type,placeholder] of [
+      ["aiUrl","Model address","模型地址","OpenAI-compatible base URL; http only for this computer","OpenAI 兼容接口地址，http 仅限本机","url","https://…/v1"],
+      ["aiModel","Model name","模型名","","","text",""],
+      ["aiKey","API key","API 密钥","Stored on this device only, never exported","只存在本机，不会导出","password",""]]) {
+      const input = el("input","t3e-ai-input"); input.type = type; input.value = s[key]; input.placeholder = placeholder; input.autocomplete = "off"; input.dataset.pref = key; input.setAttribute("aria-label",t(en,cn));
+      input.addEventListener("change",() => {
+        const value = input.value.trim(), valid = t3ExtraSettings(JSON.stringify({ [key]:value }))[key];
+        if (value !== valid) { input.value = s[key]; return win.alert(t("That value was not accepted. Use https, or http on 127.0.0.1.","该值无效。请用 https，本机可用 http://127.0.0.1。")); }
+        save(key,valid);
+      });
+      row(en,cn,hintEn,hintCn).append(input);
+    }
     const css = row("Custom CSS","自定义 CSS","Applied only on this device","仅在本机生效");
     const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
     area.addEventListener("change",() => save("css",area.value));
@@ -8625,12 +8776,12 @@ export function t3StartExtras(win = globalThis.window) {
       try {
         const data = JSON.parse(await load2.files[0].text());
         win.localStorage.setItem(T3_LANDING_KEY, JSON.stringify(t3LandingSettings(JSON.stringify(data.prism))));
-        win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(t3ExtraSettings(JSON.stringify(data.extras))));
+        win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(t3ExtraSettings(JSON.stringify({ ...data.extras, aiKey:s.aiKey }))));
         win.location.reload();
       } catch { win.alert(t("That file is not a Prism settings file.","这不是 Prism 设置文件。")); }
     });
     io.append(button(t("Export","导出"),false,() => {
-      const blob = new win.Blob([JSON.stringify({ prism:t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)), extras:s },null,2)],{ type:"application/json" });
+      const blob = new win.Blob([JSON.stringify({ prism:t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)), extras:{ ...s, aiKey:"" } },null,2)],{ type:"application/json" });
       const a = el("a"); a.href = win.URL.createObjectURL(blob); a.download = "prism-settings.json"; a.click();
       win.setTimeout(() => win.URL.revokeObjectURL(a.href),1000);
     }), button(t("Import","导入"),false,() => load2.click()), load2,
@@ -8658,6 +8809,19 @@ export function t3StartExtras(win = globalThis.window) {
       if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
       try { syncVideo(); } catch { dropVideo(); }
       try {
+        foldCode();
+        enhance.hidden = !(s.aiEnhance && !blocked && rect?.width);
+        if (!enhance.hidden) {
+          enhance.title = t("Improve my prompt","优化提示词"); enhance.setAttribute("aria-label",enhance.title);
+          const tight = rect.right + 8 > win.innerWidth - 36;
+          Object.assign(enhance.style,{ left:Math.round(tight ? rect.right - 68 : rect.right + 8)+"px", top:Math.round(tight ? rect.top - 34 : rect.bottom - (s.modelKeys === "off" ? 34 : 68))+"px" });
+        }
+        if (!s.aiTranslate) translate.hidden = true;
+        if (!ideas.hidden && (!s.aiSuggest || ideasPath !== win.location.pathname || working || blocked)) dropIdeas();
+        if (!ideas.hidden && rect?.width) Object.assign(ideas.style,{ left:Math.round(rect.left)+"px", width:Math.round(rect.width)+"px", bottom:Math.round(win.innerHeight - rect.top + 6)+"px" });
+        if (s.aiSuggest && wasWorking && !working && workPath === win.location.pathname) suggest();
+      } catch { enhance.hidden = translate.hidden = ideas.hidden = true; }
+      try {
         const composer = !blocked && rect?.width;
         keysButton.hidden = !(s.modelKeys !== "off" && composer);
         if (!keysButton.hidden) { keysButton.title = t("Model keyboard (Alt+M)","模型键盘（Alt+M）"); keysButton.setAttribute("aria-label",keysButton.title); Object.assign(keysButton.style,{ left:Math.round(rect.right + 8 > win.innerWidth - 36 ? rect.right - 34 : rect.right + 8)+"px", top:Math.round(rect.right + 8 > win.innerWidth - 36 ? rect.top - 34 : rect.bottom - 34)+"px" }); }
@@ -8676,9 +8840,9 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("storage",e => { if (e.key === T3_EXTRA_KEY) { load(); apply(); tick(); } });
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); dropVideo(); keys.remove(); keysButton.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     scroller?.destroy?.(); focusGuard?.destroy?.();
-    doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); doc.removeEventListener("input",onType,true);
+    doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);
     doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
 }
 
