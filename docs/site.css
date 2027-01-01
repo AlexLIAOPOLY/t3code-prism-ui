@@ -1148,7 +1148,8 @@ button {
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: 18px;
 }
 
@@ -1161,6 +1162,9 @@ button {
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
   transition: border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .cmp-card:hover {
@@ -1168,6 +1172,7 @@ button {
 }
 
 .cmp-card-head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1178,14 +1183,53 @@ button {
 }
 
 .cmp-card-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 600;
   color: rgba(238, 244, 255, 0.94);
   letter-spacing: 0.01em;
 }
 
+/* Every gallery card shares one 3:2 stage so all cards line up as equal rectangles. */
 .cmp-card-stage {
+  flex: none;
   width: 100%;
+  aspect-ratio: 3 / 2;
+  isolation: isolate;
+}
+
+/* Keep each screenshot uncropped; the narrow letterbox strips are filled with a blurred copy of the same frame. */
+.cmp-card-stage .cmp-img {
+  object-fit: contain;
+  z-index: 1;
+}
+
+.cmp-card-stage::before,
+.cmp-card-stage .cmp-before-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) saturate(1.12) brightness(0.8);
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.cmp-card-stage::before {
+  background-image: var(--cmp-after-bg, none);
+}
+
+.cmp-card-stage .cmp-before-wrap {
+  z-index: 2;
+}
+
+.cmp-card-stage .cmp-before-wrap::before {
+  background-image: var(--cmp-before-bg, none);
 }
 
 .cmp-card-stage .cmp-badge {
@@ -1208,6 +1252,7 @@ button {
 }
 
 .cmp-card-cap {
+  flex: 1;
   margin: 0;
   padding: 10px 14px 13px;
   font-size: 12px;
