@@ -7599,7 +7599,7 @@ export function t3ThemeTrim(win, doc) {
     for (const pseudo of ["::after","::before"]) {
       const s = win.getComputedStyle(source,pseudo);
       if (!s?.backgroundImage?.includes("url(") || !(parseFloat(s.height) <= 24) || s.backgroundRepeat !== "repeat-x") continue;
-      return '.t3e-landing::after,.t3e-prefs-box::after{content:"";position:absolute;pointer-events:none;top:' + s.top +
+      return '.t3e-landing::after,.t3e-prefs-box::after,.t3e-dock::after{content:"";position:absolute;pointer-events:none;top:' + s.top +
         ';left:' + s.left + ';right:' + s.right + ';height:' + s.height + ';background-image:' + s.backgroundImage +
         ';background-size:' + s.backgroundSize + ';background-repeat:repeat-x;background-position:' + s.backgroundPosition + '}';
     }
@@ -7694,13 +7694,27 @@ const T3_LANDING_CSS = `
 .t3e-prefs-reset{margin-top:8px;text-align:right}
 .t3e-prefs-pet{display:inline-block;width:36px;height:21px;vertical-align:middle;margin-right:10px}
 .t3e-prefs select{font:inherit;color:var(--foreground);background:var(--popover,var(--background));border:1px solid var(--border);border-radius:8px;padding:4px 10px;max-width:220px}
-.t3e-prefs-toolbar{position:sticky;top:8px;z-index:10;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:10px 12px;background:color-mix(in srgb,var(--card,var(--background)) 84%,transparent);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:calc(var(--radius,.5rem) + 4px);box-shadow:0 2px 10px color-mix(in srgb,var(--foreground) 5%,transparent);font-family:inherit;color:var(--card-foreground,var(--foreground));box-sizing:border-box}
+.t3e-prefs-row[data-cond-hidden="1"]{display:none!important}
+.t3e-prefs-toolbar{position:sticky;top:10px;z-index:12;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:6px 8px 6px 10px;border-radius:999px;font-family:inherit;color:var(--card-foreground,var(--foreground));box-sizing:border-box;background:linear-gradient(180deg,rgba(255,255,255,.68) 0%,color-mix(in srgb,var(--card,#ffffff) 48%,transparent) 100%);backdrop-filter:blur(28px) saturate(190%) brightness(1.03);-webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.03);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.32),0 8px 28px rgba(15,23,42,.08),0 1px 4px rgba(15,23,42,.05);transition:box-shadow 200ms ease,border-color 200ms ease}
+html.dark .t3e-prefs-toolbar{background:linear-gradient(180deg,rgba(255,255,255,.11) 0%,color-mix(in srgb,var(--card,#111318) 54%,transparent) 100%);backdrop-filter:blur(28px) saturate(180%) brightness(1.08);-webkit-backdrop-filter:blur(28px) saturate(180%) brightness(1.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.44)}
 .t3e-prefs-toolbar *{box-sizing:border-box}
-.t3e-prefs-toolbar input[type=search]{width:100%;max-width:340px;font:inherit;font-size:12.5px;color:var(--foreground);background:color-mix(in srgb,var(--background) 85%,transparent);border:1px solid var(--border);border-radius:calc(var(--radius,.5rem) + 1px);padding:6px 11px;outline:0}
-.t3e-prefs-toolbar input[type=search]:focus{border-color:var(--primary)}
-.t3e-prefs-cats{display:flex;flex-wrap:wrap;gap:5px}
-.t3e-prefs-cats button{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted-foreground);cursor:pointer;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
-.t3e-prefs-cats button[aria-pressed=true]{color:var(--foreground);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.t3e-prefs-cats{display:flex;flex:1 1 auto;min-width:0;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:3px;scrollbar-width:none;-ms-overflow-style:none}
+.t3e-prefs-cats::-webkit-scrollbar{display:none}
+.t3e-prefs-cats button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted-foreground);cursor:pointer;transition:background 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease}
+.t3e-prefs-cats button:hover{color:var(--foreground);background:color-mix(in srgb,var(--foreground) 7%,transparent)}
+.t3e-prefs-cats button[aria-pressed=true]{color:var(--foreground);border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 18%,color-mix(in srgb,#fff 45%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 4px color-mix(in srgb,var(--primary) 22%,transparent)}
+html.dark .t3e-prefs-cats button[aria-pressed=true]{background:color-mix(in srgb,var(--primary) 24%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 6px color-mix(in srgb,var(--primary) 28%,transparent)}
+.t3e-search-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;border-radius:999px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.68);box-shadow:inset 0 1px 2px rgba(15,23,42,.06),inset 0 -1px 0 rgba(255,255,255,.5);padding:0 8px 0 10px;height:30px;transition:width 220ms cubic-bezier(.22,1,.36,1),border-color 160ms ease,box-shadow 160ms ease}
+html.dark .t3e-search-wrap{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.08)}
+.t3e-search-wrap:focus-within{border-color:color-mix(in srgb,var(--primary) 62%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
+.t3e-search-ico{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;color:var(--muted-foreground);pointer-events:none;flex:none;margin-right:6px}
+.t3e-prefs-toolbar input[type=search]{width:142px;min-width:0;height:100%;font:inherit;font-size:12px;color:var(--foreground);background:transparent;border:0;border-radius:999px;padding:0;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none;transition:width 220ms cubic-bezier(.22,1,.36,1)}
+.t3e-prefs-toolbar input[type=search]::-webkit-search-cancel-button,.t3e-prefs-toolbar input[type=search]::-webkit-search-decoration{display:none}
+.t3e-prefs-toolbar input[type=search]:focus{width:206px}
+.t3e-prefs-toolbar input[type=search]::placeholder{color:var(--muted-foreground)}
+.t3e-search-clr{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:4px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--foreground) 12%,transparent);color:var(--foreground);font-size:12px;line-height:1;cursor:pointer;flex:none}
+.t3e-search-clr[hidden]{display:none}
+@media (max-width:720px){.t3e-prefs-toolbar{flex-wrap:wrap;border-radius:20px;padding:8px}.t3e-search-wrap{width:100%}.t3e-prefs-toolbar input[type=search],.t3e-prefs-toolbar input[type=search]:focus{width:100%;flex:1}}
 [data-t3e-prism-only="1"] > :not(.t3e-prefs):not(.t3e-prefs-toolbar){display:none!important}
 [data-t3e-prism-only="1"] .t3e-prefs:not(.t3e-prefs-extra){margin-top:0!important}
 [data-t3e-prism-nav="1"] button[data-active="true"]{background:var(--sidebar-row-active,color-mix(in srgb,var(--primary) 15%,transparent))!important;color:var(--sidebar-foreground,var(--foreground))!important;font-weight:600}
@@ -8054,7 +8068,7 @@ export function t3StartLanding(win = globalThis.window) {
         if (storeWrap) storeWrap.hidden = !showStore;
       }
       for (const boxEl of sec.querySelectorAll(".t3e-prefs-box")) {
-        const anyVis = [...boxEl.querySelectorAll(".t3e-prefs-row")].some(r => !r.hidden);
+        const anyVis = [...boxEl.querySelectorAll(".t3e-prefs-row")].some(r => !r.hidden && r.dataset.condHidden !== "1");
         boxEl.hidden = !anyVis;
         const blk = boxEl.closest(".t3e-cat-block");
         if (blk && !blk.querySelector(".t3e-store")) blk.hidden = !anyVis;
@@ -8068,17 +8082,13 @@ export function t3StartLanding(win = globalThis.window) {
     if (tb && tb.parentElement === host && tb.dataset.lang === curLang) {
       toolbarEl = tb; toolbarHost = host;
       const inp = tb.querySelector("input[type=search]");
-      if (inp && doc.activeElement !== inp && inp.value !== settingsFilter) inp.value = settingsFilter;
+      if (inp && doc.activeElement !== inp && inp.value !== settingsFilter) { inp.value = settingsFilter; const clr = tb.querySelector(".t3e-search-clr"); if (clr) clr.hidden = !settingsFilter; }
       return tb;
     }
     const prevSearchFocus = tb?.contains(doc.activeElement);
     const nextTb = el("div","t3e-prefs-toolbar");
     nextTb.setAttribute("data-t3e-prism-toolbar", "1");
     nextTb.dataset.lang = curLang;
-    const search = el("input"); search.type = "search"; search.value = settingsFilter;
-    search.dataset.pref = "__search"; search.placeholder = tr("search","Filter settings…");
-    search.setAttribute("aria-label", search.placeholder);
-    search.addEventListener("input", () => { settingsFilter = search.value; applySettingsFilter(); });
     const cats = el("div","t3e-prefs-cats");
     for (const [cid, key] of [
       ["all","all"], ["overview","catOverview"], ["theme","catTheme"], ["visual","catVisual"],
@@ -8088,7 +8098,18 @@ export function t3StartLanding(win = globalThis.window) {
       cb.dataset.cat = cid;
       cats.append(cb);
     }
-    nextTb.append(search, cats);
+    const searchWrap = el("div","t3e-search-wrap");
+    const ico = el("span","t3e-search-ico");
+    ico.innerHTML = '<svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>';
+    const search = el("input"); search.type = "search"; search.value = settingsFilter;
+    search.dataset.pref = "__search"; search.placeholder = tr("search","Filter settings…");
+    search.setAttribute("aria-label", search.placeholder);
+    const clr = el("button","t3e-search-clr","×"); clr.type = "button"; clr.hidden = !settingsFilter;
+    clr.setAttribute("aria-label", t("Clear search","清空搜索"));
+    clr.addEventListener("click", () => { settingsFilter = ""; search.value = ""; clr.hidden = true; applySettingsFilter(); search.focus(); });
+    search.addEventListener("input", () => { settingsFilter = search.value; clr.hidden = !search.value; applySettingsFilter(); });
+    searchWrap.append(ico, search, clr);
+    nextTb.append(cats, searchWrap);
     if (tb && tb.parentElement === host) tb.replaceWith(nextTb);
     else {
       tb?.remove();
@@ -8229,7 +8250,7 @@ export function t3StartLanding(win = globalThis.window) {
         if (trim.textContent !== css) trim.textContent = css;
       }
       drawPrefs();
-      const blocked = doc.hidden || [...doc.querySelectorAll('[role=dialog],[role=alertdialog]')].some(visible);
+      const blocked = doc.hidden || [...doc.querySelectorAll('[role="alertdialog"],[role="dialog"][aria-modal="true"]:not([data-slot="popover-popup"])')].some(visible);
       const form = doc.querySelector("[data-chat-composer-form]");
       const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
       const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
@@ -8353,17 +8374,27 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
   thoughtTranslate:"off", annotate:false, convReorder:false, projectPartitions:false, inlineDiffEnhance:false, largeFileViewer:false,
   auroraOrb:"off", codexFlow:false, effortMemory:false, contextMenu:false, scrollButtons:false, batterySaver:false, terminalFont:"default",
+  accentTone:"follow", ambientIntensity:100, darkAura:"off", darkAuraStyle:"prism", convRipple:"off",
+  thoughtView:"immersive", permissionIconTone:"off", placeholderStyle:"default", composerRestyle:false,
+  sidebarRestyle:false, sidebarNavFold:false, sidePanelVerticalTabs:false, ignoreReducedMotion:false,
+  contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise",
+  uiFontCustom:"", chatFontCustom:"", codeFontCustom:"", terminalFontCustom:"",
 });
 const T3_EXTRA_CHOICES = {
-  glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
-  codeFont:["default","menlo","monaco","jetbrains","fira"], corners:["default","sharp","soft","round"],
-  bubble:["default","outline","tint","plain"],
+  glow:["off","running","always"], chatFont:["default","serif","rounded","kaiti","mono","system"],
+  codeFont:["default","menlo","monaco","jetbrains","fira","ptmono"], corners:["default","sharp","soft","round"],
   palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night",
     "terracottaNight","terracottaDay","jadeNight","jadeDay","violetNight","violetDay","oceanNight","oceanDay"],
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
-  island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","mono"],
+  bubble:["default","prism","aura","outline","tint","plain"],
+  island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","kaiti","mono"],
   thoughtTranslate:["off","button","auto"],
-  auroraOrb:["off","on"], terminalFont:["default","menlo","monaco","jetbrains","fira"],
+  auroraOrb:["off","on"], terminalFont:["default","menlo","monaco","jetbrains","fira","ptmono"],
+  accentTone:["follow","cobalt","iris","amber","mono"],
+  darkAura:["off","subtle","medium","full"], darkAuraStyle:["prism","classic","amber","mono"],
+  convRipple:["off","subtle","medium","full"], thoughtView:["immersive","bilingual"],
+  permissionIconTone:["off","duotone"], placeholderStyle:["default","studio"],
+  aiEnhancePreset:["concise","architecture","debug","elaborate"],
 };
 const T3_THREAD_ORDER_KEY = "t3e-prism-thread-order";
 export function t3ProjectHue(name) {
@@ -8398,9 +8429,23 @@ export function t3FindMatches(text, query, limit = 500) {
   return hits;
 }
 const T3_EXTRA_KEY = "t3e-prism-extras";
-const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
-  mono:'ui-monospace,Menlo,monospace', system:'-apple-system,"PingFang SC",sans-serif' };
-const T3_CODE_FONTS = { menlo:"Menlo,monospace", monaco:"Monaco,Menlo,monospace", jetbrains:'"JetBrains Mono",Menlo,monospace', fira:'"Fira Code",Menlo,monospace' };
+const T3_CHAT_FONTS = {
+  system:'"Heiti SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  serif:'"New York",ui-serif,Georgia,"Songti SC","STSong","Hiragino Mincho ProN","Noto Serif CJK SC",serif',
+  rounded:'ui-rounded,"Hiragino Maru Gothic ProN","Yuanti SC","STYuanti-SC-Regular","Arial Rounded MT Bold",sans-serif',
+  kaiti:'"Kaiti SC","STKaiti","Kai","BiauKai",Georgia,serif',
+  mono:'ui-monospace,"SF Mono",Menlo,"PingFang SC",monospace',
+};
+const T3_CODE_FONTS = {
+  menlo:'Menlo,"SF Mono",monospace',
+  monaco:'Monaco,Menlo,monospace',
+  jetbrains:'"JetBrains Mono","SF Mono",Menlo,monospace',
+  fira:'"Fira Code","SF Mono",Menlo,monospace',
+  ptmono:'"PT Mono","SF Mono",Menlo,monospace',
+};
+const T3_ACCENT_TONES = { cobalt:"#3B82F6", iris:"#8B5CF6", amber:"#D97706", mono:"#64748B" };
+const T3_CUSTOM_FONT_KEYS = new Set(["uiFontCustom","chatFontCustom","codeFontCustom","terminalFontCustom"]);
+const t3CleanFont = v => (typeof v === "string" && /^[a-zA-Z0-9\u4e00-\u9fff ,"'_-]{0,120}$/.test(v.trim())) ? v.trim() : "";
 
 export function t3ExtraSettings(raw) {
   const out = { ...T3_EXTRA_DEFAULTS };
@@ -8409,7 +8454,8 @@ export function t3ExtraSettings(raw) {
   for (const [k,v] of Object.entries(data ?? {})) {
     if (!(k in out)) continue;
     const ok = T3_EXTRA_CHOICES[k] ? T3_EXTRA_CHOICES[k].includes(v)
-      : k === "wallDim" ? Number.isInteger(v) && v >= 0 && v <= 95
+      : (k === "wallDim" || k === "ambientIntensity") ? Number.isInteger(v) && v >= 0 && v <= (k === "wallDim" ? 95 : 100)
+      : T3_CUSTOM_FONT_KEYS.has(k) ? typeof v === "string" && v.trim() === t3CleanFont(v)
       : k === "wallpaper" ? typeof v === "string" && (v === "" || /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)) && v.length < 4_000_000
       : k === "css" ? typeof v === "string" && v.length <= 8000
       // Plain HTTP only for this computer: a key must not cross a network unencrypted.
@@ -8446,7 +8492,7 @@ const T3_PALETTES = {
 const T3_LIGHT_PALETTES = ["crystal","alabaster","porcelain","lilac","terracottaDay","jadeDay","violetDay","oceanDay"];
 export const T3_THEME_STORE = [
   ["Classic","经典",[["theme","Current theme","当前主题"],["obsidian","Obsidian","曜石黑"],["warm","Warm black","暖黑"],["night","Night","夜蓝"],["terracotta","Terracotta","陶土"],["crystal","Crystal","水晶"],["alabaster","Alabaster","象牙"],["porcelain","Porcelain","瓷白"],["lilac","Lilac","丁香"]]],
-  ["Borealis ceramic","Borealis 陶瓷",[["terracottaNight","Terracotta dark","赤陶·深"],["jadeNight","Jade dark","青瓷·深"],["violetNight","Violet dark","紫釉·深"],["oceanNight","Deep sea","深海·深"],["terracottaDay","Terracotta light","赤陶·浅"],["jadeDay","Jade light","青瓷·浅"],["violetDay","Violet light","紫釉·浅"],["oceanDay","Deep sea light","深海·浅"]]],
+  ["Borealis ceramic","Borealis 陶瓷",[["terracottaNight","Terracotta dark","赤陶·深"],["jadeNight","Jade dark","青瓷·深"],["violetNight","Violet dark","紫釉·深"],["oceanNight","Deep sea dark","深海·深"],["terracottaDay","Terracotta light","赤陶·浅"],["jadeDay","Jade light","青瓷·浅"],["violetDay","Violet light","紫釉·浅"],["oceanDay","Deep sea light","深海·浅"]]],
 ];
 export function t3PaletteCss(name, accent = "") {
   const out = [], p = T3_PALETTES[name];
@@ -8470,33 +8516,50 @@ export function t3PaletteCss(name, accent = "") {
 
 export function t3ExtraCss(s) {
   const css = [], msg = "[data-message-role]";
-  const palette = t3PaletteCss(s.palette, s.accent);
+  const effAccent = s.accent || T3_ACCENT_TONES[s.accentTone] || "";
+  const palette = t3PaletteCss(s.palette, effAccent);
   if (palette) css.push(palette);
   const size = { small:"13px", large:"15.5px", xlarge:"17px" }[s.fontSize];
   if (size) css.push(`${msg},${msg} p,${msg} li,[data-chat-composer-form] [contenteditable]{font-size:${size}!important}`);
   if (s.ligatures) css.push(`pre,code{font-variant-ligatures:contextual common-ligatures!important}`);
   if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
-  if (s.rim) css.push(`[data-slot="composer-shell"]{position:relative}[data-slot="composer-shell"]::marker{content:none}.t3e-rim{position:fixed;pointer-events:none;z-index:7;border-radius:18px;padding:1px;background:radial-gradient(180px 90px at var(--x,-999px) var(--y,-999px),var(--primary),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}`);
+  if (s.rim) css.push(`[data-slot="composer-shell"]{position:relative}`);
   if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
   // With contained long code the header already sits above the scrolling box.
   if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
   if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
   if (s.codexFlow) css.push(`[data-timeline-row-kind="work"] .border,[data-timeline-row-kind="working"] .border{border-color:color-mix(in srgb,var(--border) 35%,transparent)!important;background:transparent!important}[data-timeline-row-kind="work"]{padding-top:2px!important;padding-bottom:2px!important}`);
-  if (T3_CODE_FONTS[s.terminalFont]) css.push(`.xterm,.xterm-rows,.xterm-screen{font-family:${T3_CODE_FONTS[s.terminalFont]}!important}`);
   if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
   if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
-  if (T3_CHAT_FONTS[s.uiFont]) css.push(`:root,body,button,input,textarea,[data-sidebar]{font-family:${T3_CHAT_FONTS[s.uiFont]}!important}`);
+  const uiF = t3CleanFont(s.uiFontCustom) || T3_CHAT_FONTS[s.uiFont] || "";
+  if (uiF) css.push(`:root,:host{--font-sans:${uiF}!important}html,body,body *:not(pre):not(pre *):not(code):not(code *):not(.xterm):not(.xterm *):not(kbd){font-family:var(--font-sans)!important}`);
   if (s.foldCode) css.push(`.chat-markdown-codeblock[data-t3e-folded] pre{max-height:12em!important;overflow:hidden!important;-webkit-mask-image:linear-gradient(#000 60%,transparent)}.t3e-fold{display:block;width:100%;border:0;border-top:1px solid var(--border);background:transparent;color:var(--muted-foreground);font:inherit;font-size:11.5px;padding:3px;cursor:pointer}`);
-  if (T3_CHAT_FONTS[s.chatFont]) css.push(`${msg},[data-chat-composer-form] [contenteditable]{font-family:${T3_CHAT_FONTS[s.chatFont]}!important}`);
-  if (T3_CODE_FONTS[s.codeFont]) css.push(`:root{--font-mono:${T3_CODE_FONTS[s.codeFont]}!important}pre,code{font-family:${T3_CODE_FONTS[s.codeFont]}!important}`);
+  const chatF = t3CleanFont(s.chatFontCustom) || T3_CHAT_FONTS[s.chatFont] || "";
+  if (chatF) css.push(`${msg},${msg} *:not(pre):not(pre *):not(code):not(code *):not(kbd),[data-chat-composer-form] [contenteditable],[data-chat-composer-form] [contenteditable] *{font-family:${chatF}!important}`);
+  const codeF = t3CleanFont(s.codeFontCustom) || T3_CODE_FONTS[s.codeFont] || "";
+  if (codeF) css.push(`:root,:host{--font-mono:${codeF}!important}pre,pre *,code,code *,kbd{font-family:var(--font-mono)!important}`);
+  const termF = t3CleanFont(s.terminalFontCustom) || T3_CODE_FONTS[s.terminalFont] || "";
+  if (termF) css.push(`.xterm,.xterm-rows,.xterm-screen,.xterm span{font-family:${termF}!important}`);
   const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
   if (radius) css.push(`:root{--radius:${radius}!important;--radius-sm:calc(${radius} * .6)!important;--radius-md:calc(${radius} * .85)!important;--radius-lg:${radius}!important;--radius-xl:calc(${radius} * 1.25)!important;--radius-2xl:calc(${radius} * 1.5)!important}[data-slot="composer-shell"],[data-user-message-bubble],.t3e-landing,.t3e-prefs-box,.t3e-card{border-radius:${radius}!important}`);
   const bubble = '[data-message-role="user"] [data-user-message-bubble],[data-message-role="user"] .rounded-2xl';
+  if (s.bubble === "prism") css.push(`${bubble}{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 16%,var(--card,var(--background))),color-mix(in srgb,var(--app-theme-accent,var(--primary)) 8%,var(--card,var(--background))))!important;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 20px color-mix(in srgb,var(--primary) 12%,transparent)!important;backdrop-filter:blur(14px)}`);
+  if (s.bubble === "aura") css.push(`${bubble}{background:color-mix(in srgb,var(--card,var(--background)) 90%,var(--primary) 10%)!important;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 14%,transparent),0 8px 26px color-mix(in srgb,var(--primary) 18%,transparent)!important}`);
   if (s.bubble === "outline") css.push(`${bubble}{background:transparent!important;border:1px solid var(--border)!important}`);
   if (s.bubble === "tint") css.push(`${bubble}{background:color-mix(in srgb,var(--primary) 16%,var(--background))!important}`);
   if (s.bubble === "plain") css.push(`${bubble}{background:transparent!important;border-color:transparent!important;box-shadow:none!important}`);
+  if (s.composerRestyle) css.push(`[data-slot="composer-shell"]{background:color-mix(in srgb,var(--card,var(--background)) 82%,transparent)!important;backdrop-filter:blur(22px) saturate(165%)!important;border:1px solid color-mix(in srgb,var(--foreground) 14%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.16)!important}`);
+  if (s.sidebarRestyle) css.push(`[data-sidebar="sidebar"],aside[data-slot="sidebar"]{background:color-mix(in srgb,var(--sidebar,var(--card,var(--background))) 84%,transparent)!important;backdrop-filter:blur(20px) saturate(150%)!important;border-right:1px solid color-mix(in srgb,var(--border) 78%,transparent)!important}`);
+  if (s.sidebarNavFold) css.push(`[data-sidebar="content"] [data-thread-item]{margin-top:0!important;margin-bottom:0!important}[data-sidebar="header"]{padding-top:6px!important;padding-bottom:6px!important}`);
+  if (s.sidePanelVerticalTabs) css.push(`[data-slot="tabs-list"],[data-right-panel-tabs]{flex-direction:column!important;align-items:stretch!important;width:auto!important}`);
+  if (s.permissionIconTone === "duotone") css.push(`.t3e-perm-btn svg,[data-chat-composer-form] button[aria-label*="access" i] svg{color:var(--primary)!important;fill:color-mix(in srgb,var(--primary) 22%,transparent)!important}`);
+  if (s.placeholderStyle === "studio") css.push(`[data-chat-composer-form] [contenteditable][data-empty="true"]::before,[data-chat-composer-form] [data-placeholder]::before{font-style:italic!important;letter-spacing:.015em!important;opacity:.7!important}`);
+  const amb = Math.max(0, Math.min(100, Number.isFinite(s.ambientIntensity) ? s.ambientIntensity : 100)) / 100;
+  if (amb !== 1 || s.auroraOrb === "on" || s.glow !== "off" || s.darkAura !== "off") {
+    css.push(`:root{--t3e-amb:${amb}}.t3e-aurora-orb{opacity:${(0.38 * amb).toFixed(3)}!important}.t3e-glow{opacity:${Math.max(0.05, amb).toFixed(2)}}`);
+  }
   // The picture sits above the theme's own art with adjustable transparency and
   // never takes clicks, so theme decorations stay visible around it.
   if (!s.workshop && s.wallpaper) css.push(`.t3e-wall{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("${s.wallpaper}") center/cover no-repeat;opacity:${(100 - s.wallDim) / 400}}`);
@@ -8590,12 +8653,32 @@ const T3_EXTRA_STYLE = `
 .t3e-keys[data-look=deep] .t3e-key{border-width:1px 1px 6px;border-bottom-color:color-mix(in srgb,hsl(var(--h) 60% 35%) 70%,var(--background));box-shadow:inset 0 1px 0 #fff3,0 5px 9px #0005}
 .t3e-keys[data-look=deep] .t3e-key:active{transform:translateY(4px);border-bottom-width:2px;box-shadow:none}
 .t3e-keys-open{position:fixed;z-index:7;width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
-.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:10px 4px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid var(--border);border-right:0;border-radius:8px 0 0 8px;background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
-.t3e-dock{position:fixed;top:0;right:0;bottom:0;z-index:2147481000;width:min(440px,100vw);display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);box-shadow:-16px 0 40px #0004}
-.t3e-dock header{display:flex;justify-content:space-between;align-items:center;padding:44px 14px 8px}
-.t3e-dock nav{display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap}
-.t3e-dock header button,.t3e-dock nav button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer}
-.t3e-dock-body{overflow:auto;padding:0 14px 24px;-webkit-app-region:no-drag}
+.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:11px 5px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--border) 80%,rgba(255,255,255,.35));border-right:0;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--card,var(--popover,var(--background))) 78%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);box-shadow:-4px 6px 20px rgba(0,0,0,.14),inset 1px 1px 0 rgba(255,255,255,.35);cursor:pointer}
+.t3e-dock{position:fixed;top:8px;right:8px;bottom:8px;z-index:2147481000;width:min(var(--t3e-dock-w,440px),calc(100vw - 16px));display:flex;flex-direction:column;border-radius:calc(var(--radius,.75rem) + 8px);border:1px solid color-mix(in srgb,var(--border) 72%,rgba(255,255,255,.45));background:linear-gradient(180deg,color-mix(in srgb,var(--card,var(--popover,var(--background))) 84%,rgba(255,255,255,.16)) 0%,color-mix(in srgb,var(--card,var(--popover,var(--background))) 78%,transparent) 100%);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),-18px 8px 48px rgba(0,0,0,.28);overflow:hidden}
+html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,color-mix(in srgb,var(--card,var(--popover,var(--background))) 80%,transparent) 100%);border-color:color-mix(in srgb,var(--border) 70%,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),-18px 8px 54px rgba(0,0,0,.55)}
+.t3e-dock-resize{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5;-webkit-app-region:no-drag}
+.t3e-dock-resize:hover::after{content:"";position:absolute;left:1px;top:35%;bottom:35%;width:3px;border-radius:99px;background:color-mix(in srgb,var(--primary) 65%,transparent)}
+.t3e-dock header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px 16px 8px}
+.t3e-dock-head-acts{display:flex;align-items:center;gap:6px}
+.t3e-dock nav{display:flex;gap:5px;padding:0 16px 8px;flex-wrap:wrap}
+.t3e-dock-cats{display:flex;gap:4px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;border-bottom:1px solid color-mix(in srgb,var(--border) 65%,transparent)}
+.t3e-dock-cats::-webkit-scrollbar{display:none}
+.t3e-dock-cats button{flex:0 0 auto;font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted-foreground);cursor:pointer;white-space:nowrap}
+.t3e-dock-cats button[aria-pressed=true]{color:var(--foreground);border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.t3e-dock header button,.t3e-dock nav button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--background) 42%,transparent);color:inherit;cursor:pointer;backdrop-filter:blur(10px)}
+.t3e-dock header button[aria-pressed=true]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 18%,transparent)}
+.t3e-dock-body{overflow:auto;padding:10px 14px 28px;-webkit-app-region:no-drag;flex:1}
+.t3e-rim-canvas{position:fixed;pointer-events:none;z-index:7}
+.t3e-rim-canvas[hidden]{display:none}
+.t3e-ripple-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
+.t3e-ripple-canvas[hidden]{display:none}
+.t3e-ctx-guard{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--font-sans,inherit);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 88%,#f59e0b 12%);color:var(--foreground);backdrop-filter:blur(12px);pointer-events:none}
+.t3e-ctx-guard[data-high="1"]{border-color:color-mix(in srgb,#ef4444 65%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 86%,#ef4444 14%)}
+.t3e-ctx-guard[hidden]{display:none}
+.t3e-enhance-preset{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--card,var(--background)) 86%,transparent);backdrop-filter:blur(12px)}
+.t3e-enhance-preset[hidden]{display:none}
+.t3e-enhance-preset button{font:inherit;font-size:10.5px;padding:2px 7px;border:0;border-radius:999px;background:transparent;color:var(--muted-foreground);cursor:pointer}
+.t3e-enhance-preset button[aria-pressed=true]{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--foreground)}
 .t3e-dock .t3e-prefs-row{flex-direction:column;align-items:stretch;gap:6px}
 .t3e-store h3{margin:8px 0 6px;font-size:12px;color:var(--muted-foreground)}
 .t3e-store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
@@ -8665,7 +8748,7 @@ const T3_EXTRA_ROWS = [
   ["inlineDiffEnhance","Inline diff toolbar","内联 Diff 增强","Show +/- summary, compact toggle and copy button on diff blocks","在 diff 块上方显示 +/- 统计、紧凑切换和复制按钮",[[true,"On","开"],[false,"Off","关"]]],
   ["largeFileViewer","Large file viewer","大文件查看器","Open long code blocks (40+ lines) in a virtualized searchable viewer","长代码块（40 行以上）提供虚拟滚动与正则/行号搜索查看器",[[true,"On","开"],[false,"Off","关"]]],
   ["island","3D pixel stage","3D 像素舞台","Drag the island to rotate. Double-click to reset.","拖动浮岛旋转，双击复位",[["off","Off","关"],["mini","Small","小"],["large","Large","大"]]],
-  ["uiFont","Interface font","界面字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["mono","Mono","等宽"]]],
+  ["uiFont","Interface font","界面字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["kaiti","Kaiti","楷体"],["mono","Mono","等宽"]]],
   ["foldCode","Fold long code","长代码折叠","Blocks over 48 lines get a fold button; nothing is cut off","超过 48 行的代码块可折叠，不会截断",[[true,"On","开"],[false,"Off","关"]]],
   ["aiTranslate","Translate selection","划词翻译","Sends the selected text to your model below","把选中的文字发给下面填写的模型",[[true,"On","开"],[false,"Off","关"]]],
   ["aiEnhance","Improve my prompt","提示词优化","Sends your draft to your model; you confirm before it replaces anything","把草稿发给你的模型，确认后才替换",[[true,"On","开"],[false,"Off","关"]]],
@@ -8694,17 +8777,32 @@ const T3_EXTRA_ROWS = [
   ["glow","Aura","光晕","A soft glow behind the message box (Obsidian Prism)","输入框后的柔光（Obsidian Prism）",[["off","Off","关"],["running","While replying","回复时"],["always","Always","一直"]]],
   ["caret","Smooth caret","顺滑光标","Gliding text cursor in the message box","输入框里滑动的文字光标",[[true,"On","开"],[false,"Off","关"]]],
   ["quote","Quote selection","划词引用","Select text in a chat to quote it into your message","在对话里选中文字，一键引用到输入框",[[true,"On","开"],[false,"Off","关"]]],
-  ["chatFont","Chat font","对话字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["mono","Mono","等宽"]]],
-  ["codeFont","Code font","代码字体","Uses the font if it is installed","需本机已安装该字体",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"]]],
+  ["chatFont","Chat font","对话字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["kaiti","Kaiti","楷体"],["mono","Mono","等宽"]]],
+  ["codeFont","Code font","代码字体","Uses the font if it is installed","需本机已安装该字体",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"],["ptmono","PT Mono","PT Mono"]]],
   ["corners","Corners","圆角","","",[["default","Theme","主题"],["sharp","Sharp","直角"],["soft","Soft","柔和"],["round","Round","圆润"]]],
-  ["bubble","Your messages","我的气泡","","",[["default","Theme","主题"],["outline","Outline","描边"],["tint","Tint","淡彩"],["plain","Plain","无框"]]],
+  ["bubble","Your messages","我的气泡","","",[["default","Theme","主题"],["prism","Prism","棱镜"],["aura","Aura","光晕"],["outline","Outline","描边"],["tint","Tint","淡彩"],["plain","Plain","无框"]]],
   ["auroraOrb","Aurora orb","极光氛围球","","",[["off","Off","关"],["on","On","开"]]],
   ["codexFlow","Borderless step flow","无边框步骤流","","",[[true,"On","开"],[false,"Off","关"]]],
   ["effortMemory","Effort memory","思考强度记忆","","",[[true,"On","开"],[false,"Off","关"]]],
   ["contextMenu","Prism context menu","Prism 右键菜单","","",[[true,"On","开"],[false,"Off","关"]]],
   ["scrollButtons","Quick scroll buttons","上下快跳按钮","","",[[true,"On","开"],[false,"Off","关"]]],
   ["batterySaver","Battery saver","省电模式","","",[[true,"On","开"],[false,"Off","关"]]],
-  ["terminalFont","Terminal font","终端字体","","",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"]]],
+  ["terminalFont","Terminal font","终端字体","","",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"],["ptmono","PT Mono","PT Mono"]]],
+  ["accentTone","Accent spectrum","光谱强调","","",[["follow","Follow","跟随"],["cobalt","Cobalt","钴蓝"],["iris","Iris","鸢尾"],["amber","Amber","琥珀"],["mono","Mono","石墨"]]],
+  ["darkAura","Bottom aura","底部极光","","",[["off","Off","关"],["subtle","Subtle","柔和"],["medium","Medium","适中"],["full","Full","饱满"]]],
+  ["darkAuraStyle","Aura style","极光样式","","",[["prism","Prism","棱镜"],["classic","Classic","经典"],["amber","Amber","琥珀"],["mono","Mono","石墨"]]],
+  ["convRipple","Chat glyph ripple","对话字符水波","","",[["off","Off","关"],["subtle","Subtle","柔和"],["medium","Medium","适中"],["full","Full","饱满"]]],
+  ["thoughtView","Thought layout","思考译文排版","","",[["immersive","Immersive","沉浸"],["bilingual","Bilingual","双语"]]],
+  ["permissionIconTone","Permission icons","权限图标色","","",[["off","Default","默认"],["duotone","Duotone","双色"]]],
+  ["placeholderStyle","Placeholder style","占位符样式","","",[["default","Default","默认"],["studio","Studio","书卷"]]],
+  ["composerRestyle","Composer glass","输入框玻璃化","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["sidebarRestyle","Sidebar glass","侧栏玻璃化","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["sidebarNavFold","Compact nav","精简导航间距","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["sidePanelVerticalTabs","Vertical panel tabs","侧栏竖向标签","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["ignoreReducedMotion","Ignore OS reduced motion","忽略系统减弱动效","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["contextGuard","Context guard badge","上下文警戒徽章","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["prismDockPinned","Pin Prism dock","固定侧边面板","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["aiEnhancePreset","Prompt preset","优化预设","","",[["concise","Concise","精简"],["architecture","Arch","架构"],["debug","Debug","排错"],["elaborate","Detail","详尽"]]],
 ];
 
 // Wallpaper Engine projects are data only. No filesystem paths, scripts, web
@@ -8970,6 +9068,10 @@ export function t3StartExtras(win = globalThis.window) {
     scrollSmooth:"visual", middleScroll:"visual", strictFocus:"visual", chime:"visual",
     glow:"visual", caret:"visual", quote:"visual", chatFont:"visual", codeFont:"visual", corners:"visual", bubble:"visual",
     auroraOrb:"visual", batterySaver:"backup",
+    accentTone:"theme", ambientIntensity:"visual", darkAura:"visual", darkAuraStyle:"visual",
+    convRipple:"visual", thoughtView:"ai", permissionIconTone:"visual", placeholderStyle:"visual",
+    composerRestyle:"visual", sidebarRestyle:"work", sidebarNavFold:"work", sidePanelVerticalTabs:"work",
+    ignoreReducedMotion:"visual", contextGuard:"work", prismDockPinned:"work", aiEnhancePreset:"ai",
   };
   const t = (en,cn) => zh() ? cn : en;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -9013,9 +9115,13 @@ export function t3StartExtras(win = globalThis.window) {
     if (!doc.hidden && now - drawnAt >= 33) {
       drawnAt = now;
       const dark = doc.documentElement.classList.contains("dark");
-      const still = Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-      const extra = { reach:0.5, prism:0.2, surge:box.working ? 0.35 : 0, speed:box.working ? 0.6 : 0.15, semantic:"none", ambientIntensity:1, still, conv:true };
-      try { still ? glow.drawStaticSnapshot?.(now,dark,0.5,extra) : glow.draw?.(now,dark,box.working ? 0.75 : 0.45,extra); } catch {}
+      const rm = still();
+      const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
+      const auraLv = { off:0, subtle:0.45, medium:0.7, full:0.95 }[s.darkAura] || 0;
+      const baseInt = Math.max(s.glow !== "off" ? (box.working ? 0.78 : 0.48) : 0, auraLv);
+      const spec = s.darkAuraStyle && s.darkAuraStyle !== "classic" ? (s.darkAuraStyle === "prism" ? (s.accentTone === "follow" ? "default" : s.accentTone) : s.darkAuraStyle) : (s.accentTone === "follow" ? "default" : s.accentTone);
+      const extra = { reach:0.52, prism:s.darkAuraStyle === "prism" ? 0.42 : 0.18, surge:box.working ? 0.38 : 0, speed:box.working ? 0.65 : 0.18, semantic:"none", spectrum:spec, ambientIntensity:amb, still:rm, conv:true };
+      try { rm ? glow.drawStaticSnapshot?.(now,dark,baseInt * amb,extra) : glow.draw?.(now,dark,baseInt * amb,extra); } catch {}
       if (still) return;
     }
     frame = win.requestAnimationFrame(paint);
@@ -9123,22 +9229,40 @@ export function t3StartExtras(win = globalThis.window) {
     askModel(t("Translation","译文"), zh() ? "把用户给出的文字翻译成简体中文；如果原文是中文则翻译成英文。只输出译文。" : "Translate the text into English; if it is already English, into Simplified Chinese. Output only the translation.", picked);
   });
   const enhance = el("button","t3e-keys-open t3e-enhance","✨"); enhance.type = "button"; enhance.hidden = true; doc.body.append(enhance);
+  let lastDraftUndo = "";
+  const ENHANCE_SYS = {
+    concise: "Rewrite the user's prompt for a coding agent so it is concise, clear and specific. Keep language, intent, file paths, @mentions and code unchanged. Output only the rewritten prompt.",
+    architecture: "Rewrite the user's prompt to emphasize architecture boundaries, invariants, failure modes, and clean interfaces while keeping the exact intent and language. Output only the rewritten prompt.",
+    debug: "Rewrite the user's prompt as a focused root-cause debugging request specifying symptoms, reproduction checks, and verification criteria. Keep language and references unchanged. Output only the rewritten prompt.",
+    elaborate: "Expand the user's prompt into a thorough, well-structured engineering specification with concrete acceptance checks while keeping original intent and language. Output only the rewritten prompt.",
+  };
   enhance.addEventListener("click",() => {
     const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]'), draft = editor?.innerText.trim();
     const title = t("Improved prompt","优化后的提示词");
     if (!draft) return showPop(title,t("Write a draft first.","请先写草稿。"));
-    askModel(title,"Rewrite the user's prompt for a coding agent so that it is clear and specific. Keep the language, intent, file paths, @mentions and code unchanged. Do not invent requirements. Output only the rewritten prompt.",draft,reply => [
+    askModel(title,ENHANCE_SYS[s.aiEnhancePreset] || ENHANCE_SYS.concise,draft,reply => [
       button(t("Replace draft","替换草稿"),false,() => {
         closePop();
-        // Refuse if the draft changed while the model was working.
         if (editor.innerText.trim() !== draft) return showPop(title,reply);
+        lastDraftUndo = draft;
         focusGuard?.allowReturnFocus?.(editor); editor.focus();
         win.getSelection().selectAllChildren(editor);
         win.setTimeout(() => {
           const data = new win.DataTransfer(); data.setData("text/plain",reply);
           if (editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }))) doc.execCommand?.("insertText",false,reply);
         },30);
-      }), button(t("Keep mine","保留原文"),false,closePop)]);
+      }),
+      ...(lastDraftUndo ? [button(t("Undo last","撤销上次"),false,() => {
+        closePop();
+        focusGuard?.allowReturnFocus?.(editor); editor.focus();
+        win.getSelection().selectAllChildren(editor);
+        const u = lastDraftUndo;
+        win.setTimeout(() => {
+          const data = new win.DataTransfer(); data.setData("text/plain",u);
+          if (editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }))) doc.execCommand?.("insertText",false,u);
+        },30);
+      })] : []),
+      button(t("Keep mine","保留原文"),false,closePop)]);
   });
   const ideas = el("div","t3e-ideas"); ideas.hidden = true; doc.body.append(ideas);
   let ideasPath = "", ideaRun = 0;
@@ -9171,14 +9295,168 @@ export function t3StartExtras(win = globalThis.window) {
   doc.addEventListener("pointerup",onUp,true);
   doc.addEventListener("keyup",onUp,true);
 
-  // Pointer-lit rim, click ripple and snow share one pointer listener set.
-  const rim = el("div","t3e-rim"); rim.hidden = true; doc.body.append(rim);
-  const onMove = e => { if (!rim.hidden) { const r = rim.getBoundingClientRect(); rim.style.setProperty("--x",(e.clientX-r.left)+"px"); rim.style.setProperty("--y",(e.clientY-r.top)+"px"); } };
-  const still = () => s.motion === "off" || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  // REAL Obsidian Prism Canvas Prism Rim (high-DPI spectral border + cursor-tracking flare).
+  const RIM_STOPS = {
+    default: { dark:[[0,"rgba(255,255,255,.96)"],[.24,"#4285F4"],[.5,"#9B72CB"],[.74,"#EA4335"],[.92,"#FBBC04"],[1,"rgba(251,188,4,0)"]], light:[[0,"#0EA5E9"],[.24,"#2563EB"],[.5,"#7C3AED"],[.76,"#E11D48"],[.92,"#D97706"],[1,"rgba(217,119,6,0)"]] },
+    cobalt: { dark:[[0,"rgba(240,249,255,.96)"],[.26,"#7CE2FF"],[.56,"#4285F4"],[.86,"#1B49B2"],[1,"rgba(27,73,178,0)"]], light:[[0,"#0EA5E9"],[.26,"#0284C7"],[.56,"#2563EB"],[.86,"#4F46E5"],[1,"rgba(79,70,229,0)"]] },
+    iris: { dark:[[0,"rgba(245,243,255,.95)"],[.26,"#DDD6FE"],[.56,"#A58AF8"],[.86,"#6D28D9"],[1,"rgba(109,40,217,0)"]], light:[[0,"#8B5CF6"],[.26,"#7C3AED"],[.56,"#9333EA"],[.86,"#DB2777"],[1,"rgba(219,39,119,0)"]] },
+    amber: { dark:[[0,"rgba(255,251,235,.95)"],[.26,"#FDE68A"],[.56,"#F2B84B"],[.86,"#D97706"],[1,"rgba(217,119,6,0)"]], light:[[0,"#F59E0B"],[.26,"#D97706"],[.56,"#EA580C"],[.86,"#B45309"],[1,"rgba(180,83,9,0)"]] },
+    mono: { dark:[[0,"rgba(248,250,252,.92)"],[.28,"#E2E8F0"],[.6,"#94A3B8"],[.88,"#64748B"],[1,"rgba(100,116,139,0)"]], light:[[0,"#334155"],[.28,"#475569"],[.6,"#64748B"],[.88,"#94A3B8"],[1,"rgba(148,163,184,0)"]] },
+  };
+  const rim = el("canvas","t3e-rim-canvas"); rim.hidden = true; rim.setAttribute("aria-hidden","true"); doc.body.append(rim);
+  let rimRect = null, rimPtr = { x:-9999, y:-9999, inside:false }, rimRaf = 0;
+  const paintRim = () => {
+    rimRaf = 0;
+    if (rim.hidden || !rimRect || doc.hidden) return;
+    const ctx = rim.getContext?.("2d"); if (!ctx) return;
+    const dpr = Math.min(2, win.devicePixelRatio || 1);
+    const pad = 14, cssW = Math.ceil(rimRect.width + pad * 2), cssH = Math.ceil(rimRect.height + pad * 2);
+    if (rim.width !== Math.round(cssW * dpr) || rim.height !== Math.round(cssH * dpr)) {
+      rim.width = Math.round(cssW * dpr); rim.height = Math.round(cssH * dpr);
+    }
+    Object.assign(rim.style, { left:Math.round(rimRect.left - pad)+"px", top:Math.round(rimRect.top - pad)+"px", width:cssW+"px", height:cssH+"px" });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    const dark = doc.documentElement.classList.contains("dark");
+    const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
+    if (amb <= 0.01) return;
+    const stops = (RIM_STOPS[s.accentTone === "follow" ? "default" : s.accentTone] || RIM_STOPS.default)[dark ? "dark" : "light"];
+    const rx = pad, ry = pad, rw = rimRect.width, rh = rimRect.height, rad = Math.min(18, rh * 0.32);
+    const rrPath = () => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, rad);
+      else ctx.rect(rx, ry, rw, rh);
+    };
+    // Persistent subtle iridescent rim around entire shell perimeter
+    const baseG = ctx.createLinearGradient(rx, ry, rx + rw, ry + rh);
+    baseG.addColorStop(0, stops[1][1]);
+    baseG.addColorStop(0.5, stops[2][1]);
+    baseG.addColorStop(1, stops[3]?.[1] || stops[1][1]);
+    ctx.save();
+    rrPath();
+    ctx.globalAlpha = (dark ? 0.5 : 0.42) * amb;
+    ctx.lineWidth = 1.65;
+    ctx.strokeStyle = baseG;
+    ctx.stroke();
+    ctx.restore();
+    // Vivid cursor-tracking spectral flare + soft outer bloom
+    const lx = rimPtr.x - (rimRect.left - pad), ly = rimPtr.y - (rimRect.top - pad);
+    if (lx > -240 && lx < cssW + 240 && ly > -240 && ly < cssH + 240) {
+      const fR = Math.max(190, Math.min(280, rw * 0.42));
+      const rg = ctx.createRadialGradient(lx, ly, 0, lx, ly, fR);
+      for (const [o, c] of stops) rg.addColorStop(o, c);
+      ctx.save();
+      rrPath();
+      ctx.globalAlpha = (dark ? 0.96 : 0.88) * amb;
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = rg;
+      ctx.stroke();
+      // Soft outer spectral bloom
+      ctx.shadowColor = stops[1][1];
+      ctx.shadowBlur = 12;
+      ctx.globalAlpha = (dark ? 0.48 : 0.32) * amb;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+  const reqRim = () => { if (!rimRaf && !rim.hidden) rimRaf = win.requestAnimationFrame?.(paintRim) ?? 0; };
+  const still = () => s.motion === "off" || (!s.ignoreReducedMotion && Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+
+  // REAL Obsidian Prism Glyph Wave Field Click Ripple (t3PrismRipple.createWaveField + createGlyphField)
+  const rippleCv = el("canvas","t3e-ripple-canvas"); rippleCv.hidden = true; rippleCv.setAttribute("aria-hidden","true"); doc.body.append(rippleCv);
+  let ripWaves = null, ripField = null, ripCols = 0, ripRows = 0, ripRaf = 0, ripLastMove = 0;
+  const dropGlyphRipple = () => {
+    win.cancelAnimationFrame?.(ripRaf); ripRaf = 0;
+    try { ripField?.dispose?.(true); } catch {}
+    ripField = null; ripWaves = null; ripCols = 0; ripRows = 0;
+    rippleCv.hidden = true;
+  };
+  const ensureGlyphRipple = () => {
+    const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
+    if (!core?.createWaveField || !core?.createGlyphField) return false;
+    const cw = core.RIPPLE?.cellWidth || 7, ch = core.RIPPLE?.cellHeight || 15;
+    const cols = Math.max(16, Math.ceil(win.innerWidth / cw));
+    const rows = Math.max(12, Math.ceil(win.innerHeight / ch));
+    const dpr = Math.min(2, win.devicePixelRatio || 1);
+    if (ripField && ripCols === cols && ripRows === rows) { rippleCv.hidden = false; return true; }
+    dropGlyphRipple();
+    rippleCv.width = Math.round(cols * cw * dpr);
+    rippleCv.height = Math.round(rows * ch * dpr);
+    rippleCv.hidden = false;
+    ripCols = cols; ripRows = rows;
+    ripWaves = core.createWaveField(cols, rows);
+    try {
+      ripField = core.createGlyphField(rippleCv, cols, rows, ripWaves, { prefer2D: false });
+      if (!ripField || ripField.mode === "none") {
+        try { ripField?.dispose?.(true); } catch {}
+        ripField = core.createGlyphField(rippleCv, cols, rows, ripWaves, { prefer2D: true });
+      }
+    } catch {
+      try { ripField = core.createGlyphField(rippleCv, cols, rows, ripWaves, { prefer2D: true }); } catch { ripField = null; }
+    }
+    return Boolean(ripField && ripField.mode !== "none");
+  };
+  const rippleEnabledHere = () => {
+    if (still() || doc.hidden) return false;
+    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
+    return isHome ? s.ripple : s.convRipple !== "off";
+  };
+  const getRipplePal = () => {
+    const dark = doc.documentElement.classList.contains("dark");
+    const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
+    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
+    const lvMul = isHome ? 1 : ({ subtle:0.55, medium:0.82, full:1.08 }[s.convRipple] || 0);
+    const toneCode = { follow:0, cobalt:2, iris:3, amber:4, mono:5 }[s.accentTone] ?? 0;
+    return {
+      dark,
+      ink: dark ? [168, 178, 200] : [85, 102, 130],
+      wave: dark ? [124, 166, 255] : [37, 99, 235],
+      ambientIntensity: amb * lvMul,
+      prismStrength: 0.95 * amb * lvMul,
+      alphaScale: amb * lvMul,
+      spectrumCode: toneCode,
+      nebulaEnabled: false,
+    };
+  };
+  const stepGlyphRipple = now => {
+    ripRaf = 0;
+    if (!ripField || !ripWaves || !rippleEnabledHere()) { dropGlyphRipple(); return; }
+    if (s.batterySaver && !doc.hasFocus()) { return; }
+    try {
+      ripWaves.advance(0.016, 2);
+      ripField.draw(now, getRipplePal(), false);
+    } catch {}
+    if (ripWaves.active() || ripField.busy()) {
+      ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0;
+    }
+  };
+  const wakeGlyphRipple = () => {
+    if (!ripRaf && ripField && rippleEnabledHere()) ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0;
+  };
+  const onMove = e => {
+    rimPtr.x = e.clientX; rimPtr.y = e.clientY;
+    if (!rim.hidden) reqRim();
+    if (!rippleEnabledHere() || Date.now() - ripLastMove < 36) return;
+    ripLastMove = Date.now();
+    if (ripField && ripWaves) {
+      const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
+      const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
+      ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), { wake:true, speedNorm:0.55, amplitudeScale:0.35, radiusScale:0.65, duration:0.16 });
+      wakeGlyphRipple();
+    }
+  };
   const onRipple = e => {
-    if (!s.ripple || still() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role=dialog],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu")) return;
-    const dot = el("span","t3e-ripple"); dot.style.left = e.clientX+"px"; dot.style.top = e.clientY+"px";
-    doc.body.append(dot); win.setTimeout(() => dot.remove(),750);
+    if (!rippleEnabledHere() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role='alertdialog'],[role='dialog'][aria-modal='true'],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu,.t3e-dock")) return;
+    if (!ensureGlyphRipple()) return;
+    const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
+    const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
+    const col = Math.max(0, Math.min(ripCols - 1, Math.round(e.clientX / cw)));
+    const row = Math.max(0, Math.min(ripRows - 1, Math.round(e.clientY / ch)));
+    ripWaves.disturb(col, row, { amplitudeScale:1.45, radiusScale:1.35, duration:0.52, frequency:5.4 });
+    ripField.triggerLiftoffBurst?.(e.clientX / Math.max(1, win.innerWidth), e.clientY / Math.max(1, win.innerHeight));
+    ripField.invalidate?.();
+    wakeGlyphRipple();
   };
   doc.addEventListener("pointermove",onMove,{ passive:true });
   doc.addEventListener("pointerdown",onRipple,true);
@@ -9515,12 +9793,38 @@ export function t3StartExtras(win = globalThis.window) {
   });
   keysButton.addEventListener("click",openKeys);
 
-  // Prism dock: a drawer holding the same extras section as the settings page.
-  const dock = el("aside","t3e-dock"); dock.hidden = true; doc.body.append(dock);
+  // Prism dock: theme-native Liquid Glass drawer with resize handle, Pin toggle, category filter & keyboard 1-8.
+  const DOCK_W_KEY = "t3e-prism-dock-w";
+  const dock = el("aside","t3e-dock"); dock.hidden = true;
+  try { const sw = Number(win.localStorage.getItem(DOCK_W_KEY)); if (sw >= 360 && sw <= 580) dock.style.setProperty("--t3e-dock-w", sw + "px"); } catch {}
+  doc.body.append(dock);
+  const dockResize = el("div","t3e-dock-resize");
+  dockResize.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const startX = e.clientX, startW = dock.getBoundingClientRect().width;
+    const onDrag = ev => {
+      const w = Math.max(360, Math.min(580, Math.round(startW + (startX - ev.clientX))));
+      dock.style.setProperty("--t3e-dock-w", w + "px");
+      try { win.localStorage.setItem(DOCK_W_KEY, String(w)); } catch {}
+    };
+    const onUp = () => { doc.removeEventListener("pointermove", onDrag); doc.removeEventListener("pointerup", onUp); };
+    doc.addEventListener("pointermove", onDrag);
+    doc.addEventListener("pointerup", onUp);
+  });
   const dockTab = el("button","t3e-dock-tab","Prism"); dockTab.type = "button"; dockTab.hidden = true; doc.body.append(dockTab);
   const dockBody = el("div","t3e-dock-body");
+  let dockCat = "all";
+  const DOCK_CATS = [["all","All","全部"],["theme","Themes","主题"],["visual","Visual","外观"],["wall","Wall","壁纸"],["work","Work","工作台"],["code","Code","代码"],["ai","AI","AI"],["backup","Backup","备份"]];
+  const applyDockFilter = () => {
+    for (const blk of dockBody.querySelectorAll(".t3e-cat-block")) {
+      blk.hidden = !(dockCat === "all" || blk.dataset.cat === dockCat);
+    }
+    for (const btn of dock.querySelectorAll(".t3e-dock-cats button")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.cat === dockCat));
+    }
+  };
   const go = path => {
-    dock.hidden = true;
+    if (!s.prismDockPinned) dock.hidden = true;
     if (win.location.protocol === "t3code:" || (win.location.hash || "").startsWith("#/")) {
       win.location.hash = "#" + path;
       return;
@@ -9533,12 +9837,26 @@ export function t3StartExtras(win = globalThis.window) {
     if (dock.hidden && (open ?? true)) cameFrom = doc.activeElement;
     dock.hidden = !(open ?? dock.hidden);
     if (dock.hidden) { if (had) giveBackFocus(); return; }
-    const head = el("header"), links = el("nav");
-    head.append(el("strong","","Prism"),button("✕",false,() => toggleDock(false)));
+    const head = el("header"), acts = el("div","t3e-dock-head-acts"), links = el("nav"), cats = el("div","t3e-dock-cats");
+    const pinBtn = button(t("Pin","固定"), s.prismDockPinned, () => { save("prismDockPinned", !s.prismDockPinned); pinBtn.setAttribute("aria-pressed", String(s.prismDockPinned)); });
+    acts.append(pinBtn, button("✕",false,() => toggleDock(false)));
+    head.append(el("strong","","Prism"), acts);
     for (const [en,cn,path] of [["Appearance","外观","/settings/appearance"],["Built-in browser","内置浏览器","/settings/browser"],["Usage","用量","/usage"]])
       links.append(button(t(en,cn),false,() => go(path)));
-    dock.replaceChildren(head,links,dockBody); drawPrefs();
+    for (const [cid,en,cn] of DOCK_CATS) {
+      const cb = button(t(en,cn), dockCat === cid, () => { dockCat = cid; applyDockFilter(); });
+      cb.dataset.cat = cid;
+      cats.append(cb);
+    }
+    dock.replaceChildren(dockResize,head,links,cats,dockBody);
+    drawPrefs();
+    applyDockFilter();
   };
+  dock.addEventListener("keydown", e => {
+    if (e.target.closest?.("input,textarea,select")) return;
+    const idx = Number(e.key) - 1;
+    if (idx >= 0 && idx < DOCK_CATS.length) { dockCat = DOCK_CATS[idx][0]; applyDockFilter(); }
+  });
   dockTab.addEventListener("click",() => toggleDock());
 
   // The timeline only renders what is near the screen, so scroll until the next message appears.
@@ -9562,7 +9880,9 @@ export function t3StartExtras(win = globalThis.window) {
 
   // Alt+M keyboard, Alt+P dock, Alt+S annotate, Alt+arrows between your messages.
   const onKey = e => {
-    if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.shiftKey && e.code === "KeyP" && s.dock) { e.preventDefault(); e.stopPropagation(); toggleDock(); return; }
+    if (e.shiftKey) return;
     if (e.code === "KeyM" && s.modelKeys !== "off") { e.preventDefault(); e.stopPropagation(); keys.hidden ? openKeys() : closeKeys(); }
     else if (e.code === "KeyP" && s.dock) { e.preventDefault(); e.stopPropagation(); toggleDock(); }
     else if (e.code === "KeyS" && s.annotate) { e.preventDefault(); e.stopPropagation(); anno.hidden ? openAnnotate() : closeAnnotate(); }
@@ -9613,7 +9933,7 @@ export function t3StartExtras(win = globalThis.window) {
         if (trEl && !trEl.hidden) { trEl.hidden = true; if (btn) btn.textContent = tr("translate","Translate"); return; }
         if (thoughtCache.has(key)) {
           if (!trEl) { trEl = el("div","t3e-thought-tr"); box.after(trEl); }
-          trEl.textContent = thoughtCache.get(key); trEl.hidden = false;
+          trEl.textContent = thoughtCache.get(key); trEl.dataset.view = s.thoughtView; trEl.hidden = false;
           if (btn) btn.textContent = tr("original","Original");
           return;
         }
@@ -10026,10 +10346,16 @@ export function t3StartExtras(win = globalThis.window) {
     const status = own.querySelector(".t3e-scene-status");
     if (status) { status.textContent = s.workshop && sceneInfo ? sceneInfo : ""; status.hidden = !(s.workshop && sceneInfo); }
     const dimRow = own.querySelector('[data-pref-row="wallDim"]');
-    if (dimRow) dimRow.hidden = !(s.wallpaper || s.wallVideo || s.workshop);
+    if (dimRow) dimRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop) ? "0" : "1";
     const dimIn = own.querySelector('input[data-pref="wallDim"]');
     if (dimIn && doc.activeElement !== dimIn) dimIn.value = String(s.wallDim);
     for (const k of ["aiUrl","aiModel","aiKey"]) {
+      const inp = own.querySelector(`input[data-pref="${k}"]`);
+      if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
+    }
+    const ambIn = own.querySelector('input[data-pref="ambientIntensity"]');
+    if (ambIn && doc.activeElement !== ambIn) ambIn.value = String(s.ambientIntensity);
+    for (const k of ["uiFontCustom","chatFontCustom","codeFontCustom","terminalFontCustom"]) {
       const inp = own.querySelector(`input[data-pref="${k}"]`);
       if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
     }
@@ -10040,7 +10366,7 @@ export function t3StartExtras(win = globalThis.window) {
     const prism = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
     const inPage = [...doc.querySelectorAll(".t3e-prefs-extra")].find(n => n.parentElement !== dockBody);
     if (!prism) inPage?.remove(); else drawSection(own => prism.after(own),inPage,prism);
-    if (!dock.hidden) drawSection(own => dockBody.replaceChildren(own),dockBody.firstElementChild);
+    if (!dock.hidden) { drawSection(own => dockBody.replaceChildren(own),dockBody.firstElementChild); applyDockFilter(); }
   };
   const drawSection = (mount,own,after) => {
     const langNow = curLang();
@@ -10125,7 +10451,7 @@ export function t3StartExtras(win = globalThis.window) {
       }),folder);
     workshop.append(scenes);
     const dimRow = row("wall","Dimming","淡化"); dimRow.dataset.prefRow = "wallDim";
-    dimRow.hidden = !(s.wallpaper || s.wallVideo || s.workshop);
+    dimRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop) ? "0" : "1";
     const dimRange = el("input"); dimRange.type = "range"; dimRange.min = 0; dimRange.max = 95; dimRange.value = s.wallDim; dimRange.dataset.pref = "wallDim";
     dimRange.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
     dimRange.addEventListener("change",() => save("wallDim",Number(dimRange.value)));
@@ -10141,6 +10467,21 @@ export function t3StartExtras(win = globalThis.window) {
         save(key,valid);
       });
       const aiRow = row("ai",en,cn); aiRow.append(input);
+    }
+    const ambRow = row("visual","Ambient intensity","氛围强度");
+    const ambRange = el("input"); ambRange.type = "range"; ambRange.min = 0; ambRange.max = 100; ambRange.value = s.ambientIntensity; ambRange.dataset.pref = "ambientIntensity";
+    ambRange.setAttribute("aria-label",t("Ambient intensity","氛围强度"));
+    ambRange.addEventListener("input",() => save("ambientIntensity",Number(ambRange.value)));
+    ambRow.append(ambRange);
+    for (const [k,en,cn,cat,ph] of [
+      ["uiFontCustom","Custom UI font","自定义界面字体","visual","e.g. PingFang SC"],
+      ["chatFontCustom","Custom chat font","自定义对话字体","visual","e.g. Songti SC"],
+      ["codeFontCustom","Custom code font","自定义代码字体","code","e.g. JetBrains Mono"],
+      ["terminalFontCustom","Custom terminal font","自定义终端字体","code","e.g. Menlo"],
+    ]) {
+      const fi = el("input","t3e-ai-input"); fi.type = "text"; fi.value = s[k]; fi.placeholder = ph; fi.dataset.pref = k; fi.setAttribute("aria-label",t(en,cn));
+      fi.addEventListener("change",() => { const v = t3CleanFont(fi.value); fi.value = v; save(k,v); });
+      const fr = row(cat,en,cn); fr.append(fi);
     }
     const cssRow = row("visual","Custom CSS","自定义 CSS");
     const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.dataset.pref = "css"; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
@@ -10188,13 +10529,16 @@ export function t3StartExtras(win = globalThis.window) {
       const form = doc.querySelector("[data-chat-composer-form]");
       const shell = form?.closest('[data-slot="composer-shell"]') ?? form?.querySelector('[data-slot="composer-shell"]') ?? form;
       const rect = shell?.getBoundingClientRect();
-      const blocked = doc.hidden || [...doc.querySelectorAll('[role=dialog],[role=alertdialog]')].some(n => n.getBoundingClientRect().width > 0);
+      const blocked = doc.hidden || [...doc.querySelectorAll('[role="alertdialog"],[role="dialog"][aria-modal="true"]:not([data-slot="popover-popup"])')].some(n => n.getBoundingClientRect().width > 0);
       const working = Boolean(form?.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i]'));
-      if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working))) showGlow(rect,working); else if (canvas) dropGlow();
+      if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working) || s.darkAura !== "off")) showGlow(rect,working); else if (canvas) dropGlow();
       if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
       if (!s.quote) quote.hidden = true;
-      rim.hidden = !(s.rim && !blocked && rect?.width);
-      if (!rim.hidden) Object.assign(rim.style,{ left:(rect.left-1)+"px", top:(rect.top-1)+"px", width:(rect.width+2)+"px", height:(rect.height+2)+"px" });
+      rimRect = (s.rim && !blocked && rect?.width) ? rect : null;
+      rim.hidden = !rimRect;
+      if (!rim.hidden) reqRim();
+      if (!rippleEnabledHere() && ripField) dropGlyphRipple();
+      syncContextGuard(rect, blocked);
       if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
       try { syncDecor(blocked,working); } catch { stopDecor(); }
       try { syncVideo(); } catch { dropVideo(); }
@@ -10244,7 +10588,19 @@ export function t3StartExtras(win = globalThis.window) {
   const noteActivity = () => { lastActivityAt = Date.now(); };
   doc.addEventListener("pointerdown", noteActivity, { capture:true, passive:true });
   doc.addEventListener("keydown", noteActivity, { capture:true, passive:true });
-  const orb = el("div","t3e-aurora-orb"); orb.setAttribute("aria-hidden","true"); orb.hidden = true; doc.body.append(orb);
+  const orb = el("div","t3e-aurora-orb"); orb.hidden = true; orb.setAttribute("aria-hidden","true"); doc.body.append(orb);
+  const guardPill = el("div","t3e-ctx-guard"); guardPill.hidden = true; guardPill.setAttribute("aria-live","polite"); doc.body.append(guardPill);
+  const syncContextGuard = (rect, blocked) => {
+    if (!s.contextGuard || blocked || !rect?.width) { guardPill.hidden = true; return; }
+    const btn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
+    const m = btn?.getAttribute("aria-label")?.match(/([\d.]+)%/);
+    const pct = m ? Number(m[1]) : 0;
+    if (pct < 80) { guardPill.hidden = true; return; }
+    guardPill.textContent = t(`Context ${pct}% — consider /compact`, `上下文已用 ${pct}% · 建议压缩`);
+    guardPill.setAttribute("data-high", pct >= 90 ? "1" : "0");
+    Object.assign(guardPill.style, { left:Math.round(rect.left + 8)+"px", top:Math.max(8, Math.round(rect.top - 30))+"px" });
+    guardPill.hidden = false;
+  };
   const ctxMenu = el("div","t3e-ctx-menu"); ctxMenu.hidden = true; ctxMenu.setAttribute("role","menu"); doc.body.append(ctxMenu);
   let ctxTarget = null;
   const closeCtx = () => { ctxMenu.hidden = true; ctxTarget = null; };
@@ -10256,12 +10612,59 @@ export function t3StartExtras(win = globalThis.window) {
     ctxTarget = msg;
     const txt = (msg.innerText || "").trim();
     const sc = doc.querySelector(".messages-timeline-scroll");
+    const exportShareCard = () => {
+      try {
+        const dark = doc.documentElement.classList.contains("dark");
+        const bg = dark ? "#0f1117" : "#f7f9fc", cardBg = dark ? "#171a24" : "#ffffff";
+        const fg = dark ? "#eef2fa" : "#161b26", muted = dark ? "#93a0b8" : "#5b6577";
+        const accent = win.getComputedStyle(doc.documentElement).getPropertyValue("--primary").trim() || "#669df6";
+        const cv = el("canvas"), ctx = cv.getContext("2d"); if (!ctx) return;
+        const W = 720, PAD = 34, LINE = 24, maxChars = 40;
+        const rawLines = txt.slice(0, 1800).split(/\n/);
+        const lines = [];
+        for (const rl of rawLines) {
+          if (!rl) { lines.push(""); continue; }
+          for (let i = 0; i < rl.length; i += maxChars) lines.push(rl.slice(i, i + maxChars));
+          if (lines.length >= 28) break;
+        }
+        const H = 128 + Math.max(2, lines.length) * LINE;
+        cv.width = W * 2; cv.height = H * 2;
+        ctx.scale(2, 2);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = cardBg;
+        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 18); ctx.fill(); }
+        else ctx.fillRect(18, 18, W - 36, H - 36);
+        ctx.strokeStyle = accent; ctx.lineWidth = 2;
+        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 18); ctx.stroke(); }
+        ctx.fillStyle = accent; ctx.font = "600 13px -apple-system,PingFang SC,sans-serif";
+        ctx.fillText("T3 Code · Prism", 18 + PAD, 18 + 34);
+        ctx.fillStyle = muted; ctx.font = "400 11px ui-monospace,Menlo,monospace";
+        ctx.fillText(new Date().toLocaleString(), W - 18 - PAD - 140, 18 + 34);
+        ctx.fillStyle = fg; ctx.font = "400 14.5px -apple-system,PingFang SC,sans-serif";
+        lines.slice(0, 28).forEach((ln, idx) => ctx.fillText(ln, 18 + PAD, 18 + 72 + idx * LINE));
+        const a = el("a"); a.href = cv.toDataURL("image/png"); a.download = "prism-card-" + Date.now() + ".png"; a.click();
+      } catch {}
+    };
+    const exportMd = () => {
+      try {
+        const blob = new win.Blob([txt + "\n"], { type:"text/markdown;charset=utf-8" });
+        const url = win.URL.createObjectURL(blob), a = el("a");
+        a.href = url; a.download = "prism-message-" + Date.now() + ".md"; a.click();
+        win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
+      } catch {}
+    };
     ctxMenu.replaceChildren(
       button(t("Quote selection","引用"), false, () => {
         const q = t3QuoteText(win.getSelection?.()?.toString() || txt.slice(0, 600));
         const ed = editorEl(); if (ed && q) insertText(ed, q); closeCtx();
       }),
+      button(t("Side ask (/btw)","旁问 (/btw)"), false, () => {
+        const q = t3QuoteText(win.getSelection?.()?.toString() || txt.slice(0, 280));
+        const ed = editorEl(); if (ed) insertText(ed, q + "\n/btw "); closeCtx();
+      }),
       button(t("Copy message","复制消息"), false, () => { win.navigator.clipboard?.writeText(txt).catch(() => {}); closeCtx(); }),
+      button(t("Export Share Card (PNG)","导出分享卡片 (PNG)"), false, () => { exportShareCard(); closeCtx(); }),
+      button(t("Export Markdown (.md)","导出 Markdown (.md)"), false, () => { exportMd(); closeCtx(); }),
       button(t("Scroll to top","回到顶部"), false, () => { sc?.scrollTo({ top:0, behavior:"smooth" }); closeCtx(); }),
       button(t("Scroll to bottom","跳到底部"), false, () => { if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); closeCtx(); })
     );
@@ -10306,7 +10709,7 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); ctxMenu.remove(); scrollBox.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     scroller?.destroy?.(); focusGuard?.destroy?.();
     doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);

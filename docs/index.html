@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>t3code Prism UI — Context Meter, Quota Rings &amp; Companions for T3 Code</title>
-  <meta name="description" content="Claude Desktop-style context meter, multi-pool concentric quota rings, live throughput, theme-native new-chat dashboard, and full Obsidian Prism extensions for T3 Code." />
+  <title>t3code Prism UI — Liquid Glass, Canvas Rim, Context Meter &amp; Companions for T3 Code</title>
+  <meta name="description" content="Claude Desktop-style context meter, multi-pool concentric quota rings, Liquid Glass Settings &amp; Dock, high-DPI Canvas Prism Rim, WebGL2 Glyph Wave Ripple, and full Obsidian Prism parity for T3 Code." />
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="stylesheet" href="./site.css" />
 </head>
@@ -17,6 +17,12 @@
       <span class="brand-badge">PRISM UI</span>
       <span class="brand-ver">0.1.18</span>
     </a>
+    <div class="float-nav-links">
+      <a href="#compare" data-i18n="navCompare">对比演示</a>
+      <a href="#features" data-i18n="navFeatures">核心特性</a>
+      <a href="#gallery" data-i18n="navGallery">完整界面</a>
+      <a href="#demos" data-i18n="navDemos">动态演示</a>
+    </div>
     <div class="float-nav-actions">
       <a class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a class="pill-white" href="#install" data-i18n="ctaInstall">快速安装</a>
@@ -34,8 +40,9 @@
       </a>
       <div class="topbar-right">
         <div class="nav-links">
+          <a href="#compare" data-i18n="navCompare">对比演示</a>
           <a href="#features" data-i18n="navFeatures">核心特性</a>
-          <a href="#extras" data-i18n="navExtras">扩展能力</a>
+          <a href="#demos" data-i18n="navDemos">动态演示</a>
           <a href="#install" data-i18n="navInstall">快速安装</a>
           <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md" target="_blank" rel="noopener noreferrer" data-i18n="navDocs">安装指南</a>
         </div>
@@ -49,20 +56,21 @@
     <div class="hero">
       <div class="eyebrow">
         <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span data-i18n="eyebrow">T3 Code 0.1.18 · 开源免费 · 零侵入增强层</span>
+        <span data-i18n="eyebrow">T3 Code 0.1.18 · 液态玻璃 · Canvas 棱镜边框 · WebGL2 波纹</span>
       </div>
       <h1>
         <span data-i18n="heroLine1">T3Code Prism UI</span>
         <span data-i18n="heroLine2">现在，一目了然</span>
       </h1>
       <p class="hero-sub" data-i18n="heroSub">
-        类 Claude Desktop 的上下文分解条、多配额池同心环、实时输出吞吐与主题自适应新会话面板，辅以全套 Obsidian Prism 扩展。
+        类 Claude Desktop 的上下文分解条、多配额池同心环、Apple 液态玻璃设置栏与主题原生 Dock，搭配高清 Canvas 棱镜边框与 WebGL2 字符波纹 —— 完整移植 Obsidian Prism。
       </p>
       <div class="hero-ctas">
         <a class="pill-white" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
           <span data-i18n="ctaGithub">查看 GitHub</span>
         </a>
+        <a class="pill-ghost" href="#compare" data-i18n="ctaCompare">拖动对比效果</a>
         <a class="pill-ghost" href="#install" data-i18n="ctaInstall">快速安装</a>
       </div>
 
@@ -72,9 +80,9 @@
           <div class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="showcase-tabs" role="tablist">
             <button type="button" role="tab" class="tab-btn" data-tab="overview" aria-selected="true" data-i18n="tabOverview">总览</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="dock" aria-selected="false" data-i18n="tabDock">液态玻璃 Dock</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="settings" aria-selected="false" data-i18n="tabSettings">液态玻璃设置</button>
             <button type="button" role="tab" class="tab-btn" data-tab="context" aria-selected="false" data-i18n="tabContext">上下文与额度</button>
-            <button type="button" role="tab" class="tab-btn" data-tab="settings" aria-selected="false" data-i18n="tabSettings">设置与主题</button>
-            <button type="button" role="tab" class="tab-btn" data-tab="extras" aria-selected="false" data-i18n="tabExtras">扩展与舞台</button>
           </div>
           <div class="mode-switch" role="group" aria-label="Theme mode">
             <button type="button" class="mode-btn" data-mode="dark" aria-pressed="true" data-i18n="modeDark">深色</button>
@@ -104,7 +112,7 @@
         <span data-i18n="m1Lbl">内置界面语言</span>
       </div>
       <div class="metric">
-        <strong data-i18n="m2Val">20 项全绿</strong>
+        <strong data-i18n="m2Val">21 项全绿</strong>
         <span data-i18n="m2Lbl">自动化单元测试</span>
       </div>
       <div class="metric">
@@ -117,11 +125,64 @@
       </div>
     </div>
 
+    <!-- Interactive Before / After Drag-Divider Comparison Section -->
+    <section id="compare" class="section">
+      <div class="section-head">
+        <h2 data-i18n="cmpTitle">左右拖动，一眼看清差异</h2>
+        <p data-i18n="cmpSub">完整窗口实拍、模型名称无打码。支持鼠标拖动、触控滑动、点击定位与方向键微调。</p>
+      </div>
+
+      <div class="compare-shell" role="region" aria-label="Before and after comparison">
+        <div class="mac-bar">
+          <div class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="showcase-tabs" role="tablist">
+            <button type="button" role="tab" class="tab-btn" data-cmp="home" aria-selected="true" data-i18n="cmpTabHome">原生 vs Prism 主页</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="theme" aria-selected="false" data-i18n="cmpTabTheme">深色 vs 浅色主题</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="chat" aria-selected="false" data-i18n="cmpTabChat">原生 vs Prism 对话</button>
+            <button type="button" role="tab" class="tab-btn" data-cmp="settings" aria-selected="false" data-i18n="cmpTabSettings">液态玻璃设置 深/浅</button>
+          </div>
+          <div class="cmp-pct-pill" id="cmp-pct" aria-live="off">50%</div>
+        </div>
+
+        <div id="compare-stage" class="compare-stage" style="--split: 50%;">
+          <img id="cmp-after" class="cmp-img cmp-img-after" src="./assets/compare-home-after.png" alt="After Prism UI" draggable="false" />
+          <div id="cmp-before-wrap" class="cmp-before-wrap">
+            <img id="cmp-before" class="cmp-img cmp-img-before" src="./assets/compare-home-before.png" alt="Before stock T3 Code" draggable="false" />
+          </div>
+          <span id="cmp-label-left" class="cmp-badge cmp-badge-left">原生 T3</span>
+          <span id="cmp-label-right" class="cmp-badge cmp-badge-right">Prism UI</span>
+
+          <div class="cmp-line" aria-hidden="true">
+            <div
+              id="cmp-knob"
+              class="cmp-knob"
+              tabindex="0"
+              role="slider"
+              aria-label="Comparison divider position"
+              aria-valuemin="2"
+              aria-valuemax="98"
+              aria-valuenow="50"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 6 3 12 9 18"></polyline>
+                <polyline points="15 6 21 12 15 18"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-bar">
+          <div id="cmp-cap" class="showcase-caption"></div>
+          <div class="cmp-hint" data-i18n="cmpHint">拖动中线 · 点击跳转 · ← → 微调</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2x2 Architectural Bento Grid -->
     <section id="features" class="section">
       <div class="section-head">
         <h2 data-i18n="sec1Title">能力不断拓展，工作由你掌控</h2>
-        <p data-i18n="sec1Sub">只展示真正测得的数值，原生融入每一个深浅主题，不改写 React 状态，升级 T3 Code 依然稳如磐石。</p>
+        <p data-i18n="sec1Sub">只展示真正测得的数值，原生融入每一个深浅主题，不改写 React 状态，弹窗不遮隐卡片与桌宠。</p>
       </div>
       <div class="bento">
         <article class="bento-card">
@@ -137,65 +198,186 @@
 
         <article class="bento-card">
           <div class="bento-copy">
-            <h3 data-i18n="b2Title">主题自适应新会话卡片与伙伴</h3>
-            <p data-i18n="b2Desc">自动读取当前主题变量与装饰纹样（如雪帽、花环），桌面端、网页端与手机端都能完整显示用量统计卡片；输入框上方伙伴随流式输出实时互动，支持拖拽定位。</p>
+            <h3 data-i18n="b2Title">Canvas 棱镜边框与 WebGL2 字符波纹</h3>
+            <p data-i18n="b2Desc">高分屏 Canvas 重绘 Obsidian Prism 原版虹彩棱镜边框与鼠标追光，点击波纹接入 WebGL2 矩阵字符波场，打开 Effort / 模型等小弹窗绝不隐藏卡片、桌宠或边框。</p>
           </div>
           <div class="bento-media">
-            <img src="./assets/demo-home.gif" alt="New-chat stats card and animated companions" loading="lazy" />
+            <img src="./assets/compare-chat-after.png" alt="Canvas Prism Rim and WebGL2 glyph ripple in chat" loading="lazy" />
           </div>
         </article>
 
         <article class="bento-card">
           <div class="bento-copy">
-            <h3 data-i18n="b3Title">零废话吸顶设置与 11 种语言</h3>
-            <p data-i18n="b3Desc">设置页移除冗余解释文字，顶部工具栏吸顶并随滚动自动高亮当前分类；切换开关零闪烁、不跳回顶部，主题商店点击浅色或深色预设立即同步全局。</p>
+            <h3 data-i18n="b3Title">Apple 液态玻璃设置栏与零闪烁体验</h3>
+            <p data-i18n="b3Desc">单行胶囊悬浮工具栏配毛玻璃折射、分类横滑与紧凑搜索；彻底修复淡化滑块闪烁，补齐 macOS 中文字体栈（圆体、宋体、楷体、SF Mono）与自定义字体输入。</p>
           </div>
           <div class="bento-media-pair">
-            <img src="./assets/settings-dark.png" alt="Settings Prism dark mode" loading="lazy" />
-            <img src="./assets/settings-light.png" alt="Settings Prism light mode" loading="lazy" />
+            <img src="./assets/full-settings-dark.png" alt="Liquid Glass Settings dark mode" loading="lazy" />
+            <img src="./assets/full-settings-light.png" alt="Liquid Glass Settings light mode" loading="lazy" />
           </div>
         </article>
 
         <article class="bento-card">
           <div class="bento-copy">
-            <h3 data-i18n="b4Title">全套 Obsidian Prism 扩展</h3>
-            <p data-i18n="b4Desc">所有扩展默认关闭并单独异常隔离：极光背景光晕、Codex 工作流精简、推理强度记忆、右键菜单、上下快跳按钮、省电模式、终端字体、模型键盘与代码头吸顶。</p>
+            <h3 data-i18n="b4Title">主题原生液态玻璃 Dock 与全量对齐</h3>
+            <p data-i18n="b4Desc">右侧 Prism Dock 继承当前主题色与雪帽纹样，支持拖拽改宽、图钉常驻、8 分类切换（数字键 1–8 / Alt+Shift+P）；完整移植 Obsidian Prism 气泡、极光、分享卡片与右键菜单。</p>
           </div>
-          <div class="bento-media">
-            <img src="./assets/usage-dark.png" alt="Multi-pool usage cockpit" loading="lazy" />
+          <div class="bento-media-pair">
+            <img src="./assets/full-dock-dark.png" alt="Liquid Glass Dock dark mode" loading="lazy" />
+            <img src="./assets/full-dock-light.png" alt="Liquid Glass Dock light mode" loading="lazy" />
           </div>
         </article>
       </div>
 
-      <!-- Extras media row -->
-      <div id="extras" class="extras-strip">
-        <article class="mini-card">
-          <div class="mini-card-media">
-            <img src="./assets/demo-pixel-stage.gif" alt="Rotating 3D voxel pixel stage" loading="lazy" />
-          </div>
-          <div>
-            <h4 data-i18n="e1Title">3D 像素舞台 &amp; 创意工坊</h4>
-            <p data-i18n="e1Desc">本地导入 Wallpaper Engine 项目并解析常见场景纹理，支持鼠标视差；独立 3D 体素小岛可旋转、跟随深浅色与减少动态效果。</p>
-          </div>
-        </article>
-
+      <!-- Compact annotation & extras strip -->
+      <div class="extras-strip">
         <article class="mini-card">
           <div class="mini-card-media">
             <img src="./assets/annotate-dark.png" alt="Screenshot annotation studio" loading="lazy" />
           </div>
           <div>
-            <h4 data-i18n="e2Title">框选截图批注工作台</h4>
-            <p data-i18n="e2Desc">按 Alt+S 或点击输入框旁按钮唤起，支持画笔、方框、箭头、文字、撤销，一键将批注 PNG 插入当前对话输入框。</p>
+            <h4 data-i18n="e1Title">框选截图批注工作台</h4>
+            <p data-i18n="e1Desc">按 Alt+S 唤起，支持画笔、方框、箭头、文字、撤销，一键将批注 PNG 插入当前对话输入框。</p>
           </div>
         </article>
 
         <article class="mini-card">
           <div class="mini-card-media">
-            <img src="./assets/demo-prism-settings.gif" alt="Sticky scroll-spy settings walkthrough" loading="lazy" />
+            <img src="./assets/settings-dark.png" alt="Prism theme store dark" loading="lazy" />
           </div>
           <div>
-            <h4 data-i18n="e3Title">流畅交互演示</h4>
-            <p data-i18n="e3Desc">实录“设置 → Prism”吸顶滚动联动、实时搜索筛选与主题切换，切换任意选项页面静止不闪烁。</p>
+            <h4 data-i18n="e2Title">主题商店与实时切换</h4>
+            <p data-i18n="e2Desc">经典与 Borealis 陶瓷配色一应俱全，点击浅色或深色预设立即全局联动，保留雪帽与彩灯装饰。</p>
+          </div>
+        </article>
+
+        <article class="mini-card">
+          <div class="mini-card-media">
+            <img src="./assets/extras-dark.png" alt="Prism parity extras settings" loading="lazy" />
+          </div>
+          <div>
+            <h4 data-i18n="e3Title">全部默认关闭 · 异常隔离</h4>
+            <p data-i18n="e3Desc">极光背景、强弱调节、占位符样式、侧栏折叠、上下文保护、AI 增强预设与撤销全部按模块隔离。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Full-Window UI Gallery -->
+    <section id="gallery" class="section">
+      <div class="section-head">
+        <h2 data-i18n="galTitle">完整窗口 UI 实拍</h2>
+        <p data-i18n="galSub">点击任意截图放大浏览完整细节，深浅双色主题全覆盖，模型名称完整保留。</p>
+      </div>
+      <div class="full-ui-grid">
+        <figure class="ui-shot" data-zoom="./assets/full-dock-dark.png" tabindex="0" role="button" aria-label="Zoom full Dock dark screenshot">
+          <div class="ui-shot-frame">
+            <img src="./assets/full-dock-dark.png" alt="Full window Prism Dock and WebGL2 ripple in dark mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g1Cap"><strong>深色对话 + 液态玻璃 Dock</strong> · Canvas 棱镜边框、WebGL2 字符波纹与 Prism 消息气泡</figcaption>
+        </figure>
+
+        <figure class="ui-shot" data-zoom="./assets/full-dock-light.png" tabindex="0" role="button" aria-label="Zoom full Dock light screenshot">
+          <div class="ui-shot-frame is-light">
+            <img src="./assets/full-dock-light.png" alt="Full window Prism Dock in light mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g2Cap"><strong>浅色对话 + 液态玻璃 Dock</strong> · 自动继承主题雪帽装饰与圆体中文字体</figcaption>
+        </figure>
+
+        <figure class="ui-shot" data-zoom="./assets/full-settings-dark.png" tabindex="0" role="button" aria-label="Zoom full Settings dark screenshot">
+          <div class="ui-shot-frame">
+            <img src="./assets/full-settings-dark.png" alt="Full window Liquid Glass Settings in dark mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g3Cap"><strong>Apple 液态玻璃设置 · 深色</strong> · 悬浮胶囊栏、零废话分组与吸顶联动</figcaption>
+        </figure>
+
+        <figure class="ui-shot" data-zoom="./assets/full-settings-light.png" tabindex="0" role="button" aria-label="Zoom full Settings light screenshot">
+          <div class="ui-shot-frame is-light">
+            <img src="./assets/full-settings-light.png" alt="Full window Liquid Glass Settings in light mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g4Cap"><strong>Apple 液态玻璃设置 · 浅色</strong> · 实时搜索过滤、零闪烁淡化控制</figcaption>
+        </figure>
+
+        <figure class="ui-shot" data-zoom="./assets/usage-dark.png" tabindex="0" role="button" aria-label="Zoom Usage cockpit dark screenshot">
+          <div class="ui-shot-frame">
+            <img src="./assets/usage-dark.png" alt="Multi-pool usage page in dark mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g5Cap"><strong>多配额池用量页 · 深色</strong> · 按账号分组、重置倒计时与推荐切换</figcaption>
+        </figure>
+
+        <figure class="ui-shot" data-zoom="./assets/usage-light.png" tabindex="0" role="button" aria-label="Zoom Usage cockpit light screenshot">
+          <div class="ui-shot-frame is-light">
+            <img src="./assets/usage-light.png" alt="Multi-pool usage page in light mode" loading="lazy" />
+          </div>
+          <figcaption data-i18n="g6Cap"><strong>多配额池用量页 · 浅色</strong> · 每日/积分池实时圆环与响应式排布</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6-GIF Live Motion Gallery -->
+    <section id="demos" class="section">
+      <div class="section-head">
+        <h2 data-i18n="gifTitle">动态实录</h2>
+        <p data-i18n="gifSub">6 组真实录屏动图，完整呈现光影、波纹、设置交互、模型键盘、桌宠与 3D 像素舞台。</p>
+      </div>
+      <div class="gif-grid">
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-prism-rim-ripple.gif" tabindex="0" role="button" aria-label="Zoom Canvas Prism Rim and WebGL2 Ripple GIF">
+            <img src="./assets/demo-prism-rim-ripple.gif" alt="Canvas Prism Rim and WebGL2 glyph wave ripple animation" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d1Title">棱镜边框 &amp; WebGL2 字符波纹</h4>
+            <p data-i18n="d1Desc">高清 Canvas 虹彩边框随光标泛光，点击触发真实矩阵字符波场扩散。</p>
+          </div>
+        </article>
+
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-liquid-glass-settings.gif" tabindex="0" role="button" aria-label="Zoom Liquid Glass Settings GIF">
+            <img src="./assets/demo-liquid-glass-settings.gif" alt="Apple Liquid Glass settings toolbar and scroll-spy animation" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d2Title">液态玻璃吸顶设置与搜索</h4>
+            <p data-i18n="d2Desc">毛玻璃胶囊栏随滑动高亮分类，输入关键词实时筛选，切换零闪烁。</p>
+          </div>
+        </article>
+
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-model-keyboard.gif" tabindex="0" role="button" aria-label="Zoom Model Keyboard GIF">
+            <img src="./assets/demo-model-keyboard.gif" alt="Model keyboard keycap switcher animation" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d3Title">模型键盘快速切换</h4>
+            <p data-i18n="d3Desc">按 Alt+M 唤起扁平或 3D 键帽网格，直连 T3 原生选择器无损切换模型。</p>
+          </div>
+        </article>
+
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-home.gif" tabindex="0" role="button" aria-label="Zoom Companions and Stats Card GIF">
+            <img src="./assets/demo-home.gif" alt="Desk companions animating on composer" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d4Title">新会话卡片与桌宠伙伴</h4>
+            <p data-i18n="d4Desc">自适应主题统计卡片配合输入框上的待机/流式互动伙伴，支持自由拖拽。</p>
+          </div>
+        </article>
+
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-context.gif" tabindex="0" role="button" aria-label="Zoom Context Breakdown GIF">
+            <img src="./assets/demo-context.gif" alt="Opening Context breakdown card and token details" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d5Title">实测上下文分解卡片</h4>
+            <p data-i18n="d5Desc">点击分类就地展开活动明细与精确令牌计数，锁定上限不跳动。</p>
+          </div>
+        </article>
+
+        <article class="gif-card">
+          <div class="gif-frame" data-zoom="./assets/demo-pixel-stage.gif" tabindex="0" role="button" aria-label="Zoom 3D Pixel Stage GIF">
+            <img src="./assets/demo-pixel-stage.gif" alt="Rotating 3D voxel pixel stage animation" loading="lazy" />
+          </div>
+          <div class="gif-copy">
+            <h4 data-i18n="d6Title">3D 像素舞台 &amp; 创意工坊</h4>
+            <p data-i18n="d6Desc">可旋转体素小岛随深浅主题切换，同时支持本地导入 Wallpaper Engine 场景。</p>
           </div>
         </article>
       </div>
@@ -277,6 +459,12 @@ cd t3code-prism-ui
       </div>
     </div>
   </footer>
+
+  <!-- Lightweight zoom lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close preview">×</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./site.js"></script>

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="测试：20 项通过" />
+  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="测试：21 项通过" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方网站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -29,11 +29,18 @@
 
 ---
 
-**独立设置入口“设置 → Prism”、11 种语言、Obsidian Prism 全套扩展与实时额度圆环**
+**独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock、Canvas 棱镜边框、WebGL2 字符波纹与 Obsidian Prism 全量移植**
 
-在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），享受**精简零废话**界面、**吸顶滚动联动导航栏**（随滑动自动高亮当前分类）与**原地更新零闪烁不回顶**体验，支持搜索框与 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与边框装饰（如雪帽），并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
+在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），顶部配备 **Apple 液态玻璃单行胶囊工具栏**（`backdrop-filter: blur(28px)`）、紧凑搜索框、**吸顶滚动联动导航栏**与**原地更新零闪烁不回顶**体验，支持 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与雪帽装饰，并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
+
+前往**[官方网站 →](https://alexliaopoly.github.io/t3code-prism-ui/#compare)**体验可拖动分割线的**改造前后实时对比**、完整窗口截图与 6 组真实动图。
 
 本次新增移植功能（全部默认关闭、异常隔离、不改写 React DOM）：
+- **高清 Canvas 棱镜边框与 WebGL2 字符波纹**：按 Obsidian Prism 原版 `RIM_PALETTES` 色标重绘虹彩边框与光标追光，点击波纹接入 bundled `t3PrismRipple`（`createWaveField` + `createGlyphField`）WebGL2 矩阵波场
+- **主题原生液态玻璃 Dock**（`Alt+P` / `Alt+Shift+P`：继承当前主题配色与雪帽纹样、拖拽调宽、图钉常驻、8 分类支持数字键 `1–8` 切换）
+- **真实 macOS 中文字体栈**（圆体 `Hiragino Maru Gothic ProN`、宋体 `Songti SC`、楷体 `Kaiti SC`、`SF Mono`）及自定义字体输入
+- **弹窗不遮隐与零闪烁淡化**：打开 Effort / 模型 / 额度等小弹窗不再隐藏统计卡片、桌宠与棱镜边框；淡化滑块改用 `data-cond-hidden` 彻底消除闪烁
+- **Obsidian Prism 全量对齐开关**：`accentTone`、`ambientIntensity`、`darkAura`、`darkAuraStyle`、`convRipple`、`thoughtView`、`permissionIconTone`、`placeholderStyle`、`composerRestyle`、`sidebarRestyle`、`sidebarNavFold`、`sidePanelVerticalTabs`、`ignoreReducedMotion`、`contextGuard`、`prismDockPinned`、`aiEnhancePreset` + 撤销、`bubble: "prism"/"aura"`、右键分享卡片 PNG / Markdown / `/btw`
 - **思维链翻译**（关闭 / 按钮 / 自动，使用你自填的 OpenAI 兼容接口，未配置时提供“去配置 AI →”快捷跳转）
 - **框选截图批注**（`Alt+S` 或输入框旁按钮：粘贴/选图、画笔、框选、箭头、文字、撤销、一键插入输入框、复制、下载 PNG）
 - **侧栏对话拖动排序与项目分区**（同组内 CSS `order` 持久化并支持重置排序，多语言项目徽章自动显示）
@@ -125,7 +132,19 @@ T3 Code 快速、以本地为先，也足够可扩展。但它没有自带许多
 </p>
 </details>
 
-> 截图与动图均来自真实 T3 Code 会话。主图中的产品/模型名称已故意模糊。
+| Canvas 棱镜边框 & WebGL2 字符波纹 | Apple 液态玻璃设置与搜索 | 模型键盘快速切换 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/demo-prism-rim-ripple.gif" width="280" alt="Canvas 棱镜边框与 WebGL2 字符波纹动图" /> | <img src="docs/assets/demo-liquid-glass-settings.gif" width="280" alt="Apple 液态玻璃设置栏动图" /> | <img src="docs/assets/demo-model-keyboard.gif" width="280" alt="模型键盘快速切换动图" /> |
+
+| 完整对话 + 液态玻璃 Dock（深色） | 完整对话 + 液态玻璃 Dock（浅色） |
+| :---: | :---: |
+| <img src="docs/assets/full-dock-dark.png" width="420" alt="深色完整窗口液态玻璃 Dock 与 WebGL2 波纹" /> | <img src="docs/assets/full-dock-light.png" width="420" alt="浅色完整窗口液态玻璃 Dock" /> |
+
+| Apple 液态玻璃设置（深色） | Apple 液态玻璃设置（浅色） |
+| :---: | :---: |
+| <img src="docs/assets/full-settings-dark.png" width="420" alt="深色完整窗口液态玻璃设置" /> | <img src="docs/assets/full-settings-light.png" width="420" alt="浅色完整窗口液态玻璃设置" /> |
+
+> 截图与动图均来自真实 T3 Code 会话实拍，模型名称完整保留无打码（个人与隐私信息已剔除）。欢迎前往[官方网站](https://alexliaopoly.github.io/t3code-prism-ui/#compare)体验拖动分割线对比。
 
 <a id="features"></a>
 ## 功能特性
@@ -206,7 +225,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 <a id="ai-install"></a>
 ### 方式 A — 让 AI 助手帮你安装（推荐）
 
-复制下面的提示词交给你的编程助手（Claude Code、Codex、Cursor、Windsurf、湛卢等）。里面已经写清了执行顺序与安全边界。其它语言版本（繁體中文、English、日本語、한국어）见 [`docs/ai-install.md`](docs/ai-install.md)。
+复制下面的提示词交给你的编程助手（Claude Code、Codex、Cursor、Windsurf、OpenCode 等）。里面已经写清了执行顺序与安全边界。其它语言版本（繁體中文、English、日本語、한국어）见 [`docs/ai-install.md`](docs/ai-install.md)。
 
 ```text
 帮我在这台电脑上安装 T3 Code 的 t3code-prism-ui 界面增强层。
@@ -215,7 +234,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 
 1. 先阅读本仓库的 README 和 install.sh。
 2. 检查前置条件：Node.js 18+、Python 3.9+、T3 Code 桌面端，以及本地已有 t3code-enhancer 源码目录（https://github.com/Barometer-2002/t3code-enhancer ，版本需与已安装的 T3 Code 匹配）。如果还没安装 enhancer，先按它的 README 装好，再回到这里继续。
-3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 19 项测试通过。
+3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 21 项测试通过。
 4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不要 GPL-3.0 的 Obsidian Prism 资源、只要 MIT 部分时才加 `--no-companions`。
 5. macOS 上安装脚本会把只监听回环地址的统计服务（127.0.0.1:18482）注册为 LaunchAgent；其它系统请在后台运行 `python3 server/prism_stats.py` 或把它加入开机自启。
 6. 应用覆盖层前，先确保 T3 Code 已彻底退出（包括托盘图标），然后在 enhancer 源码目录运行 `node cli.cjs install`（已有安装则运行 `node cli.cjs repair`），再重新打开 T3 Code。
@@ -395,7 +414,7 @@ install.sh  一条命令安装脚本
 ## 开发
 
 ```bash
-node --test test/prism.test.mjs                  # 19 项测试，无需安装 T3 Code
+node --test test/prism.test.mjs                  # 21 项测试，无需安装 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 ```
 

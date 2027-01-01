@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="測試：20 項通過" />
+  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="測試：21 項通過" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方網站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -33,7 +33,7 @@
 
 在「設定」左側欄點擊 **Prism**（位於「外觀」正下方，原本「外觀」頁內亦保留），提供精簡無冗詞介面、**吸頂捲動聯動導覽列**與**原地更新零閃爍不回頂**體驗，支援即時關鍵字搜尋與 **11 種語言 + 跟隨應用**。相容桌面端（`t3code://app`）、本機、區網、Tailscale 與手機視口；新會話統計卡片自動繼承主題原生 `--card` 配色與邊框裝飾，並鎖定原生上下文上限避免 `512K` / `1M` 來回跳動。
 
-新增擴充（預設關閉、異常隔離、不更動 React DOM）：思維鏈翻譯（關閉/按鈕/自動）、框選截圖批注（`Alt+S`）、側欄對話拖曳排序與專案分區（同組 CSS `order` 與多語言 `::before` 徽章）、內聯 Diff 工具列、虛擬捲動大檔案檢視器、**極光背景光暈**、**Codex 工作流精簡**、**推理強度記憶**、**Prism 右鍵選單**、**上下快跳按鈕**、**省電模式**、**終端字型**，以及用量頁頂部卡片額外額度池圓環。macOS `launchd` 監聽請使用 **Node >= 24**，Python 守護直接執行 `/usr/bin/python3`，避免 Launch Constraint Violation 崩潰。
+新增擴充（預設關閉、異常隔離、不更動 React DOM）：Apple 液態玻璃設定工具列與主題原生液態玻璃 Dock（`Alt+P` / `Alt+Shift+P`、拖曳調寬、釘選、8 大分類 `1–8`）、高分屏 Canvas 棱鏡邊框與 WebGL2 字符波紋、macOS 中文字型棧（圓體／宋體／楷體／SF Mono）與自訂字型、彈窗不遮隱卡片與桌寵、零閃爍淡化滑塊、完整 Obsidian Prism 對齊開關（極光、氣泡、分享卡片、右鍵選單、AI 增強預設與復原）、思維鏈翻譯、框選截圖批注（`Alt+S`）、側欄對話拖曳排序、內聯 Diff 工具列、虛擬捲動大檔案檢視器。更多前後拖曳對比圖與 6 組動圖請見[官方網站](https://alexliaopoly.github.io/t3code-prism-ui/#compare)。macOS `launchd` 監聽請使用 **Node >= 24**，Python 守護直接執行 `/usr/bin/python3`。
 
 **Steam 場景桌布與 3D 像素舞台** · 設定 → Prism → 桌布與舞台
 
@@ -114,7 +114,11 @@ T3 Code 快速、以本機為優先，也足夠可擴充。但它沒有內建許
 </p>
 </details>
 
-> 截圖與動圖皆來自真實 T3 Code 會話。主圖中的產品／模型名稱已刻意模糊處理。
+| Canvas 棱鏡邊框 & WebGL2 波紋 | Apple 液態玻璃設定 | 模型鍵盤快速切換 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/demo-prism-rim-ripple.gif" width="280" alt="Canvas 棱鏡邊框與 WebGL2 字符波紋" /> | <img src="docs/assets/demo-liquid-glass-settings.gif" width="280" alt="Apple 液態玻璃設定工具列" /> | <img src="docs/assets/demo-model-keyboard.gif" width="280" alt="模型鍵盤快速切換" /> |
+
+> 截圖與動圖皆來自真實 T3 Code 會話實拍，模型名稱完整保留（個人與敏感資訊已剔除）。前後拖曳對比請前往[官方網站](https://alexliaopoly.github.io/t3code-prism-ui/#compare)。
 
 <a id="features"></a>
 ## 功能特色
@@ -195,7 +199,7 @@ Context 浮層頂部是 Claude Desktop 風格的橫向分段條，下方依序�
 <a id="ai-install"></a>
 ### 方式 A — 讓 AI 助手幫你安裝（推薦）
 
-複製下面的提示詞交給你的程式設計助手（Claude Code、Codex、Cursor、Windsurf、湛盧等）。裡面已寫清執行順序與安全邊界。其他語言版本（English、简体中文、日本語、한국어）見 [`docs/ai-install.md`](docs/ai-install.md)。
+複製下面的提示詞交給你的程式設計助手（Claude Code、Codex、Cursor、Windsurf、OpenCode 等）。裡面已寫清執行順序與安全邊界。其他語言版本（English、简体中文、日本語、한국어）見 [`docs/ai-install.md`](docs/ai-install.md)。
 
 ```text
 幫我在這台電腦上安裝 T3 Code 的 t3code-prism-ui 介面增強層。
@@ -204,7 +208,7 @@ Context 浮層頂部是 Claude Desktop 風格的橫向分段條，下方依序�
 
 1. 先閱讀本儲存庫的 README 和 install.sh。
 2. 檢查前置條件：Node.js 18+、Python 3.9+、T3 Code 桌面應用程式，以及本機已有 t3code-enhancer 原始碼目錄（https://github.com/Barometer-2002/t3code-enhancer ，版本需與已安裝的 T3 Code 相符）。如果還沒安裝 enhancer，先依它的 README 裝好，再回到這裡繼續。
-3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 19 項測試通過。
+3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 21 項測試通過。
 4. 在儲存庫根目錄執行 `./install.sh <t3code-enhancer 原始碼目錄路徑>`。只有我明確要求不要 GPL-3.0 的 Obsidian Prism 資源、只要 MIT 部分時才加 `--no-companions`。
 5. macOS 上安裝腳本會把只監聽回環位址的統計服務（127.0.0.1:18482）註冊為 LaunchAgent；其他系統請在背景執行 `python3 server/prism_stats.py` 或把它加入開機自啟。
 6. 套用覆蓋層前，先確保 T3 Code 已完全結束（包括系統匣圖示），然後在 enhancer 原始碼目錄執行 `node cli.cjs install`（已有安裝則執行 `node cli.cjs repair`），再重新開啟 T3 Code。
@@ -384,7 +388,7 @@ install.sh  一行命令安裝腳本
 ## 開發
 
 ```bash
-node --test test/prism.test.mjs                  # 19 項測試，無需安裝 T3 Code
+node --test test/prism.test.mjs                  # 21 項測試，無需安裝 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安裝腳本選項
 ```
 

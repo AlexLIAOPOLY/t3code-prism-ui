@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="테스트: 20개 통과" />
+  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="테스트: 21개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
@@ -33,7 +33,7 @@
 
 "설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)은 불필요한 설명 문구를 제거하고 **스크롤 연동 고정 내비게이션**과 **깜빡임·맨 위 점프 없는 제자리 업데이트**를 제공하며 **11개 언어 + 자동**을 지원합니다. 데스크톱(`t3code://app`), 로컬, LAN, Tailscale 및 모바일 화면에서도 동작하며 새 채팅 통계 카드는 테마 고유의 `--card` 색상과 장식을 자동 상속하고, 네이티브 컨텍스트 상한(`nativeMaxTokens`)을 고정해 `512K` / `1M` 변동을 막습니다.
 
-신규 추가(기본 꺼짐, 오류 격리, React DOM 비변경): 사고 과정 번역(끄기/버튼/자동), 스크린샷 주석 스튜디오(`Alt+S`), 사이드바 스레드 드래그 정렬 및 프로젝트 구획, 인라인 Diff 툴바, 가상 스크롤 대용량 뷰어, **오로라 오브**, **Codex 플로우**, **추론 강도 기억**, **우클릭 메뉴**, **빠른 스크롤 버튼**, **배터리 절약**, **터미널 폰트**, 사용량 페이지 추가 풀 히어로 링. macOS `launchd` 감시 작업은 Electron 바이너리 대신 **Node >= 24**를 사용하고 Python 가드는 `/usr/bin/python3`으로 직접 실행하세요.
+신규 추가(기본 꺼짐, 오류 격리, React DOM 비변경): Apple 리퀴드 글래스 설정 툴바 및 테마 연동 Dock(`Alt+P` / `Alt+Shift+P`, 크기 조절, 고정, 8개 탭 `1–8`), 고해상도 Canvas 프리즘 테두리 및 WebGL2 글리프 파문, macOS CJK 폰트 스택 및 사용자 지정 폰트, 팝오버 열림 시에도 카드·펫·테두리 유지, 깜빡임 없는 디밍 슬라이더, Obsidian Prism 전체 기능 패리티, 사고 과정 번역, 스크린샷 주석 스튜디오(`Alt+S`), 사이드바 드래그 정렬, 인라인 Diff 툴바, 대용량 뷰어. 드래그 비교 슬라이더와 6개 GIF는 [공식 웹사이트](https://alexliaopoly.github.io/t3code-prism-ui/#compare)에서 확인하세요. macOS `launchd` 감시 작업은 Electron 바이너리 대신 **Node >= 24**를 사용하고 Python 가드는 `/usr/bin/python3`으로 직접 실행하세요.
 
 **Steam 장면 배경화면과 3D 픽셀 무대** · 설정 → Prism → 배경화면 및 무대
 
@@ -114,7 +114,11 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 </p>
 </details>
 
-> 스크린샷과 GIF는 실제 T3 Code 세션을 캡처한 것입니다. 히어로 이미지의 제품·모델 이름은 의도적으로 흐리게 처리했습니다.
+| Canvas 프리즘 테두리 & WebGL2 파문 | 리퀴드 글래스 설정 툴바 | 모델 키보드 전환 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/demo-prism-rim-ripple.gif" width="280" alt="Canvas 프리즘 테두리 및 WebGL2 파문 GIF" /> | <img src="docs/assets/demo-liquid-glass-settings.gif" width="280" alt="리퀴드 글래스 설정 바 GIF" /> | <img src="docs/assets/demo-model-keyboard.gif" width="280" alt="모델 키보드 GIF" /> |
+
+> 스크린샷과 GIF는 실제 T3 Code 세션을 캡처한 것이며 모델 이름은 블러 없이 표시됩니다(개인·민감 정보는 제거됨). 드래그 비교 슬라이더는 [공식 웹사이트](https://alexliaopoly.github.io/t3code-prism-ui/#compare)에서 체험할 수 있습니다.
 
 <a id="features"></a>
 ## 기능
@@ -204,7 +208,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 19개 테스트가 모두 통과하는지 확인해 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 21개 테스트가 모두 통과하는지 확인해 주세요.
 4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. GPL-3.0 Obsidian Prism 자산을 빼고 MIT 부분만 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
@@ -384,7 +388,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 19개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 21개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 

@@ -1,46 +1,72 @@
 (() => {
   const I18N = {
     zh: {
+      navCompare: "对比演示",
       navFeatures: "核心特性",
-      navExtras: "扩展能力",
+      navGallery: "完整界面",
+      navDemos: "动态演示",
       navInstall: "快速安装",
       navDocs: "安装指南",
-      eyebrow: "T3 Code 0.1.18 · 开源免费 · 零侵入增强层",
+      eyebrow: "T3 Code 0.1.18 · 液态玻璃 · Canvas 棱镜边框 · WebGL2 波纹",
       heroLine1: "T3Code Prism UI",
       heroLine2: "现在，一目了然",
-      heroSub: "类 Claude Desktop 的上下文分解条、多配额池同心环、实时输出吞吐与主题自适应新会话面板，辅以全套 Obsidian Prism 扩展。",
+      heroSub: "类 Claude Desktop 的上下文分解条、多配额池同心环、Apple 液态玻璃设置栏与主题原生 Dock，搭配高清 Canvas 棱镜边框与 WebGL2 字符波纹 —— 完整移植 Obsidian Prism。",
       ctaGithub: "查看 GitHub",
+      ctaCompare: "拖动对比效果",
       ctaInstall: "快速安装",
       tabOverview: "总览",
+      tabDock: "液态玻璃 Dock",
+      tabSettings: "液态玻璃设置",
       tabContext: "上下文与额度",
-      tabSettings: "设置与主题",
-      tabExtras: "扩展与舞台",
       modeDark: "深色",
       modeLight: "浅色",
       m1Val: "11 + 自动",
       m1Lbl: "内置界面语言",
-      m2Val: "20 项全绿",
+      m2Val: "21 项全绿",
       m2Lbl: "自动化单元测试",
       m3Val: "0 侵入",
       m3Lbl: "默认全关 · 异常隔离",
       m4Val: "仅本机",
       m4Lbl: "无遥测 · 零正文上传",
+      cmpTitle: "左右拖动，一眼看清差异",
+      cmpSub: "完整窗口实拍、模型名称无打码。支持鼠标拖动、触控滑动、点击定位与方向键微调。",
+      cmpTabHome: "原生 vs Prism 主页",
+      cmpTabTheme: "深色 vs 浅色主题",
+      cmpTabChat: "原生 vs Prism 对话",
+      cmpTabSettings: "液态玻璃设置 深/浅",
+      cmpHint: "拖动中线 · 点击跳转 · ← → 微调",
       sec1Title: "能力不断拓展，工作由你掌控",
-      sec1Sub: "只展示真正测得的数值，原生融入每一个深浅主题，不改写 React 状态，升级 T3 Code 依然稳如磐石。",
+      sec1Sub: "只展示真正测得的数值，原生融入每一个深浅主题，不改写 React 状态，弹窗不遮隐卡片与桌宠。",
       b1Title: "实测上下文与多池额度环",
       b1Desc: "精准展示消息、工具、规则、技能与 MCP 占用分解，锁定原生上下文上限防止 512K / 1M 跳动；多配额池同心环实时更新，无数据留空，绝不估算或拿旧值冒充。",
-      b2Title: "主题自适应新会话卡片与伙伴",
-      b2Desc: "自动读取当前主题变量与装饰纹样（如雪帽、花环），桌面端、网页端与手机端都能完整显示用量统计卡片；输入框上方伙伴随流式输出实时互动，支持拖拽定位。",
-      b3Title: "零废话吸顶设置与 11 种语言",
-      b3Desc: "设置页移除冗余解释文字，顶部工具栏吸顶并随滚动自动高亮当前分类；切换开关零闪烁、不跳回顶部，主题商店点击浅色或深色预设立即同步全局。",
-      b4Title: "全套 Obsidian Prism 扩展",
-      b4Desc: "所有扩展默认关闭并单独异常隔离：极光背景光晕、Codex 工作流精简、推理强度记忆、右键菜单、上下快跳按钮、省电模式、终端字体、模型键盘与代码头吸顶。",
-      e1Title: "3D 像素舞台 & 创意工坊",
-      e1Desc: "本地导入 Wallpaper Engine 项目并解析常见场景纹理，支持鼠标视差；独立 3D 体素小岛可旋转、跟随深浅色与减少动态效果。",
-      e2Title: "框选截图批注工作台",
-      e2Desc: "按 Alt+S 或点击输入框旁按钮唤起，支持画笔、方框、箭头、文字、撤销，一键将批注 PNG 插入当前对话输入框。",
-      e3Title: "流畅交互演示",
-      e3Desc: "实录“设置 → Prism”吸顶滚动联动、实时搜索筛选与主题切换，切换任意选项页面静止不闪烁。",
+      b2Title: "Canvas 棱镜边框与 WebGL2 字符波纹",
+      b2Desc: "高分屏 Canvas 重绘 Obsidian Prism 原版虹彩棱镜边框与鼠标追光，点击波纹接入 WebGL2 矩阵字符波场，打开 Effort / 模型等小弹窗绝不隐藏卡片、桌宠或边框。",
+      b3Title: "Apple 液态玻璃设置栏与零闪烁体验",
+      b3Desc: "单行胶囊悬浮工具栏配毛玻璃折射、分类横滑与紧凑搜索；彻底修复淡化滑块闪烁，补齐 macOS 中文字体栈（圆体、宋体、楷体、SF Mono）与自定义字体输入。",
+      b4Title: "主题原生液态玻璃 Dock 与全量对齐",
+      b4Desc: "右侧 Prism Dock 继承当前主题色与雪帽纹样，支持拖拽改宽、图钉常驻、8 分类切换（数字键 1–8 / Alt+Shift+P）；完整移植 Obsidian Prism 气泡、极光、分享卡片与右键菜单。",
+      e1Title: "框选截图批注工作台",
+      e1Desc: "按 Alt+S 唤起，支持画笔、方框、箭头、文字、撤销，一键将批注 PNG 插入当前对话输入框。",
+      e2Title: "主题商店与实时切换",
+      e2Desc: "经典与 Borealis 陶瓷配色一应俱全，点击浅色或深色预设立即全局联动，保留雪帽与彩灯装饰。",
+      e3Title: "全部默认关闭 · 异常隔离",
+      e3Desc: "极光背景、强弱调节、占位符样式、侧栏折叠、上下文保护、AI 增强预设与撤销全部按模块隔离。",
+      galTitle: "完整窗口 UI 实拍",
+      galSub: "点击任意截图放大浏览完整细节，深浅双色主题全覆盖，模型名称完整保留。",
+      gifTitle: "动态实录",
+      gifSub: "6 组真实录屏动图，完整呈现光影、波纹、设置交互、模型键盘、桌宠与 3D 像素舞台。",
+      d1Title: "棱镜边框 & WebGL2 字符波纹",
+      d1Desc: "高清 Canvas 虹彩边框随光标泛光，点击触发真实矩阵字符波场扩散。",
+      d2Title: "液态玻璃吸顶设置与搜索",
+      d2Desc: "毛玻璃胶囊栏随滑动高亮分类，输入关键词实时筛选，切换零闪烁。",
+      d3Title: "模型键盘快速切换",
+      d3Desc: "按 Alt+M 唤起扁平或 3D 键帽网格，直连 T3 原生选择器无损切换模型。",
+      d4Title: "新会话卡片与桌宠伙伴",
+      d4Desc: "自适应主题统计卡片配合输入框上的待机/流式互动伙伴，支持自由拖拽。",
+      d5Title: "实测上下文分解卡片",
+      d5Desc: "点击分类就地展开活动明细与精确令牌计数，锁定上限不跳动。",
+      d6Title: "3D 像素舞台 & 创意工坊",
+      d6Desc: "可旋转体素小岛随深浅主题切换，同时支持本地导入 Wallpaper Engine 场景。",
       devTitle: "开发者体验",
       devSub: "两种零门槛安装方式，均在补丁前自动备份原应用，随时一键回滚。",
       term1Title: "AI 助手自动安装（推荐）",
@@ -63,46 +89,72 @@
       footerGuide: "AI 安装指南",
     },
     en: {
+      navCompare: "Compare",
       navFeatures: "Features",
-      navExtras: "Extras",
+      navGallery: "Full UI",
+      navDemos: "Motion",
       navInstall: "Install",
       navDocs: "Guide",
-      eyebrow: "T3 Code 0.1.18 · Open Source · Zero-Intrusion Overlay",
+      eyebrow: "T3 Code 0.1.18 · Liquid Glass · Canvas Prism Rim · WebGL2 Ripple",
       heroLine1: "T3Code Prism UI",
       heroLine2: "Every token, quota, and detail in sight",
-      heroSub: "Claude Desktop–style context breakdown, multi-pool concentric quota rings, live throughput, theme-native new-chat dashboard, and full Obsidian Prism extensions — built cleanly for T3 Code.",
+      heroSub: "Claude Desktop–style context breakdown, multi-pool concentric quota rings, Apple Liquid Glass Settings & theme-native Dock, high-DPI Canvas Prism Rim, and WebGL2 Glyph Wave Ripple — full Obsidian Prism parity for T3 Code.",
       ctaGithub: "View on GitHub",
+      ctaCompare: "Drag to Compare",
       ctaInstall: "Quick Install",
       tabOverview: "Overview",
+      tabDock: "Liquid Glass Dock",
+      tabSettings: "Liquid Glass Settings",
       tabContext: "Context & Quota",
-      tabSettings: "Settings & Themes",
-      tabExtras: "Extras & Stage",
       modeDark: "Dark",
       modeLight: "Light",
       m1Val: "11 + Auto",
       m1Lbl: "Built-in Languages",
-      m2Val: "20 Passing",
+      m2Val: "21 Passing",
       m2Lbl: "Automated Unit Tests",
       m3Val: "0 Intrusion",
       m3Lbl: "Off by Default · Isolated",
       m4Val: "Local-Only",
       m4Lbl: "No Telemetry · No Prompt Uploads",
+      cmpTitle: "Drag to compare every detail",
+      cmpSub: "Full-window real captures with unblurred model names. Supports mouse drag, touch swipe, click-to-jump, and arrow keys.",
+      cmpTabHome: "Stock vs Prism Home",
+      cmpTabTheme: "Dark vs Light Theme",
+      cmpTabChat: "Stock vs Prism Chat",
+      cmpTabSettings: "Liquid Glass Settings",
+      cmpHint: "Drag handle · Click anywhere · ← → keys",
       sec1Title: "More capability, fully in your hands",
-      sec1Sub: "Measured numbers only, native to every dark and light theme, zero React state mutation, and safe across T3 Code upgrades.",
+      sec1Sub: "Measured numbers only, native to every dark and light theme, zero React state mutation, and popovers never hide your cards or pets.",
       b1Title: "Measured Context & Multi-Pool Quota Rings",
       b1Desc: "Breaks down messages, tools, rules, skills, and MCP usage with a locked native ceiling (no 512K ↔ 1M jumping). Real-time concentric rings never fabricate estimates or disguise stale values.",
-      b2Title: "Theme-Native Stats Card & Companions",
-      b2Desc: "Inherits live theme colors and ornaments (snow caps, garlands) automatically. Works across Desktop, web, and mobile viewports with animated desk companions above the composer.",
-      b3Title: "Fluff-Free Sticky Settings & 11 Languages",
-      b3Desc: "Redundant hints removed, toolbar pinned with live scroll-spy category tracking, zero DOM teardown flicker, and Theme Store presets that immediately switch global light or dark mode.",
-      b4Title: "Full Obsidian Prism Parity",
-      b4Desc: "All extras start disabled and crash-isolated: aurora orb, streamlined work timeline, effort memory, context menu, quick scroll buttons, battery saver, terminal font, model keyboard, and sticky code headers.",
-      e1Title: "3D Pixel Stage & Workshop Scenes",
-      e1Desc: "Import local Wallpaper Engine projects with parallax image layers and TEX support, plus a rotatable 3D voxel island synced with theme mode and reduced motion.",
-      e2Title: "Screenshot Annotation Studio",
-      e2Desc: "Press Alt+S or click the composer button to draw, box, arrow, label, undo, and insert the annotated PNG straight back into your chat input.",
-      e3Title: "Smooth Live Walkthrough",
-      e3Desc: "Real capture of Settings → Prism sticky scroll-spy, instant keyword filtering, and zero-flicker toggling without jumping back to the top.",
+      b2Title: "Canvas Prism Rim & WebGL2 Glyph Wave Ripple",
+      b2Desc: "High-DPI Canvas renders the original Obsidian Prism iridescent rim and cursor flare; clicks drive a WebGL2 glyph wave field. Opening Effort or Model popovers keeps cards, pets, and rim visible.",
+      b3Title: "Apple Liquid Glass Settings & Zero Flicker",
+      b3Desc: "Single-row floating frosted pill toolbar with scrollable categories and compact search. Fixes dimming-row flicker and adds macOS CJK font stacks (Maru Gothic, Songti, Kaiti, SF Mono) plus custom inputs.",
+      b4Title: "Theme-Native Liquid Glass Dock & Full Parity",
+      b4Desc: "The right-hand Prism Dock inherits active theme colors and snow-cap trim, with drag-resize, pin toggle, and 8 tabs (keys 1–8 / Alt+Shift+P). Full Obsidian Prism bubbles, aura, share card, and menus.",
+      e1Title: "Screenshot Annotation Studio",
+      e1Desc: "Press Alt+S to draw, box, arrow, label, undo, and insert the annotated PNG straight back into your chat input.",
+      e2Title: "Theme Store & Instant Switching",
+      e2Desc: "Classic and Borealis ceramic palettes switch global light or dark mode instantly while preserving snow caps and garland trim.",
+      e3Title: "Off by Default · Fault Isolated",
+      e3Desc: "Aurora ambience, placeholder styles, sidebar folding, context guard, AI enhance presets, and undo are all cleanly isolated.",
+      galTitle: "Full-Window UI Captures",
+      galSub: "Click any screenshot to zoom in — both dark and light themes with unblurred model names.",
+      gifTitle: "Live Motion",
+      gifSub: "Six real recordings showcasing the rim glow, WebGL2 ripple, Liquid Glass settings, model keyboard, companions, and 3D stage.",
+      d1Title: "Prism Rim & WebGL2 Glyph Ripple",
+      d1Desc: "High-DPI Canvas iridescent border follows your cursor while clicks emit a live matrix wave field.",
+      d2Title: "Liquid Glass Settings & Search",
+      d2Desc: "Frosted capsule toolbar tracks scroll position with instant keyword filtering and zero-flicker toggles.",
+      d3Title: "Model Keyboard Switcher",
+      d3Desc: "Press Alt+M for flat or 3D keycaps wired directly to T3’s native model picker.",
+      d4Title: "Stats Card & Desk Companions",
+      d4Desc: "Theme-native dashboard paired with draggable idle and streaming companions on the composer.",
+      d5Title: "Measured Context Breakdown",
+      d5Desc: "Expand categories inline for activity details and exact token counts with a locked native ceiling.",
+      d6Title: "3D Pixel Stage & Workshop Scenes",
+      d6Desc: "Rotatable voxel island synced to theme mode, plus local Wallpaper Engine scene imports.",
       devTitle: "Developer Experience",
       devSub: "Two effortless ways to install — automatic backup of your original app before patching, one command to roll back.",
       term1Title: "AI Assistant Install (Recommended)",
@@ -126,16 +178,55 @@
     },
   };
 
+  const GALLERY_CAPS = {
+    zh: {
+      g1Cap: ["深色对话 + 液态玻璃 Dock", " · Canvas 棱镜边框、WebGL2 字符波纹与 Prism 消息气泡"],
+      g2Cap: ["浅色对话 + 液态玻璃 Dock", " · 自动继承主题雪帽装饰与圆体中文字体"],
+      g3Cap: ["Apple 液态玻璃设置 · 深色", " · 悬浮胶囊栏、零废话分组与吸顶联动"],
+      g4Cap: ["Apple 液态玻璃设置 · 浅色", " · 实时搜索过滤、零闪烁淡化控制"],
+      g5Cap: ["多配额池用量页 · 深色", " · 按账号分组、重置倒计时与推荐切换"],
+      g6Cap: ["多配额池用量页 · 浅色", " · 每日/积分池实时圆环与响应式排布"],
+    },
+    en: {
+      g1Cap: ["Dark Chat + Liquid Glass Dock", " · Canvas Prism Rim, WebGL2 glyph ripple, and Prism message bubble"],
+      g2Cap: ["Light Chat + Liquid Glass Dock", " · Inherits theme snow-cap trim and rounded CJK font stack"],
+      g3Cap: ["Apple Liquid Glass Settings · Dark", " · Floating capsule bar, zero-fluff groups, and scroll-spy"],
+      g4Cap: ["Apple Liquid Glass Settings · Light", " · Instant search filtering and zero-flicker dimming controls"],
+      g5Cap: ["Multi-Pool Usage Page · Dark", " · Grouped by account with reset timers and best-account hints"],
+      g6Cap: ["Multi-Pool Usage Page · Light", " · Live rings for daily/credit pools with responsive layout"],
+    },
+  };
+
   const SHOWCASE = {
     overview: {
       dark: "./assets/hero-dark.png",
       light: "./assets/hero-light.png",
       zhTitle: "新会话统计总览",
       enTitle: "New-Chat Stats Overview",
-      zhCap: "桌面、网页与手机端自适应显示，实时继承当前主题配色与边框装饰。",
-      enCap: "Adapts cleanly across Desktop, web, and mobile viewports with live theme colors and trim.",
-      chipsZh: ["主题原生", "热力图", "桌宠伙伴"],
-      chipsEn: ["Theme-Native", "Heatmap", "Companions"],
+      zhCap: "桌面、网页与手机端自适应显示，实时继承当前主题配色、雪帽纹样与桌宠伙伴。",
+      enCap: "Adapts cleanly across Desktop, web, and mobile viewports with live theme colors, snow-cap trim, and companions.",
+      chipsZh: ["主题原生", "热力图", "无打码模型"],
+      chipsEn: ["Theme-Native", "Heatmap", "Unblurred Models"],
+    },
+    dock: {
+      dark: "./assets/full-dock-dark.png",
+      light: "./assets/full-dock-light.png",
+      zhTitle: "主题原生液态玻璃 Dock & 棱镜边框",
+      enTitle: "Theme-Native Liquid Glass Dock & Prism Rim",
+      zhCap: "右侧毛玻璃 Dock 继承雪帽装饰并支持拖拽改宽、图钉常驻与 8 分类切换，画布同步呈现棱镜边框与字符波纹。",
+      enCap: "Frosted glass Dock inherits snow-cap trim with drag-resize, pin toggle, and 8 tabs alongside Canvas Prism Rim & WebGL2 ripple.",
+      chipsZh: ["Alt+Shift+P", "WebGL2 波纹", "Canvas 棱镜"],
+      chipsEn: ["Alt+Shift+P", "WebGL2 Ripple", "Canvas Rim"],
+    },
+    settings: {
+      dark: "./assets/full-settings-dark.png",
+      light: "./assets/full-settings-light.png",
+      zhTitle: "Apple 液态玻璃设置面板",
+      enTitle: "Apple Liquid Glass Settings Panel",
+      zhCap: "单行悬浮毛玻璃胶囊栏配紧凑搜索与 × 清除，吸顶滚动联动，淡化行与选项切换零闪烁。",
+      enCap: "Single-row floating frosted pill toolbar with compact search, scroll-spy categories, and zero-flicker updates.",
+      chipsZh: ["blur(28px)", "11 种语言", "零闪烁"],
+      chipsEn: ["blur(28px)", "11 Languages", "Zero Flicker"],
     },
     context: {
       dark: "./assets/context-dark.png",
@@ -147,25 +238,56 @@
       chipsZh: ["锁定 512K", "零估算", "多池同心环"],
       chipsEn: ["Locked Ceiling", "Zero Guesses", "Dual Rings"],
     },
-    settings: {
-      dark: "./assets/settings-dark.png",
-      light: "./assets/settings-light.png",
-      zhTitle: "设置 → Prism（吸顶滚动联动）",
-      enTitle: "Settings → Prism (Sticky Scroll-Spy)",
-      zhCap: "零废话精简面板，分类栏吸顶跟随滚动自动切换，点选任意开关零闪烁不回顶。",
-      enCap: "Fluff-free panel with sticky scroll-spy toolbar and zero-flicker in-place updates.",
-      chipsZh: ["吸顶导航", "11 种语言", "主题商店"],
-      chipsEn: ["Sticky Nav", "11 Languages", "Theme Store"],
+  };
+
+  const COMPARISONS = {
+    home: {
+      before: "./assets/compare-home-before.png",
+      after: "./assets/compare-home-after.png",
+      zhLeft: "原生 T3",
+      enLeft: "Stock T3",
+      zhRight: "Prism UI",
+      enRight: "Prism UI",
+      zhTitle: "主页完整窗口对比",
+      enTitle: "Full-Window Home Comparison",
+      zhCap: "统计卡片、雪帽装饰、桌宠伙伴与高清 Canvas 棱镜边框无缝融入原生布局。",
+      enCap: "Stats card, snow-cap trim, desk companions, and high-DPI Canvas Prism Rim integrate natively.",
     },
-    extras: {
-      dark: "./assets/extras-dark.png",
-      light: "./assets/extras-light.png",
-      zhTitle: "Obsidian Prism 扩展与舞台",
-      enTitle: "Obsidian Prism Extras & Stage",
-      zhCap: "默认全关、异常隔离：极光光晕、右键菜单、快跳按钮、代码头吸顶与 3D 像素舞台。",
-      enCap: "Off by default and isolated: aurora orb, context menu, scroll buttons, sticky headers, and 3D stage.",
-      chipsZh: ["极光光晕", "3D 像素舞台", "截图批注"],
-      chipsEn: ["Aurora Orb", "3D Stage", "Annotate"],
+    theme: {
+      before: "./assets/compare-theme-dark.png",
+      after: "./assets/compare-theme-light.png",
+      zhLeft: "深色主题",
+      enLeft: "Dark Theme",
+      zhRight: "浅色主题",
+      enRight: "Light Theme",
+      zhTitle: "深色 / 浅色完整主题对比",
+      enTitle: "Dark / Light Theme Comparison",
+      zhCap: "同一工作区在深浅模式下自动切换卡片背景、描边对比度与棱镜配色。",
+      enCap: "Stats cards, borders, and Prism palettes adapt automatically between dark and light modes.",
+    },
+    chat: {
+      before: "./assets/compare-chat-before.png",
+      after: "./assets/compare-chat-after.png",
+      zhLeft: "原生对话",
+      enLeft: "Stock Chat",
+      zhRight: "Prism 座舱",
+      enRight: "Prism Cockpit",
+      zhTitle: "对话工作区完整对比",
+      enTitle: "Chat Workspace Comparison",
+      zhCap: "一键叠加 Prism 消息气泡、圆体中文字体、实时上下文/配额环与输入框棱镜边框。",
+      enCap: "Adds Prism message bubbles, CJK typography, live context/quota rings, and composer Prism Rim.",
+    },
+    settings: {
+      before: "./assets/full-settings-dark.png",
+      after: "./assets/full-settings-light.png",
+      zhLeft: "深色液态玻璃",
+      enLeft: "Dark Glass",
+      zhRight: "浅色液态玻璃",
+      enRight: "Light Glass",
+      zhTitle: "液态玻璃设置页深浅对比",
+      enTitle: "Liquid Glass Settings Comparison",
+      zhCap: "双色模式下均保持通透毛玻璃折射、高对比度文字与整齐单行搜索栏。",
+      enCap: "Preserves frosted translucency, crisp legibility, and a compact pill search bar in both modes.",
     },
   };
 
@@ -179,6 +301,8 @@
 
   let activeTab = "overview";
   let activeMode = "dark";
+  let activeCmp = "home";
+  let splitPct = 50;
   let toastTimer = 0;
 
   const showToast = (msg) => {
@@ -188,6 +312,55 @@
     el.classList.add("is-show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("is-show"), 1900);
+  };
+
+  const setSplit = (pct) => {
+    const clamped = Math.max(2, Math.min(98, Math.round(pct)));
+    splitPct = clamped;
+    const stage = document.getElementById("compare-stage");
+    const knob = document.getElementById("cmp-knob");
+    const pill = document.getElementById("cmp-pct");
+    if (stage) stage.style.setProperty("--split", `${clamped}%`);
+    if (knob) knob.setAttribute("aria-valuenow", String(clamped));
+    if (pill) pill.textContent = `${clamped}%`;
+  };
+
+  const renderCompare = () => {
+    const item = COMPARISONS[activeCmp];
+    const beforeImg = document.getElementById("cmp-before");
+    const afterImg = document.getElementById("cmp-after");
+    const leftLbl = document.getElementById("cmp-label-left");
+    const rightLbl = document.getElementById("cmp-label-right");
+    const cap = document.getElementById("cmp-cap");
+    if (!item || !beforeImg || !afterImg) return;
+
+    if (beforeImg.getAttribute("src") !== item.before) beforeImg.src = item.before;
+    if (afterImg.getAttribute("src") !== item.after) afterImg.src = item.after;
+    beforeImg.alt = lang === "zh" ? item.zhLeft : item.enLeft;
+    afterImg.alt = lang === "zh" ? item.zhRight : item.enRight;
+
+    if (leftLbl) leftLbl.textContent = lang === "zh" ? item.zhLeft : item.enLeft;
+    if (rightLbl) rightLbl.textContent = lang === "zh" ? item.zhRight : item.enRight;
+    if (cap) {
+      cap.innerHTML = `<strong>${lang === "zh" ? item.zhTitle : item.enTitle}</strong>${lang === "zh" ? item.zhCap : item.enCap}`;
+    }
+    document.querySelectorAll("[data-cmp]").forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.cmp === activeCmp));
+    });
+    setSplit(splitPct);
+  };
+
+  const renderGalleryCaps = () => {
+    const map = GALLERY_CAPS[lang] || GALLERY_CAPS.zh;
+    Object.entries(map).forEach(([key, pair]) => {
+      const el = document.querySelector(`[data-i18n="${key}"]`);
+      if (!el) return;
+      el.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = pair[0];
+      el.appendChild(strong);
+      el.appendChild(document.createTextNode(pair[1]));
+    });
   };
 
   const renderShowcase = () => {
@@ -250,7 +423,9 @@
     document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.langBtn === lang));
     });
+    renderGalleryCaps();
     renderShowcase();
+    renderCompare();
   };
 
   // Language switcher buttons
@@ -271,6 +446,105 @@
       activeMode = btn.dataset.mode;
       renderShowcase();
     });
+  });
+
+  // Comparison tab switchers
+  document.querySelectorAll("[data-cmp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCmp = btn.dataset.cmp;
+      renderCompare();
+    });
+  });
+
+  // Interactive drag-divider logic (mouse, touch, click-to-jump, keyboard)
+  const cmpStage = document.getElementById("compare-stage");
+  const cmpKnob = document.getElementById("cmp-knob");
+  if (cmpStage) {
+    let dragging = false;
+    const updateFromClientX = (clientX) => {
+      const rect = cmpStage.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setSplit(pct);
+    };
+
+    cmpStage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      cmpStage.classList.add("is-dragging");
+      try { cmpStage.setPointerCapture(e.pointerId); } catch {}
+      updateFromClientX(e.clientX);
+    });
+
+    cmpStage.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      cmpStage.classList.remove("is-dragging");
+      try { cmpStage.releasePointerCapture(e.pointerId); } catch {}
+    };
+
+    cmpStage.addEventListener("pointerup", endDrag);
+    cmpStage.addEventListener("pointercancel", endDrag);
+  }
+
+  if (cmpKnob) {
+    cmpKnob.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 10 : 2;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setSplit(splitPct - step);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setSplit(splitPct + step);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setSplit(2);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setSplit(98);
+      }
+    });
+  }
+
+  // Click-to-zoom lightbox
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxClose = document.getElementById("lightbox-close");
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    if (lightboxImg) lightboxImg.src = "";
+  };
+  const openLightbox = (src, alt) => {
+    if (!lightbox || !lightboxImg || !src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightbox.hidden = false;
+  };
+  document.querySelectorAll("[data-zoom]").forEach((el) => {
+    const trigger = () => {
+      const img = el.querySelector("img");
+      openLightbox(el.dataset.zoom, img?.alt || "");
+    };
+    el.addEventListener("click", trigger);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        trigger();
+      }
+    });
+  });
+  lightboxClose?.addEventListener("click", closeLightbox);
+  lightbox?.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
 
   // Floating capsule navbar on scroll

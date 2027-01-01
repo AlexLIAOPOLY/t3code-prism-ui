@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="Tests: 20 passing" />
+  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="Tests: 21 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,11 +29,18 @@
 
 ---
 
-**Settings → Prism sidebar entry, 11 languages, full Obsidian Prism extras & real-time quota rings**
+**Settings → Prism sidebar entry, Apple Liquid Glass toolbar, Theme-Native Dock, Canvas Prism Rim, WebGL2 Glyph Wave Ripple & full Obsidian Prism parity**
 
-Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting with live keyword search, a **sticky scroll-spy toolbar** that tracks your active category as you scroll, **zero fluff** descriptions, and **zero-flicker in-place updates** across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop (`t3code://app`), localhost, LAN, Tailscale, mobile viewports, and remote origins — the New-Chat stats card inherits native `--card` theme colors and ornaments automatically, and native context ceilings (`nativeMaxTokens`) stay locked without jumping between `512K` and `1M`.
+Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting inside an **Apple Liquid Glass floating pill toolbar** (`backdrop-filter: blur(28px)`) with compact search, a **sticky scroll-spy bar**, **zero fluff** descriptions, and **zero-flicker in-place updates** across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop (`t3code://app`), localhost, LAN, Tailscale, mobile viewports, and remote origins — the New-Chat stats card inherits native `--card` theme colors and snow-cap ornaments automatically, and native context ceilings (`nativeMaxTokens`) stay locked without jumping between `512K` and `1M`.
+
+Explore interactive **Before / After drag-divider comparisons**, full-window captures, and 6 live recordings on the **[Official Website →](https://alexliaopoly.github.io/t3code-prism-ui/#compare)**
 
 Newly ported Obsidian Prism parity extensions (all off by default, crash-isolated, zero React DOM mutation):
+- **High-DPI Canvas Prism Rim** (exact `RIM_PALETTES` iridescent stops, cursor-tracking radial flare, bloom) & **bundled WebGL2 Glyph Wave Ripple** (`createWaveField` + `createGlyphField`)
+- **Theme-Native Liquid Glass Dock** (`Alt+P` / `Alt+Shift+P`: inherits active theme colors and snow-cap trim, drag-resize handle, Pin toggle, 8 category tabs with keys `1–8`)
+- **Real macOS CJK font stacks** (`Hiragino Maru Gothic ProN`, `Songti SC`, `Kaiti SC`, `SF Mono`) plus custom font inputs (`uiFontCustom`, `chatFontCustom`, `codeFontCustom`, `terminalFontCustom`)
+- **Non-blocking popovers & zero-flicker dimming**: opening Effort / Model / Quota / Context popovers keeps the stats card, desk companions, and Prism Rim visible; `wallDim` uses `data-cond-hidden` for rock-steady zero-flicker updates
+- **Full Obsidian Prism parity keys**: `accentTone`, `ambientIntensity`, `darkAura`, `darkAuraStyle`, `convRipple`, `thoughtView`, `permissionIconTone`, `placeholderStyle`, `composerRestyle`, `sidebarRestyle`, `sidebarNavFold`, `sidePanelVerticalTabs`, `ignoreReducedMotion`, `contextGuard`, `prismDockPinned`, `aiEnhancePreset` + Undo, `bubble: "prism"/"aura"`, Context Menu Share Card PNG / Markdown / `/btw`
 - **Thought translation** (`off` / `button` / `auto`, uses your own configured OpenAI-compatible endpoint with an inline “Configure AI →” shortcut)
 - **Screenshot & annotation studio** (`Alt+S` or composer button: paste/open image, pen, box, arrow, text, undo, insert PNG into composer, copy, download)
 - **Sidebar drag-reorder & project partitions** (contiguous-group CSS `order` with Reset order, plus localized project group badges via `::before`)
@@ -125,7 +132,19 @@ T3 Code is fast, local-first and extensible. What it does not ship is the *usage
 </p>
 </details>
 
-> Screenshots & GIFs are captures of a real T3 Code session. Product/model names in the hero image are blurred on purpose.
+| Canvas Prism Rim & WebGL2 Glyph Wave Ripple | Apple Liquid Glass Settings & Search | Model Keyboard Switcher |
+| :---: | :---: | :---: |
+| <img src="docs/assets/demo-prism-rim-ripple.gif" width="280" alt="Canvas Prism Rim and WebGL2 glyph wave ripple demo" /> | <img src="docs/assets/demo-liquid-glass-settings.gif" width="280" alt="Apple Liquid Glass Settings toolbar demo" /> | <img src="docs/assets/demo-model-keyboard.gif" width="280" alt="Model keyboard quick switcher demo" /> |
+
+| Full Chat + Liquid Glass Dock (dark) | Full Chat + Liquid Glass Dock (light) |
+| :---: | :---: |
+| <img src="docs/assets/full-dock-dark.png" width="420" alt="Full window Liquid Glass Dock and WebGL2 ripple in dark mode" /> | <img src="docs/assets/full-dock-light.png" width="420" alt="Full window Liquid Glass Dock in light mode" /> |
+
+| Liquid Glass Settings (dark) | Liquid Glass Settings (light) |
+| :---: | :---: |
+| <img src="docs/assets/full-settings-dark.png" width="420" alt="Full window Liquid Glass Settings in dark mode" /> | <img src="docs/assets/full-settings-light.png" width="420" alt="Full window Liquid Glass Settings in light mode" /> |
+
+> Screenshots & GIFs are real T3 Code session captures with unblurred model names; personal/workspace details are sanitized. Try the interactive **Before / After drag sliders** on the [Official Website](https://alexliaopoly.github.io/t3code-prism-ui/#compare).
 
 <a id="features"></a>
 ## Features
@@ -231,7 +250,7 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 19 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 21 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
    `--no-companions` only if I explicitly ask for the MIT-only install without the GPL-3.0
    Obsidian Prism assets.
@@ -437,7 +456,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 19 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 21 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 
