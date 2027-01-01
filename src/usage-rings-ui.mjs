@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.2";
+export const T3_PRISM_VERSION = "1.0.3";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -3641,9 +3641,11 @@ export function createUsageRingsRuntime(host) {
     const pending = !!key && pendingKey === key;
     const blocked = pending || queued || !!bridge?.compacting || !!bridge?.disabled;
     const busy = useRef(false);
+    // The last choice for a provider applies to its threads that have none of their own.
+    const providerKey = key && bridge.instanceId ? "t3e:compact:v1:default/" + bridge.instanceId : null;
     const read = () => {
       try {
-        const n = key ? Number(localStorage.getItem(key)) : 0;
+        const n = key ? Number(localStorage.getItem(key) ?? (providerKey && localStorage.getItem(providerKey))) : 0;
         return T3_THRESHOLDS.includes(n) ? n : 0;
       } catch { return 0; }
     };
@@ -3711,6 +3713,7 @@ export function createUsageRingsRuntime(host) {
       try {
         setFailed(null);
         localStorage.setItem(key, String(n));
+        if (providerKey) n ? localStorage.setItem(providerKey, String(n)) : localStorage.removeItem(providerKey);
         if (!n) localStorage.removeItem(latch);
         redraw(i => i + 1);
       } catch {}
