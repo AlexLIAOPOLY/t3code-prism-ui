@@ -7488,6 +7488,8 @@ export const T3_PET_CHAT = Object.freeze({
 });
 
 // Pick a line that has not been said recently; reuse the pool once it runs dry.
+export const T3_TALK_FEEDBACK_KEY = "t3e-prism-talk-feedback";
+
 export function t3PetPick(pool, recent = [], rand = Math.random) {
   const list = Array.isArray(pool) ? pool.filter(x => typeof x === "string" && x) : [];
   if (!list.length) return "";
@@ -7826,8 +7828,11 @@ export function t3StartLanding(win = globalThis.window) {
   let scrollLockUntil = 0, spyScroller = null, spyRaf = 0, toolbarHost = null, toolbarEl = null;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const save = (key,value) => {
+    const changed = settings[key] !== value;
     settings = { ...settings, [key]:value };
     try { win.localStorage.setItem(T3_LANDING_KEY, JSON.stringify(settings)); } catch {}
+    // A speech-rate pick is answered by the pet once it is visible again.
+    if (key === "petTalkRate" && changed && settings.petTalk) { try { win.sessionStorage.setItem(T3_TALK_FEEDBACK_KEY, settings.petTalkRate); } catch {} }
     if (key === "range") range = null;
     drawn = ""; tick();
   };
@@ -7842,6 +7847,19 @@ export function t3StartLanding(win = globalThis.window) {
   let nextSpeech = 0, lastActor = null, wasBusy = false, justDone = false, lastLine = "", lastTalkRate = settings.petTalkRate;
   const spoke = [];
   const speechRate = () => T3_PET_SPEECH[settings.petTalkRate] || T3_PET_SPEECH.normal;
+  // A new rate is acknowledged once: either it changed on this page or the pick
+  // was made on the settings page and is waiting in sessionStorage.
+  const takeRateFeedback = () => {
+    const changed = settings.petTalkRate !== lastTalkRate;
+    lastTalkRate = settings.petTalkRate;
+    try {
+      if (win.sessionStorage.getItem(T3_TALK_FEEDBACK_KEY) === settings.petTalkRate) {
+        win.sessionStorage.removeItem(T3_TALK_FEEDBACK_KEY);
+        return Boolean(settings.petTalk);
+      }
+    } catch {}
+    return changed && settings.petTalk;
+  };
   const say = (actor, now, working, why) => {
     if (!settings.petTalk) return;
     const anchor = typeof actor === "function" ? actor() : actor;
@@ -8428,9 +8446,7 @@ export function t3StartLanding(win = globalThis.window) {
           const list = rigHost ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
           return list.length ? list[sayIndex % list.length] : rigHost;
         };
-        const rateChanged = settings.petTalkRate !== lastTalkRate;
-        lastTalkRate = settings.petTalkRate;
-        updateSpeech(pickActor,busy,rateChanged && settings.petTalk,"rate");
+        updateSpeech(pickActor,busy,takeRateFeedback(),"rate");
         return;
       }
       if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
@@ -8455,9 +8471,7 @@ export function t3StartLanding(win = globalThis.window) {
       if (settings.petPos >= 0 || drag) walk = 0;
       pet.style.transition = drag ? "none" : "";
       pet.style.transform = "translateX("+walk+"px)";
-      const rateChanged = settings.petTalkRate !== lastTalkRate;
-      lastTalkRate = settings.petTalkRate;
-      updateSpeech(pet,working,rateChanged && settings.petTalk,"rate");
+      updateSpeech(pet,working,takeRateFeedback(),"rate");
     } catch { card.hidden = pet.hidden = bubble.hidden = true; }
   };
 

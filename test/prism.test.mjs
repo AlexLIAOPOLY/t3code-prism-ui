@@ -777,6 +777,7 @@ test("desk pet chat stays fresh, bilingual and covers every moment", () => {
   assert.ok(chat.poke.zh.length >= 12 && chat.ambient.zh.length >= 12);
   assert.ok(chat.done.zh.includes("搞定啦，辛苦啦！") && chat.done.en.includes("All done — nice work!"));
   assert.ok(chat.ambient.en.some(l => /Click me/.test(l)));
+  assert.equal(ui.T3_TALK_FEEDBACK_KEY, "t3e-prism-talk-feedback");
   // Never repeats a recently spoken line until that pool runs dry, then reuses it.
   assert.equal(ui.t3PetPick(["a", "b", "c"], ["a", "b"], () => 0), "c");
   assert.equal(ui.t3PetPick(["a", "b"], ["a", "b"], () => 0), "a");
