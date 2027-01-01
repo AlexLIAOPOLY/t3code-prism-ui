@@ -7599,7 +7599,7 @@ export function t3ThemeTrim(win, doc) {
     for (const pseudo of ["::after","::before"]) {
       const s = win.getComputedStyle(source,pseudo);
       if (!s?.backgroundImage?.includes("url(") || !(parseFloat(s.height) <= 24) || s.backgroundRepeat !== "repeat-x") continue;
-      return '.t3e-landing::after,.t3e-prefs-box::after,.t3e-dock::after{content:"";position:absolute;pointer-events:none;top:' + s.top +
+      return '.t3e-landing::after,.t3e-prefs-box::after,.t3e-dock::after,.t3e-tavern-wrap::after,.t3e-keys-panel::after{content:"";position:absolute;pointer-events:none;top:' + s.top +
         ';left:' + s.left + ';right:' + s.right + ';height:' + s.height + ';background-image:' + s.backgroundImage +
         ';background-size:' + s.backgroundSize + ';background-repeat:repeat-x;background-position:' + s.backgroundPosition + '}';
     }
@@ -7695,15 +7695,15 @@ const T3_LANDING_CSS = `
 .t3e-prefs-pet{display:inline-block;width:36px;height:21px;vertical-align:middle;margin-right:10px}
 .t3e-prefs select{font:inherit;color:var(--foreground);background:var(--popover,var(--background));border:1px solid var(--border);border-radius:8px;padding:4px 10px;max-width:220px}
 .t3e-prefs-row[data-cond-hidden="1"]{display:none!important}
-.t3e-prefs-toolbar{position:sticky;top:10px;z-index:12;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:6px 8px 6px 10px;border-radius:999px;font-family:inherit;color:var(--card-foreground,var(--foreground));box-sizing:border-box;background:linear-gradient(180deg,rgba(255,255,255,.68) 0%,color-mix(in srgb,var(--card,#ffffff) 48%,transparent) 100%);backdrop-filter:blur(28px) saturate(190%) brightness(1.03);-webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.03);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.32),0 8px 28px rgba(15,23,42,.08),0 1px 4px rgba(15,23,42,.05);transition:box-shadow 200ms ease,border-color 200ms ease}
-html.dark .t3e-prefs-toolbar{background:linear-gradient(180deg,rgba(255,255,255,.11) 0%,color-mix(in srgb,var(--card,#111318) 54%,transparent) 100%);backdrop-filter:blur(28px) saturate(180%) brightness(1.08);-webkit-backdrop-filter:blur(28px) saturate(180%) brightness(1.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.44)}
+.t3e-prefs-toolbar{position:sticky;top:10px;z-index:12;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:6px 8px 6px 10px;border-radius:999px;font-family:inherit;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));box-sizing:border-box;background:linear-gradient(180deg,rgba(255,255,255,.68) 0%,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,#ffffff)) 48%,transparent) 100%);backdrop-filter:blur(28px) saturate(190%) brightness(1.03);-webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.03);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.32),0 8px 28px rgba(15,23,42,.08),0 1px 4px rgba(15,23,42,.05);transition:box-shadow 200ms ease,border-color 200ms ease}
+html.dark .t3e-prefs-toolbar{background:linear-gradient(180deg,rgba(255,255,255,.11) 0%,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,#111318)) 54%,transparent) 100%);backdrop-filter:blur(28px) saturate(180%) brightness(1.08);-webkit-backdrop-filter:blur(28px) saturate(180%) brightness(1.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.44)}
 .t3e-prefs-toolbar *{box-sizing:border-box}
 .t3e-prefs-cats{display:flex;flex:1 1 auto;min-width:0;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:3px;scrollbar-width:none;-ms-overflow-style:none}
 .t3e-prefs-cats::-webkit-scrollbar{display:none}
 .t3e-prefs-cats button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted-foreground);cursor:pointer;transition:background 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease}
 .t3e-prefs-cats button:hover{color:var(--foreground);background:color-mix(in srgb,var(--foreground) 7%,transparent)}
-.t3e-prefs-cats button[aria-pressed=true]{color:var(--foreground);border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 18%,color-mix(in srgb,#fff 45%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 4px color-mix(in srgb,var(--primary) 22%,transparent)}
-html.dark .t3e-prefs-cats button[aria-pressed=true]{background:color-mix(in srgb,var(--primary) 24%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 6px color-mix(in srgb,var(--primary) 28%,transparent)}
+.t3e-prefs-cats button[aria-pressed=true]{color:var(--app-theme-text,var(--foreground));border-color:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 55%,transparent);background:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 18%,color-mix(in srgb,#fff 45%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 4px color-mix(in srgb,var(--app-theme-accent,var(--primary)) 22%,transparent)}
+html.dark .t3e-prefs-cats button[aria-pressed=true]{background:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 24%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 6px color-mix(in srgb,var(--app-theme-accent,var(--primary)) 28%,transparent)}
 .t3e-search-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;border-radius:999px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.68);box-shadow:inset 0 1px 2px rgba(15,23,42,.06),inset 0 -1px 0 rgba(255,255,255,.5);padding:0 8px 0 10px;height:30px;transition:width 220ms cubic-bezier(.22,1,.36,1),border-color 160ms ease,box-shadow 160ms ease}
 html.dark .t3e-search-wrap{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.08)}
 .t3e-search-wrap:focus-within{border-color:color-mix(in srgb,var(--primary) 62%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -7881,12 +7881,16 @@ export function t3StartLanding(win = globalThis.window) {
   };
 
   // Obsidian Prism's companions replace the simple pixel pet when the rig is bundled.
+  if (typeof t3PrismWinterDecor !== "undefined") { globalThis.__agPrismMascotWinterDecor = t3PrismWinterDecor; win.__agPrismMascotWinterDecor = t3PrismWinterDecor; }
+  if (typeof t3PrismBondI18n !== "undefined") { globalThis.__agPrismMascotBondI18n = t3PrismBondI18n; win.__agPrismMascotBondI18n = t3PrismBondI18n; }
+  if (typeof t3PrismBondCore !== "undefined") { globalThis.__agPrismMascotBond = t3PrismBondCore; win.__agPrismMascotBond = t3PrismBondCore; }
+  if (typeof t3PrismCodexUi !== "undefined") { globalThis.__agPrismMascotCodexUi = t3PrismCodexUi; win.__agPrismMascotCodexUi = t3PrismCodexUi; }
   const rigModule = typeof t3PrismRig !== "undefined" ? t3PrismRig : null;
   let rig = null, rigHost = null, rigSpec = "";
   const dropRig = () => { try { rig?.dispose?.(); rig?.destroy?.(); } catch {} rigHost?.remove(); rig = rigHost = null; rigSpec = ""; };
   const useRig = () => Boolean(rigModule?.mountDualMascotStage && settings.companions !== "pixel");
   const showRig = (stack,shell,working) => {
-    const winter = doc.documentElement.dataset.themeId?.includes("xmas") || [11,0,1].includes(new Date().getMonth());
+    const winter = Boolean(doc.documentElement.dataset.themeId?.includes("xmas") || /xmas|winter|snow/i.test(doc.documentElement.className) || trim.textContent.length > 0 || [11,0,1].includes(new Date().getMonth()));
     const state = { mascot:settings.companions, streaming:working, winter, camp:"claude",
       reducedMotion:!settings.petMotion || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) };
     if (!rigHost) { rigHost = el("div","t3e-rig"); doc.body.append(rigHost); }
@@ -8224,6 +8228,11 @@ export function t3StartLanding(win = globalThis.window) {
       }
       row.append(label,group); targetRows.append(row);
     }
+    const codexRow = el("div","t3e-prefs-row"); codexRow.dataset.cat = "overview";
+    const codexGrp = el("div","t3e-prefs-group");
+    codexGrp.append(button(t("Open","打开"), false, () => { try { win.dispatchEvent(new win.Event("t3e-prism-open-codex")); } catch {} }));
+    codexRow.append(el("div","",t("Companion Codex","伙伴图鉴")), codexGrp);
+    overviewRows.append(codexRow);
     overviewBlk.append(el("h3","t3e-cat-head",tr("catOverview","Overview & Companions")), overviewRows);
     const reset = el("div","t3e-prefs-reset");
     reset.append(button(tr("restore","Restore defaults"),false,() => {
@@ -8370,14 +8379,14 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   ripple:false, streamFade:false, scrollSmooth:false, middleScroll:false, strictFocus:false,
   drafts:false, stickyCode:false, quietDiff:false, outline:false, sideStage:false,
   motion:"full", snow:false, chime:false,
-  modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false, workshop:false, island:"off",
+  modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false, workshop:false, shaderWorld:"off", island:"off",
   uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
   thoughtTranslate:"off", annotate:false, convReorder:false, projectPartitions:false, inlineDiffEnhance:false, largeFileViewer:false,
   auroraOrb:"off", codexFlow:false, effortMemory:false, contextMenu:false, scrollButtons:false, batterySaver:false, terminalFont:"default",
   accentTone:"follow", ambientIntensity:100, darkAura:"off", darkAuraStyle:"prism", convRipple:"off",
   thoughtView:"immersive", permissionIconTone:"off", placeholderStyle:"default", composerRestyle:false,
   sidebarRestyle:false, sidebarNavFold:false, sidePanelVerticalTabs:false, ignoreReducedMotion:false,
-  contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise",
+  contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise", singleTildeGuard:false,
   uiFontCustom:"", chatFontCustom:"", codeFontCustom:"", terminalFontCustom:"",
 });
 const T3_EXTRA_CHOICES = {
@@ -8387,11 +8396,11 @@ const T3_EXTRA_CHOICES = {
     "terracottaNight","terracottaDay","jadeNight","jadeDay","violetNight","violetDay","oceanNight","oceanDay"],
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
   bubble:["default","prism","aura","outline","tint","plain"],
-  island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","kaiti","mono"],
+  shaderWorld:["off","obsidian-caustics","liquid-mica","obsidian-facets","monolith-meridian"], island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","kaiti","mono"],
   thoughtTranslate:["off","button","auto"],
   auroraOrb:["off","on"], terminalFont:["default","menlo","monaco","jetbrains","fira","ptmono"],
   accentTone:["follow","cobalt","iris","amber","mono"],
-  darkAura:["off","subtle","medium","full"], darkAuraStyle:["prism","classic","amber","mono"],
+  darkAura:["off","subtle","medium","full"], darkAuraStyle:["prism","neon","classic","amber","mono"],
   convRipple:["off","subtle","medium","full"], thoughtView:["immersive","bilingual"],
   permissionIconTone:["off","duotone"], placeholderStyle:["default","studio"],
   aiEnhancePreset:["concise","architecture","debug","elaborate"],
@@ -8617,7 +8626,32 @@ export const t3QuoteText = selection => {
 };
 
 const T3_EXTRA_STYLE = `
-.t3e-glow{position:fixed;pointer-events:none;z-index:0;opacity:.95;-webkit-mask-image:radial-gradient(50% 58% at 50% 70%,#000 60%,transparent 100%);mask-image:radial-gradient(50% 58% at 50% 70%,#000 60%,transparent 100%)}
+.t3e-glow{position:fixed;pointer-events:none;z-index:5;opacity:.82;-webkit-mask-image:radial-gradient(52% 62% at 50% 72%,#000 58%,transparent 100%);mask-image:radial-gradient(52% 62% at 50% 72%,#000 58%,transparent 100%)}
+html.dark .t3e-glow{mix-blend-mode:screen;opacity:.96}
+.t3e-crystal-bar{position:fixed;pointer-events:none;z-index:8;border-radius:999px;opacity:.96;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.t3e-crystal-bar[hidden]{display:none}
+.t3e-shader-world,.t3e-shader-atmo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482990}
+html.dark .t3e-shader-world{mix-blend-mode:screen}
+html:not(.dark) .t3e-shader-world{mix-blend-mode:multiply}
+.t3e-shader-world[hidden],.t3e-shader-atmo[hidden]{display:none}
+html[data-ag-wp-admire="1"] #root{opacity:.04!important;transition:opacity 280ms ease!important;pointer-events:none!important}
+html[data-ag-wp-admire="1"] :is(.t3e-shader-world,.t3e-shader-atmo,.t3e-wall,.t3e-wall-video,.t3e-workshop){opacity:1!important;z-index:2147482995!important;transition:opacity 280ms ease!important}
+::highlight(t3e-ink-0){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 18%,transparent)}
+::highlight(t3e-ink-1){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 36%,transparent)}
+::highlight(t3e-ink-2){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 58%,transparent)}
+::highlight(t3e-ink-3){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 78%,transparent)}
+::highlight(t3e-ink-4){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 92%,transparent)}
+.t3e-tavern-wrap{position:fixed;z-index:8;display:flex;flex-direction:column;gap:6px;padding:7px;border-radius:15px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 76%,rgba(255,255,255,.32));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 80%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 18px 46px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);color:var(--app-theme-text,var(--card-foreground,var(--foreground)))}
+.t3e-tavern-wrap[hidden]{display:none}
+.t3e-tavern-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 80%,transparent);background:#0c1020;line-height:0}
+html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-surface,#e8eef6) 85%,#1e293b 15%)}
+.t3e-tavern-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer}
+.t3e-tavern-bar{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.t3e-tavern-slots{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
+.t3e-tavern-slots button,.t3e-tavern-bar>.t3e-tv-act{flex:1;min-width:0;font:600 10.5px var(--font-sans,inherit);padding:3px 5px;border-radius:7px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--background) 42%,transparent);color:var(--muted-foreground);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3e-tavern-slots button[aria-pressed="true"]{color:var(--foreground);border-color:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 72%,transparent);background:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 22%,transparent)}
+.t3e-tavern-bar>.t3e-tv-act{flex:none;padding:3px 7px}
+.ag-cs-prism-rim-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;margin:0!important;padding:0!important;border:0!important}
 .ag-cs-smooth-caret{position:absolute;inset:0 auto auto 0;width:2px;height:20px;border-radius:1px;contain:layout style;will-change:transform,opacity;background:var(--primary);box-shadow:0 0 6px color-mix(in srgb,var(--primary) 55%,#0000);pointer-events:none;z-index:12;opacity:0;visibility:hidden;transition:transform 55ms ease,opacity 70ms ease}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"]{opacity:1;visibility:visible;animation:t3e-caret 1.05s step-end infinite}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"][data-ag-cs-caret-typing="1"]{animation:none}
@@ -8635,26 +8669,41 @@ const T3_EXTRA_STYLE = `
 .t3e-stage{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--background) 88%,transparent);cursor:zoom-out}
 .t3e-stage img{max-width:94vw;max-height:94vh;border-radius:8px;box-shadow:0 20px 60px #0008}
 .t3e-wall-video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:2147483000;pointer-events:none}
-.t3e-keys{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:#0006;padding:24px}
+.t3e-keys{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:24px}
 .t3e-keys[hidden],.t3e-dock[hidden],.t3e-keys-open[hidden],.t3e-dock-tab[hidden]{display:none}
-.t3e-keys-panel{display:flex;flex-direction:column;gap:10px;width:min(980px,100%);max-height:80vh;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--popover,var(--background));color:var(--foreground);box-shadow:0 24px 70px #0007}
-.t3e-keys input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit}
-.t3e-keys-grid{overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 4px 8px}
-.t3e-keys h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted-foreground)}
+.t3e-keys-panel{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;width:min(1000px,100%);max-height:82vh;padding:16px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 82%,rgba(255,255,255,.22));border-radius:18px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--popover,var(--background))) 80%,transparent);backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);color:var(--app-theme-text,var(--foreground));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 28px 80px rgba(0,0,0,.58)}
+.t3e-keys-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(240px circle at var(--p2-mx,50%) var(--p2-my,50%),color-mix(in srgb,var(--app-theme-accent,var(--primary)) 22%,transparent),color-mix(in srgb,var(--app-theme-accent,var(--primary)) 8%,transparent) 44%,transparent 74%);z-index:0}
+.t3e-keys-panel::after{content:"";position:absolute;inset:-20% -60%;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.08) 50%,transparent 62%);animation:t3e-pp-veil 1.15s cubic-bezier(.22,1,.36,1) both;z-index:0}
+.t3e-keys-panel>*{position:relative;z-index:1}
+.t3e-keys input{font:inherit;padding:9px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--border) 82%,rgba(255,255,255,.22));background:color-mix(in srgb,var(--background) 52%,transparent);color:inherit;outline:none;backdrop-filter:blur(12px)}
+.t3e-keys input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.t3e-keys-grid{overflow:auto;display:flex;flex-direction:column;gap:14px;padding:4px 4px 10px}
+.t3e-keys h3{margin:0 0 7px;font-size:11.5px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--muted-foreground)}
 .t3e-keys-row{display:flex;flex-wrap:wrap;gap:8px}
-.t3e-key{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:104px;height:76px;padding:8px;font:inherit;text-align:start;cursor:pointer;color:inherit;border-radius:10px;border:1px solid color-mix(in srgb,hsl(var(--h) 70% 55%) 45%,var(--border));background:color-mix(in srgb,hsl(var(--h) 70% 55%) 13%,var(--background))}
-.t3e-key b{font-size:20px;line-height:1.1}
-.t3e-key span{font-size:10.5px;line-height:1.25;max-height:2.5em;overflow:hidden;overflow-wrap:anywhere}
-.t3e-key:hover,.t3e-key:focus-visible{border-color:var(--primary);outline:2px solid var(--primary);outline-offset:1px}
-.t3e-key[aria-current=true]{background:color-mix(in srgb,var(--primary) 34%,var(--background));border-color:var(--primary)}
-.t3e-key:disabled{opacity:.4;cursor:default}
+.t3e-key{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:110px;height:78px;padding:9px;font:inherit;text-align:start;cursor:pointer;color:inherit;border-radius:10px;border:1px solid color-mix(in srgb,hsl(var(--h) 72% 58%) 48%,var(--border));background:linear-gradient(160deg,color-mix(in srgb,hsl(var(--h) 72% 58%) 16%,transparent),color-mix(in srgb,hsl(var(--h) 72% 58%) 5%,var(--card,var(--background))));box-shadow:inset 0 1px 0 rgba(255,255,255,.16);transition:transform 140ms cubic-bezier(.22,1,.36,1),border-color 140ms ease,box-shadow 140ms ease;animation:t3e-pp-in 210ms cubic-bezier(.22,1,.36,1) var(--stagger,0ms) both}
+.t3e-key::before{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:2px;border-radius:2px;background:hsl(var(--h) 82% 62%);opacity:.85;pointer-events:none;transition:left 140ms ease,right 140ms ease,opacity 140ms ease}
+.t3e-key::after{content:"";position:absolute;inset:-4px -60%;pointer-events:none;opacity:0;transform:translateX(-110%) skewX(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.34) 50%,transparent)}
+.t3e-key b{font-size:19px;font-weight:700;line-height:1.1;color:color-mix(in srgb,hsl(var(--h) 80% 68%) 78%,var(--foreground))}
+.t3e-key span{font-size:10.5px;line-height:1.25;max-height:2.5em;overflow:hidden;overflow-wrap:anywhere;opacity:.9}
+.t3e-key:hover,.t3e-key:focus-visible{transform:translateY(-1.5px);border-color:hsl(var(--h) 84% 64%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 22px -6px color-mix(in srgb,hsl(var(--h) 80% 56%) 45%,transparent);outline:none}
+.t3e-key:hover::before{left:10%;right:10%;opacity:1}
+.t3e-key:hover::after{animation:t3e-pp-sheen 320ms cubic-bezier(.2,.8,.3,1) both}
+.t3e-key[aria-current=true]{background:linear-gradient(158deg,color-mix(in srgb,hsl(var(--h) 82% 56%) 78%,#0b1020),color-mix(in srgb,hsl(var(--h) 76% 42%) 90%,#0b1020));border-color:rgba(255,255,255,.45);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 8px 24px -4px color-mix(in srgb,hsl(var(--h) 85% 58%) 55%,transparent)}
+.t3e-key[aria-current=true] b{color:#fff}
+.t3e-key[aria-current=true]::before{background:rgba(255,255,255,.85);left:16%;right:16%}
+.t3e-key:disabled{opacity:.38;cursor:default}
 .t3e-keys[data-look=deep] .t3e-keys-grid{perspective:1200px}
-.t3e-keys[data-look=deep] .t3e-keys-row{transform:rotateX(12deg);transform-origin:top}
-.t3e-keys[data-look=deep] .t3e-key{border-width:1px 1px 6px;border-bottom-color:color-mix(in srgb,hsl(var(--h) 60% 35%) 70%,var(--background));box-shadow:inset 0 1px 0 #fff3,0 5px 9px #0005}
+.t3e-keys[data-look=deep] .t3e-keys-row{transform:rotateX(10deg);transform-origin:top}
+.t3e-keys[data-look=deep] .t3e-key{border-width:1px 1px 6px;border-bottom-color:color-mix(in srgb,hsl(var(--h) 62% 36%) 78%,var(--background));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 16px rgba(0,0,0,.38)}
 .t3e-keys[data-look=deep] .t3e-key:active{transform:translateY(4px);border-bottom-width:2px;box-shadow:none}
+.t3e-pp-rip{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.55),color-mix(in srgb,hsl(var(--h,215) 85% 65%) 48%,transparent) 45%,transparent 72%);animation:t3e-pp-ripple 380ms cubic-bezier(.16,.82,.28,1) forwards}
+@keyframes t3e-pp-veil{0%{opacity:0;transform:translateX(-85%)}35%{opacity:1}100%{opacity:0;transform:translateX(105%)}}
+@keyframes t3e-pp-in{0%{opacity:0;transform:translateY(5px) scale(.95)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes t3e-pp-sheen{0%{opacity:0;transform:translateX(-110%) skewX(-24deg)}35%{opacity:.95}100%{opacity:0;transform:translateX(135%) skewX(-24deg)}}
+@keyframes t3e-pp-ripple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(6)}}
 .t3e-keys-open{position:fixed;z-index:7;width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--popover,var(--background));color:var(--foreground);cursor:pointer}
-.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:11px 5px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--border) 80%,rgba(255,255,255,.35));border-right:0;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--card,var(--popover,var(--background))) 78%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);box-shadow:-4px 6px 20px rgba(0,0,0,.14),inset 1px 1px 0 rgba(255,255,255,.35);cursor:pointer}
-.t3e-dock{position:fixed;top:8px;right:8px;bottom:8px;z-index:2147481000;width:min(var(--t3e-dock-w,440px),calc(100vw - 16px));display:flex;flex-direction:column;border-radius:calc(var(--radius,.75rem) + 8px);border:1px solid color-mix(in srgb,var(--border) 72%,rgba(255,255,255,.45));background:linear-gradient(180deg,color-mix(in srgb,var(--card,var(--popover,var(--background))) 84%,rgba(255,255,255,.16)) 0%,color-mix(in srgb,var(--card,var(--popover,var(--background))) 78%,transparent) 100%);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),-18px 8px 48px rgba(0,0,0,.28);overflow:hidden}
+.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:11px 5px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 80%,rgba(255,255,255,.35));border-right:0;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);box-shadow:-4px 6px 20px rgba(0,0,0,.14),inset 1px 1px 0 rgba(255,255,255,.35);cursor:pointer}
+.t3e-dock{position:fixed;top:8px;right:8px;bottom:8px;z-index:2147481000;width:min(var(--t3e-dock-w,440px),calc(100vw - 16px));display:flex;flex-direction:column;border-radius:calc(var(--radius,.75rem) + 8px);border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 72%,rgba(255,255,255,.45));background:linear-gradient(180deg,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 84%,rgba(255,255,255,.16)) 0%,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent) 100%);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),-18px 8px 48px rgba(0,0,0,.28);overflow:hidden}
 html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,color-mix(in srgb,var(--card,var(--popover,var(--background))) 80%,transparent) 100%);border-color:color-mix(in srgb,var(--border) 70%,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),-18px 8px 54px rgba(0,0,0,.55)}
 .t3e-dock-resize{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5;-webkit-app-region:no-drag}
 .t3e-dock-resize:hover::after{content:"";position:absolute;left:1px;top:35%;bottom:35%;width:3px;border-radius:99px;background:color-mix(in srgb,var(--primary) 65%,transparent)}
@@ -8727,7 +8776,8 @@ html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,c
 .t3e-lfv-body[data-wrap="1"] .t3e-lfv-row{white-space:pre-wrap;height:auto;min-height:20px;overflow-wrap:anywhere}
 .t3e-lfv-ln{flex:none;width:48px;text-align:right;color:var(--muted-foreground);user-select:none;opacity:.7}
 .t3e-lfv-row[data-hit="1"]{background:color-mix(in srgb,var(--primary) 16%,transparent)}
-.t3e-aurora-orb{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.38;background:radial-gradient(48vw 36vw at 82% 18%,color-mix(in srgb,var(--primary) 38%,transparent),transparent 70%),radial-gradient(42vw 30vw at 16% 84%,color-mix(in srgb,var(--app-theme-accent,var(--primary)) 26%,transparent),transparent 72%);animation:t3e-orb 16s ease-in-out infinite alternate}
+.t3e-aurora-orb{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.48;background:radial-gradient(52vw 38vw at 82% 18%,color-mix(in srgb,var(--primary) 42%,transparent),transparent 70%),radial-gradient(46vw 32vw at 16% 84%,color-mix(in srgb,var(--app-theme-accent,var(--primary)) 30%,transparent),transparent 72%);animation:t3e-orb 16s ease-in-out infinite alternate}
+html.dark .t3e-aurora-orb{mix-blend-mode:screen}
 @keyframes t3e-orb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2%,2%,0) scale(1.06)}}
 .t3e-aurora-orb[data-paused="1"]{animation-play-state:paused}
 .t3e-ctx-menu{position:fixed;z-index:2147482900;min-width:168px;display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--card,var(--popover,var(--background))) 96%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(12px);box-shadow:0 12px 36px #0004}
@@ -8747,7 +8797,8 @@ const T3_EXTRA_ROWS = [
   ["projectPartitions","Project partitions","项目分区","Group consecutive sidebar threads by project with subtle color headers","按项目为侧栏连续对话添加柔和分区徽章",[[true,"On","开"],[false,"Off","关"]]],
   ["inlineDiffEnhance","Inline diff toolbar","内联 Diff 增强","Show +/- summary, compact toggle and copy button on diff blocks","在 diff 块上方显示 +/- 统计、紧凑切换和复制按钮",[[true,"On","开"],[false,"Off","关"]]],
   ["largeFileViewer","Large file viewer","大文件查看器","Open long code blocks (40+ lines) in a virtualized searchable viewer","长代码块（40 行以上）提供虚拟滚动与正则/行号搜索查看器",[[true,"On","开"],[false,"Off","关"]]],
-  ["island","3D pixel stage","3D 像素舞台","Drag the island to rotate. Double-click to reset.","拖动浮岛旋转，双击复位",[["off","Off","关"],["mini","Small","小"],["large","Large","大"]]],
+  ["shaderWorld","Dynamic optical world","动态光影世界","","",[["off","Off","关"],["obsidian-caustics","Caustics","黑曜焦散"],["liquid-mica","Liquid mica","液态云母"],["obsidian-facets","Crystal facets","晶面折射"],["monolith-meridian","Meridian","极光仪轨"]]],
+  ["island","3D Star Tavern stage","3D 星辰酒馆舞台","","",[["off","Off","关"],["mini","Small","小"],["large","Large","大"]]],
   ["uiFont","Interface font","界面字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["kaiti","Kaiti","楷体"],["mono","Mono","等宽"]]],
   ["foldCode","Fold long code","长代码折叠","Blocks over 48 lines get a fold button; nothing is cut off","超过 48 行的代码块可折叠，不会截断",[[true,"On","开"],[false,"Off","关"]]],
   ["aiTranslate","Translate selection","划词翻译","Sends the selected text to your model below","把选中的文字发给下面填写的模型",[[true,"On","开"],[false,"Off","关"]]],
@@ -8790,7 +8841,7 @@ const T3_EXTRA_ROWS = [
   ["terminalFont","Terminal font","终端字体","","",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"],["ptmono","PT Mono","PT Mono"]]],
   ["accentTone","Accent spectrum","光谱强调","","",[["follow","Follow","跟随"],["cobalt","Cobalt","钴蓝"],["iris","Iris","鸢尾"],["amber","Amber","琥珀"],["mono","Mono","石墨"]]],
   ["darkAura","Bottom aura","底部极光","","",[["off","Off","关"],["subtle","Subtle","柔和"],["medium","Medium","适中"],["full","Full","饱满"]]],
-  ["darkAuraStyle","Aura style","极光样式","","",[["prism","Prism","棱镜"],["classic","Classic","经典"],["amber","Amber","琥珀"],["mono","Mono","石墨"]]],
+  ["darkAuraStyle","Aura style","极光样式","","",[["prism","Prism","棱镜"],["neon","Neon","霓虹"],["classic","Classic","经典"],["amber","Amber","琥珀"],["mono","Mono","石墨"]]],
   ["convRipple","Chat glyph ripple","对话字符水波","","",[["off","Off","关"],["subtle","Subtle","柔和"],["medium","Medium","适中"],["full","Full","饱满"]]],
   ["thoughtView","Thought layout","思考译文排版","","",[["immersive","Immersive","沉浸"],["bilingual","Bilingual","双语"]]],
   ["permissionIconTone","Permission icons","权限图标色","","",[["off","Default","默认"],["duotone","Duotone","双色"]]],
@@ -8803,6 +8854,7 @@ const T3_EXTRA_ROWS = [
   ["contextGuard","Context guard badge","上下文警戒徽章","","",[[true,"On","开"],[false,"Off","关"]]],
   ["prismDockPinned","Pin Prism dock","固定侧边面板","","",[[true,"On","开"],[false,"Off","关"]]],
   ["aiEnhancePreset","Prompt preset","优化预设","","",[["concise","Concise","精简"],["architecture","Arch","架构"],["debug","Debug","排错"],["elaborate","Detail","详尽"]]],
+  ["singleTildeGuard","Single-tilde guard","单波浪号保护","","",[[true,"On","开"],[false,"Off","关"]]],
 ];
 
 // Wallpaper Engine projects are data only. No filesystem paths, scripts, web
@@ -9043,6 +9095,30 @@ export function t3StartExtras(win = globalThis.window) {
   const doc = win?.document;
   if (!doc?.body || win.__t3ePrismExtras) return null;
   win.__t3ePrismExtras = true;
+  if (typeof t3PrismWinterDecor !== "undefined") { globalThis.__agPrismMascotWinterDecor = t3PrismWinterDecor; win.__agPrismMascotWinterDecor = t3PrismWinterDecor; }
+  if (typeof t3PrismBondI18n !== "undefined") { globalThis.__agPrismMascotBondI18n = t3PrismBondI18n; win.__agPrismMascotBondI18n = t3PrismBondI18n; }
+  if (typeof t3PrismBondCore !== "undefined") { globalThis.__agPrismMascotBond = t3PrismBondCore; win.__agPrismMascotBond = t3PrismBondCore; }
+  if (typeof t3PrismCodexUi !== "undefined") { globalThis.__agPrismMascotCodexUi = t3PrismCodexUi; win.__agPrismMascotCodexUi = t3PrismCodexUi; }
+  let accentRgbCache = { at: 0, rgb: [91, 137, 214] }, accentSampleCv = null, accentThemeMo = null;
+  const readThemeAccentRgb = () => {
+    const now = Date.now();
+    if (now - accentRgbCache.at < 2000) return accentRgbCache.rgb;
+    try {
+      const cs = win.getComputedStyle(doc.documentElement);
+      const raw = (cs.getPropertyValue("--app-theme-accent") || cs.getPropertyValue("--primary") || "").trim();
+      if (raw) {
+        if (!accentSampleCv) { accentSampleCv = doc.createElement("canvas"); accentSampleCv.width = 1; accentSampleCv.height = 1; }
+        const ctx = accentSampleCv.getContext?.("2d", { willReadFrequently: true });
+        if (ctx) { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = raw; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; if (d[3] > 0) accentRgbCache = { at: now, rgb: [d[0], d[1], d[2]] }; }
+      }
+    } catch {}
+    accentRgbCache.at = now;
+    return accentRgbCache.rgb;
+  };
+  if (typeof win.MutationObserver === "function") {
+    accentThemeMo = new win.MutationObserver(() => { accentRgbCache.at = 0; });
+    accentThemeMo.observe(doc.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme-id"] });
+  }
   let s;
   const load = () => { try { s = t3ExtraSettings(win.localStorage.getItem(T3_EXTRA_KEY)); } catch { s = t3ExtraSettings(); } };
   load();
@@ -9058,7 +9134,7 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const tr = (key, fb) => t3Tr(curLang(), key, fb);
   const EXTRA_CAT = {
-    island:"wall", uiFont:"visual", foldCode:"code", codeHeader:"code", stickyCode:"code", ligatures:"code",
+    shaderWorld:"wall", island:"wall", uiFont:"visual", foldCode:"code", codeHeader:"code", stickyCode:"code", ligatures:"code",
     quietDiff:"code", inlineDiffEnhance:"code", largeFileViewer:"code", terminalFont:"code",
     aiTranslate:"ai", aiEnhance:"ai", aiSuggest:"ai", thoughtTranslate:"ai",
     modelKeys:"work", dock:"work", turnKeys:"work", outline:"work", sideStage:"work",
@@ -9071,7 +9147,7 @@ export function t3StartExtras(win = globalThis.window) {
     accentTone:"theme", ambientIntensity:"visual", darkAura:"visual", darkAuraStyle:"visual",
     convRipple:"visual", thoughtView:"ai", permissionIconTone:"visual", placeholderStyle:"visual",
     composerRestyle:"visual", sidebarRestyle:"work", sidebarNavFold:"work", sidePanelVerticalTabs:"work",
-    ignoreReducedMotion:"visual", contextGuard:"work", prismDockPinned:"work", aiEnhancePreset:"ai",
+    ignoreReducedMotion:"visual", contextGuard:"work", prismDockPinned:"work", aiEnhancePreset:"ai", singleTildeGuard:"code",
   };
   const t = (en,cn) => zh() ? cn : en;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -9106,36 +9182,71 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const button = (label,pressed,onClick) => { const b = el("button","",label); b.type = "button"; b.setAttribute("aria-pressed",String(pressed)); b.addEventListener("click",onClick); return b; };
 
-  // Aura: Obsidian Prism's glow renderer on one canvas behind the composer.
-  let canvas = null, glow = null, frame = 0, drawnAt = 0, box = null;
-  const dropGlow = () => { win.cancelAnimationFrame?.(frame); frame = 0; try { glow?.dispose?.(); } catch {} canvas?.remove(); canvas = glow = null; };
+  // Real Obsidian Prism WebGL2 Horizon Aura driven by conv-aura optical phase state machine.
+  let canvas = null, glow = null, frame = 0, drawnAt = 0, box = null, glowFrames = 0;
+  let auraPhase = "idle", auraPhaseAt = 0, auraWasWorking = false;
+  const auraOptOut = {};
+  const dropGlow = () => { win.cancelAnimationFrame?.(frame); frame = 0; try { glow?.dispose?.(); } catch {} canvas?.remove(); canvas = glow = null; box = null; glowFrames = 0; };
   const paint = now => {
     frame = 0;
     if (!glow || !box) return;
-    if (!doc.hidden && now - drawnAt >= 33) {
+    if (!doc.hidden && now - drawnAt >= 20) {
       drawnAt = now;
       const dark = doc.documentElement.classList.contains("dark");
       const rm = still();
       const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
-      const auraLv = { off:0, subtle:0.45, medium:0.7, full:0.95 }[s.darkAura] || 0;
-      const baseInt = Math.max(s.glow !== "off" ? (box.working ? 0.78 : 0.48) : 0, auraLv);
-      const spec = s.darkAuraStyle && s.darkAuraStyle !== "classic" ? (s.darkAuraStyle === "prism" ? (s.accentTone === "follow" ? "default" : s.accentTone) : s.darkAuraStyle) : (s.accentTone === "follow" ? "default" : s.accentTone);
-      const extra = { reach:0.52, prism:s.darkAuraStyle === "prism" ? 0.42 : 0.18, surge:box.working ? 0.38 : 0, speed:box.working ? 0.65 : 0.18, semantic:"none", spectrum:spec, ambientIntensity:amb, still:rm, conv:true };
-      try { rm ? glow.drawStaticSnapshot?.(now,dark,baseInt * amb,extra) : glow.draw?.(now,dark,baseInt * amb,extra); } catch {}
-      if (still) return;
+      const convMod = typeof t3PrismConvAura !== "undefined" ? t3PrismConvAura : globalThis.__agPrismConvAura;
+      const daKey = s.darkAura === "full" ? "vivid" : s.darkAura === "medium" ? "balanced" : "subtle";
+      const opt = convMod?.computeConvAuraOptics
+        ? convMod.computeConvAuraOptics(auraPhase, auraPhaseAt, now, dark, auraWasWorking, auraOptOut, daKey)
+        : { strength: box.working ? 0.85 : 0.56, reach: 0.58, prism: 0.72, surge: box.working ? 0.3 : 0.04, speed: box.working ? 1.45 : 0.65, semantic: "none" };
+      const auraLv = { off:0, subtle:0.52, medium:0.78, full:1 }[s.darkAura] || 0;
+      const strength = Math.min(1, Math.max(s.glow !== "off" ? opt.strength : 0, auraLv * (0.72 + 0.28 * opt.strength)) * Math.max(0.2, amb));
+      const spec = s.darkAuraStyle === "prism"
+        ? (s.accentTone === "follow" ? "default" : s.accentTone)
+        : (s.darkAuraStyle === "classic" ? (s.accentTone === "follow" ? "default" : s.accentTone) : s.darkAuraStyle);
+      const extra = {
+        reach: Math.max(0.45, opt.reach || 0.58),
+        prism: s.darkAuraStyle === "mono" ? 0.25 : Math.max(0.32, opt.prism || 0.65),
+        surge: box.working ? Math.max(0.24, opt.surge || 0.24) : (opt.surge || 0),
+        speed: box.working ? Math.max(1.25, opt.speed || 1.25) : Math.max(0.42, opt.speed || 0.42),
+        semantic: opt.semantic || "none",
+        spectrum: spec,
+        ambientIntensity: amb,
+        still: rm,
+        conv: true,
+        continuous: !rm,
+      };
+      try {
+        const ok = rm ? glow.drawStaticSnapshot?.(now, dark, strength, extra) : glow.draw?.(now, dark, strength, extra);
+        if (ok !== false && canvas) canvas.dataset.frames = String(++glowFrames);
+      } catch {}
+      if (rm) return;
     }
     frame = win.requestAnimationFrame(paint);
   };
-  const showGlow = (rect,working) => {
+  const showGlow = (rect, working) => {
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     if (!core?.mountBrandHorizonGlow) return;
-    const width = Math.round(rect.width + 440), height = 280;
+    const now = win.performance?.now?.() || Date.now();
+    if (working && !auraWasWorking) { auraPhase = "start"; auraPhaseAt = now; }
+    else if (working && auraPhase === "start" && now - auraPhaseAt > 1150) { auraPhase = "running"; auraPhaseAt = now; }
+    else if (!working && auraWasWorking) { auraPhase = "long-task-complete"; auraPhaseAt = now; }
+    else if (!working && auraPhase === "long-task-complete" && now - auraPhaseAt > 1250) { auraPhase = "idle"; auraPhaseAt = now; }
+    auraWasWorking = working;
+    const width = Math.round(rect.width + 480), height = 300;
     if (!canvas) {
       canvas = el("canvas","t3e-glow"); canvas.setAttribute("aria-hidden","true"); doc.body.append(canvas);
-      glow = core.mountBrandHorizonGlow(canvas,{ prefer2D:true, width, height });
+      glow = core.mountBrandHorizonGlow(canvas, { prefer2D: false, width, height });
+      if (!glow || glow.mode === "none") {
+        try { glow?.dispose?.(); } catch {}
+        glow = core.mountBrandHorizonGlow(canvas, { prefer2D: true, width, height });
+      }
+      canvas.dataset.backend = glow?.mode || "none";
+      canvas.dataset.frames = "0";
     }
-    Object.assign(canvas.style,{ left:Math.round(rect.left - 220)+"px", top:Math.round(rect.bottom - height*0.72)+"px", width:width+"px", height:height+"px" });
-    if (box?.width !== width) { canvas.width = width; canvas.height = height; glow.resize?.(width,height); }
+    Object.assign(canvas.style, { left:Math.round(rect.left - 240)+"px", top:Math.round(rect.bottom - height*0.68)+"px", width:width+"px", height:height+"px" });
+    if (box?.width !== width) { canvas.width = width; canvas.height = height; glow?.resize?.(width, height); }
     box = { width, working };
     if (!frame) frame = win.requestAnimationFrame(paint);
   };
@@ -9295,81 +9406,140 @@ export function t3StartExtras(win = globalThis.window) {
   doc.addEventListener("pointerup",onUp,true);
   doc.addEventListener("keyup",onUp,true);
 
-  // REAL Obsidian Prism Canvas Prism Rim (high-DPI spectral border + cursor-tracking flare).
-  const RIM_STOPS = {
-    default: { dark:[[0,"rgba(255,255,255,.96)"],[.24,"#4285F4"],[.5,"#9B72CB"],[.74,"#EA4335"],[.92,"#FBBC04"],[1,"rgba(251,188,4,0)"]], light:[[0,"#0EA5E9"],[.24,"#2563EB"],[.5,"#7C3AED"],[.76,"#E11D48"],[.92,"#D97706"],[1,"rgba(217,119,6,0)"]] },
-    cobalt: { dark:[[0,"rgba(240,249,255,.96)"],[.26,"#7CE2FF"],[.56,"#4285F4"],[.86,"#1B49B2"],[1,"rgba(27,73,178,0)"]], light:[[0,"#0EA5E9"],[.26,"#0284C7"],[.56,"#2563EB"],[.86,"#4F46E5"],[1,"rgba(79,70,229,0)"]] },
-    iris: { dark:[[0,"rgba(245,243,255,.95)"],[.26,"#DDD6FE"],[.56,"#A58AF8"],[.86,"#6D28D9"],[1,"rgba(109,40,217,0)"]], light:[[0,"#8B5CF6"],[.26,"#7C3AED"],[.56,"#9333EA"],[.86,"#DB2777"],[1,"rgba(219,39,119,0)"]] },
-    amber: { dark:[[0,"rgba(255,251,235,.95)"],[.26,"#FDE68A"],[.56,"#F2B84B"],[.86,"#D97706"],[1,"rgba(217,119,6,0)"]], light:[[0,"#F59E0B"],[.26,"#D97706"],[.56,"#EA580C"],[.86,"#B45309"],[1,"rgba(180,83,9,0)"]] },
-    mono: { dark:[[0,"rgba(248,250,252,.92)"],[.28,"#E2E8F0"],[.6,"#94A3B8"],[.88,"#64748B"],[1,"rgba(100,116,139,0)"]], light:[[0,"#334155"],[.28,"#475569"],[.6,"#64748B"],[.88,"#94A3B8"],[1,"rgba(148,163,184,0)"]] },
+  // Sync Obsidian Prism HTML attributes consumed by prism-rim-canvas, motion-engine, and crystal-prism-core
+  const syncPrismHtmlAttrs = () => {
+    const de = doc.documentElement;
+    const setIf = (k, v) => { if (de.getAttribute(k) !== String(v)) de.setAttribute(k, String(v)); };
+    setIf("data-ag-cs-theme", de.classList.contains("dark") ? "dark" : "light");
+    setIf("data-ag-cs-motion", s.motion === "off" ? "off" : (s.motion === "calm" ? "subtle" : "ultra"));
+    setIf("data-ag-cs-ambient", String(s.ambientIntensity));
+    setIf("data-ag-cs-accent", s.accentTone || "follow");
+    setIf("data-ag-cs-palette", s.palette === "warm" || s.palette === "terracotta" ? "warm" : "obsidian");
+    setIf("data-ag-cs-ignore-rm", s.ignoreReducedMotion ? "1" : "0");
   };
-  const rim = el("canvas","t3e-rim-canvas"); rim.hidden = true; rim.setAttribute("aria-hidden","true"); doc.body.append(rim);
-  let rimRect = null, rimPtr = { x:-9999, y:-9999, inside:false }, rimRaf = 0;
-  const paintRim = () => {
-    rimRaf = 0;
-    if (rim.hidden || !rimRect || doc.hidden) return;
-    const ctx = rim.getContext?.("2d"); if (!ctx) return;
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
-    const pad = 14, cssW = Math.ceil(rimRect.width + pad * 2), cssH = Math.ceil(rimRect.height + pad * 2);
-    if (rim.width !== Math.round(cssW * dpr) || rim.height !== Math.round(cssH * dpr)) {
-      rim.width = Math.round(cssW * dpr); rim.height = Math.round(cssH * dpr);
-    }
-    Object.assign(rim.style, { left:Math.round(rimRect.left - pad)+"px", top:Math.round(rimRect.top - pad)+"px", width:cssW+"px", height:cssH+"px" });
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssW, cssH);
-    const dark = doc.documentElement.classList.contains("dark");
-    const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
-    if (amb <= 0.01) return;
-    const stops = (RIM_STOPS[s.accentTone === "follow" ? "default" : s.accentTone] || RIM_STOPS.default)[dark ? "dark" : "light"];
-    const rx = pad, ry = pad, rw = rimRect.width, rh = rimRect.height, rad = Math.min(18, rh * 0.32);
-    const rrPath = () => {
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, rad);
-      else ctx.rect(rx, ry, rw, rh);
-    };
-    // Persistent subtle iridescent rim around entire shell perimeter
-    const baseG = ctx.createLinearGradient(rx, ry, rx + rw, ry + rh);
-    baseG.addColorStop(0, stops[1][1]);
-    baseG.addColorStop(0.5, stops[2][1]);
-    baseG.addColorStop(1, stops[3]?.[1] || stops[1][1]);
-    ctx.save();
-    rrPath();
-    ctx.globalAlpha = (dark ? 0.5 : 0.42) * amb;
-    ctx.lineWidth = 1.65;
-    ctx.strokeStyle = baseG;
-    ctx.stroke();
-    ctx.restore();
-    // Vivid cursor-tracking spectral flare + soft outer bloom
-    const lx = rimPtr.x - (rimRect.left - pad), ly = rimPtr.y - (rimRect.top - pad);
-    if (lx > -240 && lx < cssW + 240 && ly > -240 && ly < cssH + 240) {
-      const fR = Math.max(190, Math.min(280, rw * 0.42));
-      const rg = ctx.createRadialGradient(lx, ly, 0, lx, ly, fR);
-      for (const [o, c] of stops) rg.addColorStop(o, c);
-      ctx.save();
-      rrPath();
-      ctx.globalAlpha = (dark ? 0.96 : 0.88) * amb;
-      ctx.lineWidth = 2.6;
-      ctx.strokeStyle = rg;
-      ctx.stroke();
-      // Soft outer spectral bloom
-      ctx.shadowColor = stops[1][1];
-      ctx.shadowBlur = 12;
-      ctx.globalAlpha = (dark ? 0.48 : 0.32) * amb;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-  };
-  const reqRim = () => { if (!rimRaf && !rim.hidden) rimRaf = win.requestAnimationFrame?.(paintRim) ?? 0; };
-  const still = () => s.motion === "off" || (!s.ignoreReducedMotion && Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+  let batteryCtl = null, tildeObs = null, tildeTimer = 0, tildeActive = false, admireCtl = null, admireRt = { destroyed:false, admireActive:false, admireEnteredAt:0, admireKeyDownAt:0, admireKeyHeld:false, state:{ enabled:true } }, inkObs = null, inkRaf = 0, inkItems = [], inkBuckets = null;
+  const still = () => s.motion === "off" || Boolean(batteryCtl?.getState?.().saving) || (!s.ignoreReducedMotion && Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
 
-  // REAL Obsidian Prism Glyph Wave Field Click Ripple (t3PrismRipple.createWaveField + createGlyphField)
+  // Real Obsidian Prism motion-engine.js spring micro-interactions
+  let motionBind = null;
+  const syncMotionEngine = () => {
+    const me = typeof t3PrismMotion !== "undefined" ? t3PrismMotion : globalThis.__agMotionEngine;
+    if (!me?.bindMicroInteractions) return;
+    if (s.motion !== "off" && !motionBind) {
+      try { motionBind = me.bindMicroInteractions(win, { motionTier: s.motion === "calm" ? "subtle" : "ultra" }); } catch {}
+    } else if (s.motion === "off" && motionBind) {
+      try { motionBind.unbind?.(); } catch {}
+      motionBind = null;
+    }
+  };
+  const springOpen = (target, kind = "panel") => {
+    const me = typeof t3PrismMotion !== "undefined" ? t3PrismMotion : globalThis.__agMotionEngine;
+    if (!me?.spring || still() || !target) return;
+    try {
+      const from = kind === "dock" ? "translate3d(24px,0,0) scale(0.985)" : "translate3d(0,12px,0) scale(0.96)";
+      me.spring(target, [{ opacity:0.25, transform:from }, { opacity:1, transform:"translate3d(0,0,0) scale(1)" }], { preset:"snappy", slot:"open" });
+    } catch {}
+  };
+
+  // Real Obsidian Prism prism-rim-canvas.js + WebGL2 crystal-prism-core.js refractive bar
+  const crystalCv = el("canvas","t3e-crystal-bar"); crystalCv.hidden = true; crystalCv.setAttribute("aria-hidden","true"); doc.body.append(crystalCv);
+  let rimCtl = null, crystalCtl = null, crystalRaf = 0, crystalLast = 0, crystalFrames = 0, rimPtr = { x:-9999, y:-9999, inside:false };
+  const dropCrystal = () => {
+    win.cancelAnimationFrame?.(crystalRaf); crystalRaf = 0;
+    try { crystalCtl?.dispose?.(); } catch {}
+    crystalCtl = null; crystalCv.hidden = true; crystalFrames = 0;
+  };
+  const stepCrystal = now => {
+    crystalRaf = 0;
+    if (!crystalCtl || crystalCv.hidden || doc.hidden) return;
+    const dt = crystalLast ? Math.min(0.08, Math.max(0.008, (now - crystalLast) / 1000)) : 0.016;
+    crystalLast = now;
+    try {
+      const drew = crystalCtl.step(dt);
+      if (drew) crystalCv.dataset.frames = String(++crystalFrames);
+    } catch {}
+    if (!still()) crystalRaf = win.requestAnimationFrame?.(stepCrystal) ?? 0;
+  };
+  const syncCrystal = (rect, blocked) => {
+    const cm = typeof t3PrismCrystal !== "undefined" ? t3PrismCrystal : globalThis.__agCrystalPrismCore;
+    if (!s.rim || blocked || !rect?.width || !cm?.mountCrystalPrismBar) { if (crystalCtl) dropCrystal(); return; }
+    const barW = Math.max(120, Math.round(rect.width - 28)), barH = 12;
+    Object.assign(crystalCv.style, { left:Math.round(rect.left + 14)+"px", top:Math.max(4, Math.round(rect.top - 5))+"px", width:barW+"px", height:barH+"px" });
+    crystalCv.hidden = false;
+    if (!crystalCtl) {
+      crystalCtl = cm.mountCrystalPrismBar(crystalCv, {
+        reduceMotion: still(),
+        force2D: false,
+        getState: () => ({
+          isDark: doc.documentElement.classList.contains("dark"),
+          prismStrength: 1,
+          accentTone: s.accentTone || "follow",
+          ambientIntensity: Math.max(0, Math.min(100, s.ambientIntensity)) / 100,
+          hideLock: true,
+          fillRatio: 1,
+          reduceMotion: still(),
+        }),
+      });
+      if (crystalCtl) {
+        crystalCv.dataset.backend = crystalCtl.getDebugState?.().rendererMode || "none";
+        crystalCtl.wake?.();
+      }
+    }
+    crystalCtl?.setReduceMotion?.(still());
+    crystalCtl?.setPointerClient?.(rimPtr.x, rimPtr.y);
+    if (!crystalRaf && crystalCtl) crystalRaf = win.requestAnimationFrame?.(stepCrystal) ?? 0;
+  };
+  const dropRimCtl = () => {
+    try { rimCtl?.teardown?.(); } catch {}
+    rimCtl = null;
+    doc.querySelectorAll("[data-ag-cs-prism-box],[data-ag-cs-prism-mirror]").forEach(n => {
+      n.removeAttribute("data-ag-cs-prism-box");
+      n.removeAttribute("data-ag-cs-prism-mirror");
+    });
+  };
+  const syncRealRim = (shell, blocked) => {
+    const rm = typeof t3PrismRim !== "undefined" ? t3PrismRim : globalThis.__agPrismRimCanvas;
+    if (!s.rim || blocked || !rm?.createPrismRimCanvasController) { if (rimCtl) dropRimCtl(); return; }
+    syncPrismHtmlAttrs();
+    const tag = (node, mirror = false) => {
+      if (!node) return;
+      if (node.getAttribute("data-ag-cs-prism-box") !== "1") node.setAttribute("data-ag-cs-prism-box", "1");
+      if (mirror && node.getAttribute("data-ag-cs-prism-mirror") !== "1") node.setAttribute("data-ag-cs-prism-mirror", "1");
+    };
+    tag(shell, false);
+    tag(doc.querySelector(".t3e-landing"), true);
+    if (!dock.hidden) tag(dock, false);
+    if (!keys.hidden) tag(keys.querySelector(".t3e-keys-panel"), false);
+    if (tavernWrap && !tavernWrap.hidden) tag(tavernWrap.querySelector(".t3e-tavern-frame"), false);
+    if (!rimCtl) {
+      rimCtl = rm.createPrismRimCanvasController({
+        isDestroyed: () => false,
+        isAllowed: () => Boolean(s.rim),
+        isDarkTheme: () => doc.documentElement.classList.contains("dark"),
+        motionReduced: () => still(),
+        getMinFrameGapMs: () => 0,
+        getAmbientIntensity: () => Math.max(0, Math.min(100, s.ambientIntensity)) / 100,
+        getAccentTone: () => s.accentTone || "follow",
+        canMountRealCanvas: () => true,
+        setAttrIfChanged: (n, k, v) => { if (n && n.getAttribute(k) !== String(v)) n.setAttribute(k, String(v)); },
+        runGuardedMut: fn => fn(),
+        getActiveCrystalTrack: () => null,
+        setCrystalPointerClient: (x, y) => crystalCtl?.setPointerClient?.(x, y),
+        onPointerActivity: () => {},
+        onComposerRimUpdate: () => {},
+      });
+    }
+    try { rimCtl.mountNewBoxes?.(); } catch {}
+  };
+
+  // Real Obsidian Prism WebGL2 Matrix Glyph Wave + Drifting Rainbow Nebula (ripple-core.js)
   const rippleCv = el("canvas","t3e-ripple-canvas"); rippleCv.hidden = true; rippleCv.setAttribute("aria-hidden","true"); doc.body.append(rippleCv);
-  let ripWaves = null, ripField = null, ripCols = 0, ripRows = 0, ripRaf = 0, ripLastMove = 0;
+  let ripWaves = null, ripField = null, ripCols = 0, ripRows = 0, ripRaf = 0, ripLastMove = 0, ripLastDraw = 0, ripFrames = 0;
+  const nebulaBuf = [{},{},{}];
   const dropGlyphRipple = () => {
     win.cancelAnimationFrame?.(ripRaf); ripRaf = 0;
     try { ripField?.dispose?.(true); } catch {}
-    ripField = null; ripWaves = null; ripCols = 0; ripRows = 0;
+    ripField = null; ripWaves = null; ripCols = 0; ripRows = 0; ripFrames = 0;
     rippleCv.hidden = true;
   };
   const ensureGlyphRipple = () => {
@@ -9378,7 +9548,7 @@ export function t3StartExtras(win = globalThis.window) {
     const cw = core.RIPPLE?.cellWidth || 7, ch = core.RIPPLE?.cellHeight || 15;
     const cols = Math.max(16, Math.ceil(win.innerWidth / cw));
     const rows = Math.max(12, Math.ceil(win.innerHeight / ch));
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, win.devicePixelRatio || 1);
     if (ripField && ripCols === cols && ripRows === rows) { rippleCv.hidden = false; return true; }
     dropGlyphRipple();
     rippleCv.width = Math.round(cols * cw * dpr);
@@ -9395,6 +9565,8 @@ export function t3StartExtras(win = globalThis.window) {
     } catch {
       try { ripField = core.createGlyphField(rippleCv, cols, rows, ripWaves, { prefer2D: true }); } catch { ripField = null; }
     }
+    rippleCv.dataset.backend = ripField?.mode || "none";
+    rippleCv.dataset.frames = "0";
     return Boolean(ripField && ripField.mode !== "none");
   };
   const rippleEnabledHere = () => {
@@ -9402,64 +9574,88 @@ export function t3StartExtras(win = globalThis.window) {
     const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
     return isHome ? s.ripple : s.convRipple !== "off";
   };
-  const getRipplePal = () => {
+  const getRipplePal = now => {
+    const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     const dark = doc.documentElement.classList.contains("dark");
     const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
     const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
-    const lvMul = isHome ? 1 : ({ subtle:0.55, medium:0.82, full:1.08 }[s.convRipple] || 0);
+    const lvMul = isHome ? 1 : ({ subtle:0.62, medium:0.86, full:1.1 }[s.convRipple] || 0);
     const toneCode = { follow:0, cobalt:2, iris:3, amber:4, mono:5 }[s.accentTone] ?? 0;
+    const neb = core?.computeNebulaLobes ? core.computeNebulaLobes(now / 1000, win.innerWidth, win.innerHeight, false, nebulaBuf) : undefined;
+    const tRgb = s.accentTone === "follow" ? readThemeAccentRgb() : null;
     return {
       dark,
-      ink: dark ? [168, 178, 200] : [85, 102, 130],
-      wave: dark ? [124, 166, 255] : [37, 99, 235],
+      ink: tRgb ? tRgb : (dark ? [168, 178, 200] : [85, 102, 130]),
+      wave: tRgb ? tRgb : (dark ? [124, 166, 255] : [37, 99, 235]),
       ambientIntensity: amb * lvMul,
-      prismStrength: 0.95 * amb * lvMul,
-      alphaScale: amb * lvMul,
+      prismStrength: 0.96 * amb * lvMul,
+      alphaScale: Math.min(1, amb * lvMul),
+      nebulaLiftScale: isHome ? 1 : 0.72,
+      auraLiftScale: isHome ? 1 : 0.75,
       spectrumCode: toneCode,
-      nebulaEnabled: false,
+      nebula: neb,
+      aura: { x: rimPtr.x, y: rimPtr.y, radius: 240, strength: rimPtr.inside ? amb * lvMul : 0, active: rimPtr.inside },
+      auraPhase: now * 0.0006,
     };
   };
   const stepGlyphRipple = now => {
     ripRaf = 0;
     if (!ripField || !ripWaves || !rippleEnabledHere()) { dropGlyphRipple(); return; }
-    if (s.batterySaver && !doc.hasFocus()) { return; }
-    try {
-      ripWaves.advance(0.016, 2);
-      ripField.draw(now, getRipplePal(), false);
-    } catch {}
-    if (ripWaves.active() || ripField.busy()) {
-      ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0;
+    if (s.batterySaver && !doc.hasFocus()) { ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0; return; }
+    const active = Boolean(ripWaves.active() || ripField.busy());
+    const minGap = active ? 16 : 33;
+    if (now - ripLastDraw >= minGap) {
+      ripLastDraw = now;
+      try {
+        ripWaves.advance(0.016, 2);
+        ripField.draw(now, getRipplePal(now), false);
+        rippleCv.dataset.frames = String(++ripFrames);
+      } catch {}
     }
+    ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0;
   };
   const wakeGlyphRipple = () => {
     if (!ripRaf && ripField && rippleEnabledHere()) ripRaf = win.requestAnimationFrame?.(stepGlyphRipple) ?? 0;
   };
   const onMove = e => {
-    rimPtr.x = e.clientX; rimPtr.y = e.clientY;
-    if (!rim.hidden) reqRim();
-    if (!rippleEnabledHere() || Date.now() - ripLastMove < 36) return;
+    rimPtr.x = e.clientX; rimPtr.y = e.clientY; rimPtr.inside = true;
+    rimCtl?.onPointerMove?.(e);
+    crystalCtl?.setPointerClient?.(e.clientX, e.clientY);
+    if (tavernStage) {
+      const fRect = tavernWrap?.querySelector(".t3e-tavern-frame")?.getBoundingClientRect();
+      if (fRect?.width) {
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - fRect.left) / fRect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, 1 - ((e.clientY - fRect.top) / fRect.height) * 2));
+        tavernStage.setPointer?.(nx, ny, true);
+      }
+    }
+    if (!rippleEnabledHere() || Date.now() - ripLastMove < 32) return;
     ripLastMove = Date.now();
     if (ripField && ripWaves) {
       const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
       const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
-      ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), { wake:true, speedNorm:0.55, amplitudeScale:0.35, radiusScale:0.65, duration:0.16 });
+      ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), { wake:true, speedNorm:0.6, amplitudeScale:0.42, radiusScale:0.75, duration:0.18 });
       wakeGlyphRipple();
     }
   };
   const onRipple = e => {
-    if (!rippleEnabledHere() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role='alertdialog'],[role='dialog'][aria-modal='true'],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu,.t3e-dock")) return;
+    if (!rippleEnabledHere() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role='alertdialog'],[role='dialog'][aria-modal='true'],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu,.t3e-dock,.t3e-tavern-wrap")) return;
     if (!ensureGlyphRipple()) return;
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
     const col = Math.max(0, Math.min(ripCols - 1, Math.round(e.clientX / cw)));
     const row = Math.max(0, Math.min(ripRows - 1, Math.round(e.clientY / ch)));
-    ripWaves.disturb(col, row, { amplitudeScale:1.45, radiusScale:1.35, duration:0.52, frequency:5.4 });
+    ripWaves.disturb(col, row, { amplitudeScale:1.5, radiusScale:1.4, duration:0.55, frequency:5.4 });
     ripField.triggerLiftoffBurst?.(e.clientX / Math.max(1, win.innerWidth), e.clientY / Math.max(1, win.innerHeight));
     ripField.invalidate?.();
     wakeGlyphRipple();
   };
-  doc.addEventListener("pointermove",onMove,{ passive:true });
-  doc.addEventListener("pointerdown",onRipple,true);
+  let mx=0,my=0;
+  const parallax=e=>{mx=e.clientX/Math.max(1,win.innerWidth)-.5; my=e.clientY/Math.max(1,win.innerHeight)-.5;};
+  doc.addEventListener("pointermove", parallax, { passive:true });
+  doc.addEventListener("pointermove", onMove, { passive:true });
+  doc.addEventListener("pointerdown", onRipple, true);
+
   let snowCanvas = null, snowFrame = 0, flakes = [];
   const dropSnow = () => { win.cancelAnimationFrame?.(snowFrame); snowFrame = 0; snowCanvas?.remove(); snowCanvas = null; };
   const showSnow = () => {
@@ -9567,7 +9763,167 @@ export function t3StartExtras(win = globalThis.window) {
     } catch {}
   };
 
-  let island=null, scene=null, sceneKey=0, sceneInfo="", angle=.55, drag=null, lastPaint="", motionTimer=0;
+  // Built-in WebGL2 Optical Shader Worlds (master-shaders.js & wallpaper-procedural.js)
+  let shaderCv = null, shaderAtmoCv = null, shaderRen = null, shaderRaf = 0, shaderLast = 0, shaderStart = 0, shaderFrames = 0, shaderRippleAt = 0;
+  const dropShaderWorld = () => {
+    win.cancelAnimationFrame?.(shaderRaf); shaderRaf = 0;
+    try { shaderRen?.destroy?.(); } catch {}
+    shaderRen = null;
+    shaderCv?.remove(); shaderCv = null;
+    shaderAtmoCv?.remove(); shaderAtmoCv = null;
+    shaderFrames = 0;
+  };
+  const stepShaderWorld = now => {
+    shaderRaf = 0;
+    if (!shaderCv || s.shaderWorld === "off" || doc.hidden) return;
+    if (!shaderStart) shaderStart = now;
+    const rm = still();
+    const dt = shaderLast ? Math.min(0.1, Math.max(0.008, (now - shaderLast) / 1000)) : 0.016;
+    if (!rm && now - shaderLast < 30) { shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0; return; }
+    shaderLast = now;
+    const dark = doc.documentElement.classList.contains("dark");
+    const op = dark ? Math.max(0.08, (100 - s.wallDim) / 185) : Math.max(0.05, (100 - s.wallDim) / 360);
+    shaderCv.style.opacity = op.toFixed(3);
+    if (shaderAtmoCv) shaderAtmoCv.style.opacity = Math.min(0.85, op * 1.15).toFixed(3);
+    const ripProg = shaderRippleAt ? Math.max(0, Math.min(1, (now - shaderRippleAt) / 1200)) : 0;
+    if (ripProg >= 1) shaderRippleAt = 0;
+    const pMod = typeof t3PrismProceduralWp !== "undefined" ? t3PrismProceduralWp : globalThis.__agPrismWpProcedural;
+    const prof = pMod?.resolveThemeProfile
+      ? pMod.resolveThemeProfile(dark ? "dark" : "light", s.palette === "warm" ? "warm" : "obsidian", s.palette === "alabaster" ? "alabaster" : "crystal", s.accentTone === "amber" ? "amber" : s.accentTone === "iris" ? "violet" : "blue")
+      : { isLight: !dark, key: dark ? "obsidian-dark" : "crystal-light", accentRgb: [91, 137, 214] };
+    if (s.accentTone === "follow") prof.accentRgb = readThemeAccentRgb();
+    const ptr = { x: rm ? 0 : mx * 2, y: rm ? 0 : my * 2 };
+    const timeSec = rm ? 0 : (now - shaderStart) / 1000;
+    if (shaderRen && (s.shaderWorld === "obsidian-caustics" || s.shaderWorld === "liquid-mica")) {
+      try {
+        shaderRen.setReducedMotion?.(rm);
+        shaderRen.render({ worldId: s.shaderWorld, width: win.innerWidth, height: win.innerHeight, dpr: Math.min(1.25, win.devicePixelRatio || 1), timeSec, pointer: ptr, profile: prof, ripple: ripProg });
+        shaderCv.dataset.frames = String(++shaderFrames);
+      } catch {}
+    } else if (pMod?.renderBuiltinWorld) {
+      const ctx = shaderCv.getContext?.("2d");
+      if (ctx) {
+        const w = Math.min(1280, win.innerWidth), h = Math.max(240, Math.round(w * win.innerHeight / Math.max(1, win.innerWidth)));
+        if (shaderCv.width !== w || shaderCv.height !== h) { shaderCv.width = w; shaderCv.height = h; }
+        try { pMod.renderBuiltinWorld(ctx, s.shaderWorld, w, h, timeSec, ptr, prof, ripProg); shaderCv.dataset.frames = String(++shaderFrames); } catch {}
+      }
+    }
+    if (shaderAtmoCv && pMod?.renderAtmosphereLayer) {
+      const actx = shaderAtmoCv.getContext?.("2d");
+      if (actx) {
+        const aw = Math.min(1280, win.innerWidth), ah = Math.max(240, Math.round(aw * win.innerHeight / Math.max(1, win.innerWidth)));
+        if (shaderAtmoCv.width !== aw || shaderAtmoCv.height !== ah) { shaderAtmoCv.width = aw; shaderAtmoCv.height = ah; }
+        try { pMod.renderAtmosphereLayer(actx, aw, ah, rm ? 0 : dt, timeSec, { vibe: wasWorking ? "reactive" : "ambient", motion: s.motion === "off" ? "off" : (s.motion === "calm" ? "subtle" : "ultra"), isLight: !dark, tintRgb: prof.accentRgb, agent: { streaming: wasWorking, phase: wasWorking ? "streaming" : "idle" } }); } catch {}
+      }
+    }
+    if (!rm && (!s.batterySaver || doc.hasFocus())) shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0;
+  };
+  const syncShaderWorld = blocked => {
+    if (s.shaderWorld === "off" || blocked) { if (shaderCv) dropShaderWorld(); return; }
+    const isGlWorld = s.shaderWorld === "obsidian-caustics" || s.shaderWorld === "liquid-mica";
+    if (!shaderCv) {
+      shaderCv = el("canvas","t3e-shader-world"); shaderCv.setAttribute("aria-hidden","true"); doc.body.append(shaderCv);
+      shaderAtmoCv = el("canvas","t3e-shader-atmo"); shaderAtmoCv.setAttribute("aria-hidden","true"); doc.body.append(shaderAtmoCv);
+      shaderFrames = 0;
+    }
+    if (isGlWorld && !shaderRen) {
+      const mMod = typeof t3PrismMasterShaders !== "undefined" ? t3PrismMasterShaders : globalThis.__agPrismWpMasterShaders;
+      if (mMod?.createMasterShaderRenderer) {
+        try { shaderRen = mMod.createMasterShaderRenderer(shaderCv, { window: win, reducedMotion: still(), maxDpr: 1.15 }); } catch { shaderRen = null; }
+      }
+      shaderCv.dataset.backend = shaderRen?.mode || "2d";
+    } else if (!isGlWorld && shaderRen) {
+      try { shaderRen.destroy?.(); } catch {}
+      shaderRen = null;
+      shaderCv.remove();
+      shaderCv = el("canvas","t3e-shader-world"); shaderCv.setAttribute("aria-hidden","true"); doc.body.append(shaderCv);
+      shaderCv.dataset.backend = "2d";
+    } else if (!isGlWorld) {
+      shaderCv.dataset.backend = "2d";
+    }
+    shaderCv.hidden = false;
+    if (shaderAtmoCv) shaderAtmoCv.hidden = false;
+    if (!shaderRaf) shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0;
+  };
+
+  // Real Obsidian Prism WebGL2 HD-2D Octopath 3D Star Tavern Stage (octopath-stage-webgl.js + tavern-atlas-data.js)
+  let island=null, tavernWrap=null, tavernCv=null, tavernStage=null, tavernRaf=0, tavernLast=0, tavernFrames=0, tavernSlotsUI=[];
+  let scene=null, sceneKey=0, sceneInfo="", angle=.55, drag=null, lastPaint="", motionTimer=0;
+  const TAVERN_SLOTS = [
+    { key:"c", kind:"clawd", label:"Clawd", col:"#d97757", pose:"happy", sym:"spark" },
+    { key:"k", kind:"cat", label:"Cat", col:"#947fd6", pose:"happy", sym:"heart" },
+    { key:"d", kind:"dragon", label:"Dragon", col:"#7cc4f8", pose:"dragonFlame", sym:"spark" },
+    { key:"w", kind:"whale", label:"Whale", col:"#4e6fff", pose:"whaleSpout", sym:"spark" },
+    { key:"m", kind:"minis", label:"Minis", col:"#fb923c", pose:"trick", sym:"spark" },
+  ];
+  const tavernState = TAVERN_SLOTS.map(sl => ({ key:sl.key, light:1, cheerStart:0, cheerUntil:0 }));
+  const readRoster = () => {
+    const rig = typeof t3PrismRig !== "undefined" ? t3PrismRig : null;
+    try {
+      const ls = t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY));
+      if (rig?.parseMascotSpec) return rig.parseMascotSpec(ls.companions || "crab");
+    } catch {}
+    return { c:1, k:1, d:1, w:1, minis:true };
+  };
+  const toggleTavernSlot = idx => {
+    const rig = typeof t3PrismRig !== "undefined" ? t3PrismRig : null;
+    const sl = TAVERN_SLOTS[idx]; if (!sl) return;
+    const now = win.performance?.now?.() || Date.now();
+    const cur = readRoster();
+    const on = sl.key === "m" ? !cur.minis : !(cur[sl.key] > 0);
+    if (sl.key === "m") cur.minis = on; else cur[sl.key] = on ? 1 : 0;
+    if (on) { tavernState[idx].cheerStart = now; tavernState[idx].cheerUntil = now + 1150; }
+    if (rig?.encodeMascotSpec) {
+      try {
+        const raw = JSON.parse(win.localStorage.getItem(T3_LANDING_KEY) || "{}");
+        raw.companions = rig.encodeMascotSpec(cur);
+        win.localStorage.setItem(T3_LANDING_KEY, JSON.stringify(raw));
+      } catch {}
+    }
+    syncTavernButtons();
+  };
+  const syncTavernButtons = () => {
+    const cur = readRoster();
+    tavernSlotsUI.forEach(({ btn, key }) => {
+      const on = key === "m" ? Boolean(cur.minis) : (cur[key] > 0);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+  };
+  const dropTavern = () => {
+    win.cancelAnimationFrame?.(tavernRaf); tavernRaf = 0;
+    try { tavernStage?.dispose?.(); } catch {}
+    tavernStage = null; tavernWrap?.remove(); tavernWrap = null; tavernCv = null; tavernSlotsUI = []; tavernFrames = 0;
+  };
+  const stepTavern = now => {
+    tavernRaf = 0;
+    if (!tavernWrap || tavernWrap.hidden || s.island === "off" || doc.hidden) return;
+    const dt = tavernLast ? Math.min(80, Math.max(8, now - tavernLast)) : 33;
+    tavernLast = now;
+    const dark = doc.documentElement.classList.contains("dark");
+    const rm = still();
+    const cur = readRoster();
+    const tickIdx = Math.floor(now / 150);
+    const slotInfos = TAVERN_SLOTS.map((sl, i) => {
+      const st = tavernState[i];
+      const on = sl.key === "m" ? Boolean(cur.minis) : (cur[sl.key] > 0);
+      const tgt = on ? 1 : 0;
+      st.light += (tgt - st.light) * (rm ? 1 : Math.min(1, dt / 120));
+      const cheering = st.cheerUntil > now;
+      const arc = cheering ? Math.abs(Math.sin(((now - st.cheerStart) / 1150) * Math.PI * 2)) : 0;
+      return { sl, st, cnt:on ? 1 : 0, isHov:false, light:st.light, cheering, farewell:false, cheerProg:0, rippleProg:0, kind:sl.kind, pose:cheering ? sl.pose : (on ? "idle" : "sleep"), sym:cheering ? sl.sym : null, jumpPx:-Math.round(arc * 16), jumpWorld:arc * 0.36, breath:(tickIdx + i * 3) % 14 === 0, blink:(tickIdx + i * 5) % 22 === 0, animTick:tickIdx + i, clipTick:tickIdx + i };
+    });
+    const rig = typeof t3PrismRig !== "undefined" ? t3PrismRig : null;
+    if (tavernStage && !tavernStage.isContextLost?.()) {
+      try {
+        tavernStage.render(now, { dt, light:!dark, reducedMotion:rm, art:rig?.mascotArt, tickIdx, slotInfos });
+        if (tavernCv) tavernCv.dataset.frames = String(++tavernFrames);
+      } catch {}
+    } else if (tavernCv) {
+      const ctx = tavernCv.getContext?.("2d");
+      if (ctx) { t3PixelIsland(ctx, angle + Math.sin(now / 1000 * 0.45) * 0.16, now / 1000, dark, wasWorking); tavernCv.dataset.frames = String(++tavernFrames); }
+    }
+    if (!rm && (!s.batterySaver || doc.hasFocus())) tavernRaf = win.requestAnimationFrame?.(stepTavern) ?? 0;
+  };
   const dropScene=()=>{
     sceneKey++;
     scene?.node?.pause?.(); scene?.node?.remove();
@@ -9616,20 +9972,9 @@ export function t3StartExtras(win = globalThis.window) {
       save("wallpaper",""); save("workshop",true);
     } catch { win.alert(t("Choose a Workshop project folder with project.json and readable layers, video or preview. Check free space.","请选择含 project.json 和可读取图层、视频或预览图的创意工坊项目文件夹，并检查本机空间。")); }
   };
-  let mx=0,my=0;
-  const parallax=e=>{mx=e.clientX/win.innerWidth-.5; my=e.clientY/win.innerHeight-.5;};
   const renderDecor=()=>{
     const idleSaver=s.batterySaver && Date.now()-lastActivityAt>20000;
     const active=!doc.hidden && !still() && doc.hasFocus() && !idleSaver;
-    const time=still()?0:win.performance.now()/1000;
-    if (island && !island.hidden) {
-      const dark=doc.documentElement.classList.contains("dark"), work=island.dataset.work==="1";
-      const key=[dark,work,angle,active?Math.floor(time*12):"hold"].join();
-      if (key!==lastPaint) {
-        t3PixelIsland(island.getContext("2d"),angle+Math.sin(time*.45)*.16,time,dark,work);
-        lastPaint=key;
-      }
-    }
     if (!scene?.node) return;
     const {node,data,images}=scene;
     const opacity=String((100-s.wallDim)/400);
@@ -9656,35 +10001,75 @@ export function t3StartExtras(win = globalThis.window) {
   const stopDecor=()=>{
     win.clearInterval(motionTimer); motionTimer=0;
     doc.removeEventListener("pointermove",parallax);
-    island?.remove(); island=null; lastPaint=""; drag=null; dropScene();
+    island?.remove(); island=null; lastPaint=""; drag=null; dropTavern(); dropScene();
   };
   const syncDecor=(blocked,working)=>{
-    if (!s.workshop && s.island==="off") { if(motionTimer || island || scene) stopDecor(); return; }
+    if (!s.workshop && s.island==="off") { if(motionTimer || island || tavernWrap || scene) stopDecor(); return; }
     if (s.workshop && !scene) openScene().catch(()=>{ sceneInfo=t("Please reimport","请重新导入"); });
     if (!s.workshop && scene) dropScene();
-    if (s.island==="off") { island?.remove(); island=null; lastPaint=""; }
+    if (s.island==="off") { if (tavernWrap) dropTavern(); }
     else {
-      if (!island) {
-        island=el("canvas","t3e-pixel-island"); island.width=192; island.height=160;
-        island.title=t("Drag to rotate · Double-click to reset","拖动旋转 · 双击复位");
-        island.setAttribute("aria-label",island.title); island.tabIndex=0;
-        island.style.cssText="position:fixed;z-index:6;image-rendering:pixelated;touch-action:none;cursor:grab;filter:drop-shadow(0 6px 5px #17375429)";
-        island.onpointerdown=e=>{drag=[e.clientX,angle]; island.setPointerCapture(e.pointerId);};
-        island.onpointermove=e=>{if(drag) angle=drag[1]+(e.clientX-drag[0])*.022;};
-        island.onlostpointercapture=()=>{drag=null;};
-        island.ondblclick=()=>{angle=.55;};
-        island.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); e.stopPropagation(); angle+=e.key==="ArrowRight" ? .24 : -.24; }};
-        doc.body.append(island);
+      if (!tavernWrap) {
+        tavernWrap = el("div","t3e-tavern-wrap");
+        const frame = el("div","t3e-tavern-frame");
+        tavernCv = el("canvas","t3e-tavern-canvas"); tavernCv.width = 640; tavernCv.height = 360;
+        tavernCv.setAttribute("aria-label", t("3D Star Tavern stage","3D 星辰酒馆舞台"));
+        tavernCv.addEventListener("pointermove", e => {
+          const r = tavernCv.getBoundingClientRect(); if (!r.width) return;
+          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const ny = 1 - ((e.clientY - r.top) / r.height) * 2;
+          tavernStage?.setPointer?.(nx, ny, true);
+        }, { passive:true });
+        tavernCv.addEventListener("pointerleave", () => tavernStage?.setPointer?.(0, 0, false), { passive:true });
+        tavernCv.addEventListener("click", e => {
+          const r = tavernCv.getBoundingClientRect(); if (!r.width) return;
+          const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+          const hit = tavernStage?.pickSlot?.(u * 2 - 1, 1 - v * 2);
+          const idx = hit >= 0 ? hit : Math.max(0, Math.min(4, Math.floor(u * 5)));
+          toggleTavernSlot(idx);
+        });
+        frame.append(tavernCv);
+        const bar = el("div","t3e-tavern-bar"), slots = el("div","t3e-tavern-slots");
+        tavernSlotsUI = TAVERN_SLOTS.map((sl, idx) => {
+          const b = button(sl.label, true, () => toggleTavernSlot(idx));
+          b.style.setProperty("--t3e-tv-c", sl.col);
+          slots.append(b);
+          return { btn:b, key:sl.key };
+        });
+        const openCodexModal = () => { const cm = typeof t3PrismCodexUi !== "undefined" ? t3PrismCodexUi : globalThis.__agPrismMascotCodexUi; try { cm?.openCodex?.({ doc, win, getLang: curLang }); } catch {} };
+        const cxBtn = button(t("Codex","图鉴"), false, openCodexModal);
+        cxBtn.className = "t3e-tv-act"; cxBtn.dataset.tvAct = "codex";
+        const szBtn = button(s.island === "large" ? "S" : "L", false, () => save("island", s.island === "large" ? "mini" : "large"));
+        szBtn.className = "t3e-tv-act"; szBtn.dataset.tvAct = "size";
+        const clBtn = button("✕", false, () => save("island","off"));
+        clBtn.className = "t3e-tv-act"; clBtn.dataset.tvAct = "close";
+        bar.append(slots, cxBtn, szBtn, clBtn);
+        tavernWrap.append(frame, bar);
+        doc.body.append(tavernWrap);
+        const glMod = typeof t3PrismStageWebGL !== "undefined" ? t3PrismStageWebGL : globalThis.__agStarTavernStageWebGL;
+        if (glMod?.createStage) {
+          try {
+            tavernStage = glMod.createStage({ canvas:tavernCv, doc, onAtlasReady:() => { if (!tavernRaf) tavernRaf = win.requestAnimationFrame?.(stepTavern) ?? 0; } });
+          } catch { tavernStage = null; }
+        }
+        tavernCv.dataset.backend = tavernStage ? "webgl2" : "2d";
+        tavernCv.dataset.frames = "0";
+        syncTavernButtons();
+        springOpen(tavernWrap, "panel");
       }
-      const size=s.island==="mini"?126:192;
-      island.style.width=size+"px"; island.style.height="auto"; island.dataset.work=working?"1":"0";
-      const box=doc.querySelector('[data-slot="composer-shell"]')?.getBoundingClientRect();
-      const space=box && win.innerWidth-box.right>size*.87+16;
-      island.style.right="6px"; island.style.bottom=space?"14px":Math.round((box?.height||90)+64)+"px";
-      island.style.clipPath="inset(9% 10% 6% 10%)";
-      island.hidden=blocked || win.innerWidth<500 || win.innerHeight<430 || !dock.hidden;
+      const w = s.island === "mini" ? 320 : 480;
+      tavernWrap.style.width = w + "px";
+      const box = doc.querySelector('[data-slot="composer-shell"]')?.getBoundingClientRect();
+      const space = box && win.innerWidth - box.right > w + 24;
+      tavernWrap.style.right = "14px";
+      tavernWrap.style.bottom = space ? "16px" : Math.round(Math.max(100, (win.innerHeight - (box?.top || win.innerHeight - 100)) + 16)) + "px";
+      tavernWrap.hidden = blocked || win.innerWidth < 500 || win.innerHeight < 420 || !dock.hidden;
+      const szBtn = tavernWrap.querySelector('[data-tv-act="size"]');
+      if (szBtn) szBtn.textContent = s.island === "large" ? "S" : "L";
+      syncTavernButtons();
+      if (!tavernWrap.hidden && !tavernRaf) tavernRaf = win.requestAnimationFrame?.(stepTavern) ?? 0;
     }
-    const animate=!doc.hidden && doc.hasFocus() && !still() && ((island&&!island.hidden)||scene?.data?.mode==="layers");
+    const animate=!doc.hidden && doc.hasFocus() && !still() && scene?.data?.mode==="layers";
     const delay=s.motion==="calm"?160:84;
     if (motionTimer && (!animate || syncDecor.delay!==delay)) {
       win.clearInterval(motionTimer); motionTimer=0; doc.removeEventListener("pointermove",parallax);
@@ -9759,6 +10144,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (!props) return false;
     if (keys.hidden) cameFrom = doc.activeElement;
     const panel = el("div","t3e-keys-panel"), search = el("input"), grid = el("div","t3e-keys-grid");
+    panel.addEventListener("pointermove", ev => { const r = panel.getBoundingClientRect(); panel.style.setProperty("--p2-mx", Math.round(ev.clientX - r.left)+"px"); panel.style.setProperty("--p2-my", Math.round(ev.clientY - r.top)+"px"); }, { passive:true });
     keys.dataset.look = s.modelKeys; keys.setAttribute("aria-label",t("Model keyboard","模型键盘"));
     search.type = "search"; search.placeholder = t("Search models","搜索模型"); search.setAttribute("aria-label",search.placeholder);
     const draw = () => {
@@ -9767,12 +10153,12 @@ export function t3StartExtras(win = globalThis.window) {
         block.append(el("h3","",group.name),caps);
         for (const model of group.models) {
           const reason = props.getModelDisabledReason?.(group.id,model.slug);
-          const cap = el("button","t3e-key"); cap.type = "button";
+          const cap = el("button","t3e-key"); cap.type = "button"; cap.style.setProperty("--stagger", Math.min(240, (g * 3 + caps.childElementCount) * 14) + "ms");
           cap.append(el("b","",t3ModelSymbol(model.shortName ?? model.name)),el("span","",model.shortName ?? model.name));
           cap.title = reason ? `${model.name} — ${reason}` : model.name;
           cap.disabled = Boolean(reason);
           if (group.id === props.activeInstanceId && model.slug === props.model) cap.setAttribute("aria-current","true");
-          cap.addEventListener("click",() => { closeKeys(); (props.onInstanceModelChange ?? props.onProviderModelSelect)(group.id,model.slug); });
+          cap.addEventListener("click", ev => { const rip = el("span","t3e-pp-rip"); const r = cap.getBoundingClientRect(); rip.style.left = Math.round(ev.clientX - r.left)+"px"; rip.style.top = Math.round(ev.clientY - r.top)+"px"; cap.append(rip); win.setTimeout(() => { rip.remove(); closeKeys(); (props.onInstanceModelChange ?? props.onProviderModelSelect)(group.id,model.slug); }, 110); });
           caps.append(cap);
         }
         return block;
@@ -9780,7 +10166,7 @@ export function t3StartExtras(win = globalThis.window) {
       if (!grid.childElementCount) grid.append(el("p","",t("No matching model","没有匹配的模型")));
     };
     search.addEventListener("input",draw);
-    panel.append(search,grid); keys.replaceChildren(panel); keys.hidden = false; draw(); search.focus();
+    panel.append(search,grid); keys.replaceChildren(panel); keys.hidden = false; draw(); springOpen(panel,"panel"); search.focus();
     return true;
   };
   keys.addEventListener("click",e => { if (e.target === keys) closeKeys(); });
@@ -9851,6 +10237,7 @@ export function t3StartExtras(win = globalThis.window) {
     dock.replaceChildren(dockResize,head,links,cats,dockBody);
     drawPrefs();
     applyDockFilter();
+    springOpen(dock,"dock");
   };
   dock.addEventListener("keydown", e => {
     if (e.target.closest?.("input,textarea,select")) return;
@@ -10345,8 +10732,11 @@ export function t3StartExtras(win = globalThis.window) {
     if (wsBtn) wsBtn.setAttribute("aria-pressed", String(s.workshop));
     const status = own.querySelector(".t3e-scene-status");
     if (status) { status.textContent = s.workshop && sceneInfo ? sceneInfo : ""; status.hidden = !(s.workshop && sceneInfo); }
+    const hasWallNow = Boolean(s.wallpaper || s.wallVideo || s.workshop || s.shaderWorld !== "off");
     const dimRow = own.querySelector('[data-pref-row="wallDim"]');
-    if (dimRow) dimRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop) ? "0" : "1";
+    if (dimRow) dimRow.dataset.condHidden = hasWallNow ? "0" : "1";
+    const admRow = own.querySelector('[data-pref-row="admire"]');
+    if (admRow) admRow.dataset.condHidden = hasWallNow ? "0" : "1";
     const dimIn = own.querySelector('input[data-pref="wallDim"]');
     if (dimIn && doc.activeElement !== dimIn) dimIn.value = String(s.wallDim);
     for (const k of ["aiUrl","aiModel","aiKey"]) {
@@ -10450,8 +10840,13 @@ export function t3StartExtras(win = globalThis.window) {
         videoStore("readwrite").then(store=>store.delete("workshop")).catch(()=>{});
       }),folder);
     workshop.append(scenes);
+    const admRow = row("wall","Admire wallpaper","纯享壁纸","Alt+Shift+V"); admRow.dataset.prefRow = "admire";
+    admRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop || s.shaderWorld !== "off") ? "0" : "1";
+    const admGrp = el("div","t3e-prefs-group");
+    admGrp.append(button(t("Admire","纯享"), false, () => { admireRt.state.enabled = true; admireCtl?.setAdmire?.(!admireRt.admireActive); }));
+    admRow.append(admGrp);
     const dimRow = row("wall","Dimming","淡化"); dimRow.dataset.prefRow = "wallDim";
-    dimRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop) ? "0" : "1";
+    dimRow.dataset.condHidden = (s.wallpaper || s.wallVideo || s.workshop || s.shaderWorld !== "off") ? "0" : "1";
     const dimRange = el("input"); dimRange.type = "range"; dimRange.min = 0; dimRange.max = 95; dimRange.value = s.wallDim; dimRange.dataset.pref = "wallDim";
     dimRange.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
     dimRange.addEventListener("change",() => save("wallDim",Number(dimRange.value)));
@@ -10534,10 +10929,13 @@ export function t3StartExtras(win = globalThis.window) {
       if (!blocked && rect?.width && (s.glow === "always" || (s.glow === "running" && working) || s.darkAura !== "off")) showGlow(rect,working); else if (canvas) dropGlow();
       if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
       if (!s.quote) quote.hidden = true;
-      rimRect = (s.rim && !blocked && rect?.width) ? rect : null;
-      rim.hidden = !rimRect;
-      if (!rim.hidden) reqRim();
-      if (!rippleEnabledHere() && ripField) dropGlyphRipple();
+      syncPrismHtmlAttrs();
+      syncMotionEngine();
+      syncRealRim(shell, blocked);
+      syncCrystal(rect, blocked);
+      try { syncShaderWorld(blocked); } catch { dropShaderWorld(); }
+      if (rippleEnabledHere()) { if (!ripField && ensureGlyphRipple()) wakeGlyphRipple(); else if (ripField && !ripRaf) wakeGlyphRipple(); }
+      else if (ripField) dropGlyphRipple();
       syncContextGuard(rect, blocked);
       if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
       try { syncDecor(blocked,working); } catch { stopDecor(); }
@@ -10577,7 +10975,11 @@ export function t3StartExtras(win = globalThis.window) {
       toggleControllers();
       keepDraft();
       drawOutline(blocked);
-      if (s.chime && wasWorking && !working && workPath === t3RoutePath(win)) chime();
+      if (wasWorking && !working && workPath === t3RoutePath(win)) {
+        if (s.chime) chime();
+        if (ripField) { try { ripField.triggerTideSwell?.(); ripField.invalidate?.(); wakeGlyphRipple(); } catch {} }
+        if (shaderCv && !shaderCv.hidden) shaderRippleAt = win.performance?.now?.() || Date.now();
+      }
       wasWorking = working; workPath = t3RoutePath(win);
     } catch { try { dropGlow(); dropCaret(); } catch {} }
   };
@@ -10613,37 +11015,25 @@ export function t3StartExtras(win = globalThis.window) {
     const txt = (msg.innerText || "").trim();
     const sc = doc.querySelector(".messages-timeline-scroll");
     const exportShareCard = () => {
-      try {
-        const dark = doc.documentElement.classList.contains("dark");
-        const bg = dark ? "#0f1117" : "#f7f9fc", cardBg = dark ? "#171a24" : "#ffffff";
-        const fg = dark ? "#eef2fa" : "#161b26", muted = dark ? "#93a0b8" : "#5b6577";
-        const accent = win.getComputedStyle(doc.documentElement).getPropertyValue("--primary").trim() || "#669df6";
-        const cv = el("canvas"), ctx = cv.getContext("2d"); if (!ctx) return;
-        const W = 720, PAD = 34, LINE = 24, maxChars = 40;
-        const rawLines = txt.slice(0, 1800).split(/\n/);
-        const lines = [];
-        for (const rl of rawLines) {
-          if (!rl) { lines.push(""); continue; }
-          for (let i = 0; i < rl.length; i += maxChars) lines.push(rl.slice(i, i + maxChars));
-          if (lines.length >= 28) break;
+      const scMod = typeof t3PrismShareCard !== "undefined" ? t3PrismShareCard : globalThis.__agPrismContextMenuShareCard;
+      if (scMod?.openShareCardModal) {
+        if (!globalThis.__agPrismContextMenuI18n) {
+          const L = {
+            zh: { shareTitle:"分享卡片工坊", close:"关闭", themeObsidian:"黑曜深色", themePorcelain:"瓷白浅色", userRole:"我", assistantRole:"助手", turnLabel:"第 {n} 轮", selectAllTurns:"全选", deselectAllTurns:"全不选", exportMdBtn:"复制 Markdown", savePngBtn:"保存 PNG", copyImageBtn:"复制图片", noTurnsToast:"请至少选择一轮对话", exportedMdToast:"已复制 Markdown", savedPngToast:"已保存 PNG", copiedImageToast:"已复制图片", copyFailedToast:"复制失败" },
+            en: { shareTitle:"Share Card Studio", close:"Close", themeObsidian:"Obsidian", themePorcelain:"Porcelain", userRole:"User", assistantRole:"Assistant", turnLabel:"Turn {n}", selectAllTurns:"All", deselectAllTurns:"None", exportMdBtn:"Copy Markdown", savePngBtn:"Save PNG", copyImageBtn:"Copy Image", noTurnsToast:"Select at least one turn", exportedMdToast:"Markdown copied", savedPngToast:"PNG saved", copiedImageToast:"Image copied", copyFailedToast:"Copy failed" },
+          };
+          globalThis.__agPrismContextMenuI18n = { t: (lg, k, vars) => { const d = String(lg||"").startsWith("zh") ? L.zh : L.en; let out = d[k] || L.en[k] || k; if (vars) for (const [a,b] of Object.entries(vars)) out = out.replace("{"+a+"}", String(b)); return out; } };
         }
-        const H = 128 + Math.max(2, lines.length) * LINE;
-        cv.width = W * 2; cv.height = H * 2;
-        ctx.scale(2, 2);
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = cardBg;
-        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 18); ctx.fill(); }
-        else ctx.fillRect(18, 18, W - 36, H - 36);
-        ctx.strokeStyle = accent; ctx.lineWidth = 2;
-        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 18); ctx.stroke(); }
-        ctx.fillStyle = accent; ctx.font = "600 13px -apple-system,PingFang SC,sans-serif";
-        ctx.fillText("T3 Code · Prism", 18 + PAD, 18 + 34);
-        ctx.fillStyle = muted; ctx.font = "400 11px ui-monospace,Menlo,monospace";
-        ctx.fillText(new Date().toLocaleString(), W - 18 - PAD - 140, 18 + 34);
-        ctx.fillStyle = fg; ctx.font = "400 14.5px -apple-system,PingFang SC,sans-serif";
-        lines.slice(0, 28).forEach((ln, idx) => ctx.fillText(ln, 18 + PAD, 18 + 72 + idx * LINE));
-        const a = el("a"); a.href = cv.toDataURL("image/png"); a.download = "prism-card-" + Date.now() + ".png"; a.click();
-      } catch {}
+        const allMsgs = [...doc.querySelectorAll("[data-message-role]")].slice(-12);
+        const turns = allMsgs.map(m => {
+          const role = m.getAttribute("data-message-role") === "user" ? "user" : "assistant";
+          const codeBlocks = [...m.querySelectorAll("pre code")].slice(0, 6).map(c => ({ lang: (c.className || "").replace(/.*language-([\w+-]+).*/, "$1").slice(0, 20), code: (c.textContent || "").slice(0, 2400) }));
+          return { role, markdown: (m.innerText || "").trim().slice(0, 3200), codeBlocks };
+        });
+        const idx = Math.max(0, allMsgs.indexOf(msg));
+        scMod.openShareCardModal({ doc, win, lang: curLang(), theme: doc.documentElement.classList.contains("dark") ? "obsidian" : "porcelain", turns, initialSelectedIndices: [idx] });
+        return;
+      }
     };
     const exportMd = () => {
       try {
@@ -10694,8 +11084,111 @@ export function t3StartExtras(win = globalThis.window) {
     } catch {}
   };
   doc.addEventListener("click", onEffortClick, true);
+  const hasAnyWall = () => Boolean(s.wallpaper || s.wallVideo || s.workshop || s.shaderWorld !== "off");
+  const onOpenCodex = () => { const cm = typeof t3PrismCodexUi !== "undefined" ? t3PrismCodexUi : globalThis.__agPrismMascotCodexUi; try { cm?.openCodex?.({ doc, win, getLang: curLang }); } catch {} };
+  win.addEventListener("t3e-prism-open-codex", onOpenCodex);
+  const admMod = typeof t3PrismWpAdmire !== "undefined" ? t3PrismWpAdmire : globalThis.__agPrismWpAdmire;
+  const isAdmEditable = node => Boolean(node?.closest?.('input,textarea,select,[contenteditable="true"]'));
+  if (admMod?.createAdmireController) {
+    try { admireCtl = admMod.createAdmireController({ win, doc, rt: admireRt, alive: hasAnyWall, notify: () => {}, isBrowserHoleActive: () => false, isEditableTarget: isAdmEditable }); } catch { admireCtl = null; }
+  }
+  const onAdmKey = e => { if (!admireCtl) return; admireRt.state.enabled = hasAnyWall(); admireCtl.handleKeyDown(e, String(e.key || "").toLowerCase()); };
+  const onAdmUp = e => { if (!admireCtl) return; admireCtl.handleKeyUp(String(e.key || "").toLowerCase()); };
+  const onAdmDbl = e => { if (!admireCtl) return; admireRt.state.enabled = hasAnyWall(); admireCtl.onDocDblClick(e); };
+  const onAdmBlur = () => { admireCtl?.handleWindowBlur?.(); };
+  doc.addEventListener("keydown", onAdmKey, true);
+  doc.addEventListener("keyup", onAdmUp, true);
+  doc.addEventListener("dblclick", onAdmDbl, true);
+  win.addEventListener("blur", onAdmBlur);
+  const dropInkFade = () => {
+    if (inkRaf) { win.cancelAnimationFrame?.(inkRaf); inkRaf = 0; }
+    inkObs?.disconnect?.(); inkObs = null; inkItems = [];
+    if (inkBuckets && win.CSS?.highlights) { for (let i = 0; i < 5; i++) { try { win.CSS.highlights.delete("t3e-ink-" + i); } catch {} } }
+    inkBuckets = null;
+  };
+  const stepInkFade = () => {
+    inkRaf = 0;
+    if (!inkBuckets || !inkItems.length) return;
+    const now = win.performance?.now?.() || Date.now();
+    for (let i = 0; i < 5; i++) inkBuckets[i].clear();
+    const keep = [];
+    for (const it of inkItems) {
+      const age = now - it.at;
+      if (age >= 260 || !it.range?.startContainer?.isConnected) continue;
+      const idx = Math.max(0, Math.min(4, Math.floor((age / 260) * 5)));
+      try { inkBuckets[idx].add(it.range); keep.push(it); } catch {}
+    }
+    inkItems = keep;
+    if (inkItems.length) inkRaf = win.requestAnimationFrame?.(stepInkFade) ?? 0;
+  };
+  const syncInkFade = () => {
+    const want = Boolean(s.streamFade && !still() && win.CSS?.highlights && typeof win.Highlight === "function" && typeof doc.createRange === "function");
+    if (!want) { if (inkBuckets || inkObs) dropInkFade(); return; }
+    if (inkObs) return;
+    inkBuckets = [];
+    for (let i = 0; i < 5; i++) {
+      const hl = new win.Highlight();
+      win.CSS.highlights.set("t3e-ink-" + i, hl);
+      inkBuckets.push(hl);
+    }
+    if (typeof win.MutationObserver === "function") {
+      inkObs = new win.MutationObserver(muts => {
+        const now = win.performance?.now?.() || Date.now();
+        let added = false;
+        for (const m of muts) {
+          const elNode = m.target?.nodeType === 3 ? m.target.parentElement : m.target;
+          if (!elNode?.closest?.('[data-message-role="assistant"]')) continue;
+          const node = m.type === "characterData" ? m.target : null;
+          if (node && node.nodeType === 3 && node.nodeValue) {
+            const oldLen = (m.oldValue || "").length, newLen = node.nodeValue.length;
+            if (newLen > oldLen) {
+              try { const r = doc.createRange(); r.setStart(node, Math.max(0, Math.min(oldLen, newLen))); r.setEnd(node, newLen); inkItems.push({ range: r, at: now }); added = true; } catch {}
+            }
+          }
+        }
+        if (inkItems.length > 80) inkItems = inkItems.slice(-80);
+        if (added && !inkRaf) inkRaf = win.requestAnimationFrame?.(stepInkFade) ?? 0;
+      });
+      inkObs.observe(doc.body, { characterData: true, characterDataOldValue: true, subtree: true });
+    }
+  };
+  const syncTildeGuard = () => {
+    const tg = typeof t3PrismTildeGuard !== "undefined" ? t3PrismTildeGuard : globalThis.__agPrismStGuard;
+    if (!tg) return;
+    if (s.singleTildeGuard && !tildeActive) {
+      tildeActive = true;
+      try { tg.start(doc, { force: true }); } catch {}
+      if (typeof win.MutationObserver === "function" && !tildeObs) {
+        tildeObs = new win.MutationObserver(() => {
+          if (tildeTimer) return;
+          tildeTimer = win.setTimeout(() => { tildeTimer = 0; try { tg.scanRoot?.(doc.body); } catch {} }, 120);
+        });
+        tildeObs.observe(doc.body, { childList: true, subtree: true });
+      }
+    } else if (!s.singleTildeGuard && tildeActive) {
+      tildeActive = false;
+      if (tildeTimer) { win.clearTimeout?.(tildeTimer); tildeTimer = 0; }
+      tildeObs?.disconnect?.(); tildeObs = null;
+      try { tg.destroy?.(doc); } catch {}
+    }
+  };
+  const syncBatteryGuard = () => {
+    const bg = typeof t3PrismBatteryGuard !== "undefined" ? t3PrismBatteryGuard : globalThis.__agPrismBatteryGuard;
+    if (!bg?.mountBatteryPowerGuard) return;
+    if (s.batterySaver && !batteryCtl) {
+      try { batteryCtl = bg.mountBatteryPowerGuard({ doc, win, enabled: true, onStateChange: () => tick() }); } catch { batteryCtl = null; }
+    } else if (!s.batterySaver && batteryCtl) {
+      try { batteryCtl.destroy?.(); } catch {}
+      batteryCtl = null;
+    }
+  };
   const syncParityExtras = blocked => {
-    const idleSaver = s.batterySaver && (doc.hidden || !doc.hasFocus() || Date.now() - lastActivityAt > 20000);
+    syncBatteryGuard();
+    syncTildeGuard();
+    syncInkFade();
+    admireRt.state.enabled = hasAnyWall();
+    if (!hasAnyWall() && admireRt.admireActive) admireCtl?.setAdmire?.(false);
+    const idleSaver = s.batterySaver && (doc.hidden || !doc.hasFocus() || Date.now() - lastActivityAt > 20000 || Boolean(batteryCtl?.getState?.().saving));
     orb.hidden = !(s.auroraOrb === "on" && !blocked);
     orb.setAttribute("data-paused", idleSaver || still() ? "1" : "0");
     const sc = doc.querySelector(".messages-timeline-scroll");
@@ -10709,10 +11202,18 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     scroller?.destroy?.(); focusGuard?.destroy?.();
-    doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);
+    dropInkFade(); accentThemeMo?.disconnect?.();
+    if (tildeTimer) { win.clearTimeout?.(tildeTimer); tildeTimer = 0; }
+    tildeObs?.disconnect?.(); tildeObs = null;
+    if (tildeActive) { const tg = typeof t3PrismTildeGuard !== "undefined" ? t3PrismTildeGuard : globalThis.__agPrismStGuard; try { tg?.destroy?.(doc); } catch {} tildeActive = false; }
+    try { batteryCtl?.destroy?.(); } catch {} batteryCtl = null;
+    try { admireCtl?.cleanup?.(); } catch {} admireCtl = null;
+    win.removeEventListener("t3e-prism-open-codex", onOpenCodex);
+    doc.removeEventListener("keydown", onAdmKey, true); doc.removeEventListener("keyup", onAdmUp, true); doc.removeEventListener("dblclick", onAdmDbl, true); win.removeEventListener("blur", onAdmBlur);
+    doc.removeEventListener("pointermove",parallax); doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);
     doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
 }
 

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="測試：21 項通過" />
+  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="測試：23 項通過" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方網站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -29,7 +29,9 @@
 
 ---
 
-**獨立設定入口「設定 → Prism」、11 種語言、完整擴充功能與即時額度圓環**
+> **致謝與溯源：** 本專案的主要光學特效、WebGL2 著色器、HD-2D 3D 星辰酒館、桌寵羈絆與圖鑑、分享卡片工坊與物理動效均**參考並直接移植自 [Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，直裝 21 個原版未改動引擎），並與本地 T3 Code 佈景主題（`--app-theme-*` 與雪帽紋樣）深度融合。
+
+**直裝 21 個原版 Obsidian Prism 引擎、獨立設定入口「設定 → Prism」、11 種語言與即時額度圓環**
 
 在「設定」左側欄點擊 **Prism**（位於「外觀」正下方，原本「外觀」頁內亦保留），提供精簡無冗詞介面、**吸頂捲動聯動導覽列**與**原地更新零閃爍不回頂**體驗，支援即時關鍵字搜尋與 **11 種語言 + 跟隨應用**。相容桌面端（`t3code://app`）、本機、區網、Tailscale 與手機視口；新會話統計卡片自動繼承主題原生 `--card` 配色與邊框裝飾，並鎖定原生上下文上限避免 `512K` / `1M` 來回跳動。
 

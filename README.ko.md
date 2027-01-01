@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="테스트: 21개 통과" />
+  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="테스트: 23개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
@@ -29,7 +29,9 @@
 
 ---
 
-**전용 메뉴 "설정 → Prism", 11개 언어 지원, 확장 기능 풀세트 및 실시간 한도 링**
+> **출처 및 감사:** 주요 광학 효과, WebGL2 셰이더, HD-2D 3D 스타 태번 무대, 컴패니언 유대/도감, 공유 카드 스튜디오, 스프링 물리는 **[Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)**(GPL-3.0, 원본 무수정 엔진 21개 내장)을 참고·이식했으며 로컬 T3 Code 테마(`--app-theme-*` 변수 및 장식)와 자연스럽게 융합했습니다.
+
+**21개 Obsidian Prism 원본 엔진 내장, 전용 메뉴 "설정 → Prism", 11개 언어 지원**
 
 "설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)은 불필요한 설명 문구를 제거하고 **스크롤 연동 고정 내비게이션**과 **깜빡임·맨 위 점프 없는 제자리 업데이트**를 제공하며 **11개 언어 + 자동**을 지원합니다. 데스크톱(`t3code://app`), 로컬, LAN, Tailscale 및 모바일 화면에서도 동작하며 새 채팅 통계 카드는 테마 고유의 `--card` 색상과 장식을 자동 상속하고, 네이티브 컨텍스트 상한(`nativeMaxTokens`)을 고정해 `512K` / `1M` 변동을 막습니다.
 

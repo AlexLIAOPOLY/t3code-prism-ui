@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="测试：21 项通过" />
+  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="测试：23 项通过" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方网站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -29,7 +29,9 @@
 
 ---
 
-**独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock、Canvas 棱镜边框、WebGL2 字符波纹与 Obsidian Prism 全量移植**
+> **致谢与溯源：** 本项目的主要光学特效、WebGL2 着色器、HD-2D 3D 星辰酒馆、桌宠羁绊与图鉴、冬日装扮、分享卡片工坊及物理动效均**参考并直接移植自 [Obsidian Prism（黑曜棱镜 · `RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，[`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md) 直装 21 个原版未改动引擎），与本地 T3 Code 主题（`--app-theme-*` 变量与雪帽纹样）深度融合，并构建于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer) 之上。
+
+**直装 21 个原版 Obsidian Prism 引擎、独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock 与本地主题深度融合**
 
 在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），顶部配备 **Apple 液态玻璃单行胶囊工具栏**（`backdrop-filter: blur(28px)`）、紧凑搜索框、**吸顶滚动联动导航栏**与**原地更新零闪烁不回顶**体验，支持 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与雪帽装饰，并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
 
@@ -58,6 +60,17 @@
 浮岛可选大、小两档，拖动或用方向键旋转，双击复位。失焦暂停动效。两项默认关闭。
 
 ![Light](docs/assets/pixel-stage-light.png) ![Dark](docs/assets/pixel-stage-dark.png)
+
+<p align="center">
+  <img src="docs/assets/demo-shader-world.gif" alt="WebGL2 黑曜焦散与液态云母光影世界及纯享模式" width="600" />
+  <img src="docs/assets/demo-pixel-stage.gif" alt="WebGL2 HD-2D 3D 星辰酒馆舞台动图" width="280" />
+</p>
+<p align="center">
+  <img src="docs/assets/codex-modal-dark.png" alt="桌宠羁绊与图鉴弹窗" width="430" />
+  <img src="docs/assets/share-card-dark.png" alt="2x 高清分享卡片工坊弹窗" width="430" />
+</p>
+
+最新直装的 21 个原版 GPL-3.0 引擎亮点：**冬日装扮**（毛线帽、红金围巾与积雪）、**桌宠羁绊与图鉴**（4 伙伴、18 项互动条目）、**WebGL2 光影世界**（黑曜焦散、液态云母与程序化晶面）、**纯享壁纸模式**（`Alt+Shift+V`）、**2× 高清分享卡片工坊**、**单波浪号保护**（防 `~50%` 误转删除线）、**省电模式电池守卫**与 **`CSS.highlights` 五阶流式墨韵淡入**。
 
 <a id="toc"></a>
 ## 目录

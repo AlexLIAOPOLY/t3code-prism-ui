@@ -579,3 +579,100 @@ test("popover non-blocking guard, dimRow data-cond-hidden, liquid glass toolbar 
   assert.match(src, /Export Share Card \(PNG\)/);
   assert.match(src, /Side ask \(\/btw\)/);
 });
+
+test("14 vendored real Obsidian Prism engines wired with shaderWorld, neon aura, and empty default CSS", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const d = ui.t3ExtraSettings("{}");
+  assert.equal(d.shaderWorld, "off");
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ shaderWorld: "obsidian-caustics" })).shaderWorld, "obsidian-caustics");
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ shaderWorld: "liquid-mica" })).shaderWorld, "liquid-mica");
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ shaderWorld: "invalid-world" })).shaderWorld, "off");
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ darkAuraStyle: "neon" })).darkAuraStyle, "neon");
+  assert.equal(ui.t3ExtraCss(ui.T3_EXTRA_DEFAULTS), "");
+  const vendorDir = new URL("../vendor/obsidian-prism", import.meta.url).pathname;
+  const expectedFiles = [
+    "dual-mascot-rig.js", "ripple-core.js", "smooth-caret.js", "middle-autoscroll.js", "strict-input-focus.js",
+    "prism-rim-canvas.js", "motion-engine.js", "conv-aura.js", "crystal-prism-core.js",
+    "tavern-atlas-data.js", "octopath-stage-webgl.js", "master-shaders.js", "wallpaper-procedural.js", "context-menu-share-card.js",
+  ];
+  for (const f of expectedFiles) {
+    assert.ok(fs.existsSync(path.join(vendorDir, f)), `missing vendored module: ${f}`);
+  }
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  for (const sym of [
+    "t3PrismRim", "t3PrismMotion", "t3PrismConvAura", "t3PrismCrystal",
+    "t3PrismStageWebGL", "t3PrismMasterShaders", "t3PrismProceduralWp", "t3PrismShareCard",
+    "createPrismRimCanvasController", "mountCrystalPrismBar", "createMasterShaderRenderer",
+    "renderBuiltinWorld", "openShareCardModal", "ag-cs-prism-rim-cv", "prefer2D: false", "if (rm) return;",
+  ]) {
+    assert.ok(src.includes(sym), `missing real engine wiring: ${sym}`);
+  }
+  const installer = fs.readFileSync(new URL("../scripts/install-overlay.mjs", import.meta.url), "utf8");
+  for (const f of expectedFiles) {
+    assert.ok(installer.includes(f), `missing installer vendor entry: ${f}`);
+  }
+  assert.ok(installer.includes("t3PrismTavernAtlas"));
+});
+
+test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const d = ui.t3ExtraSettings("{}");
+  assert.equal(d.singleTildeGuard, false);
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ singleTildeGuard: true })).singleTildeGuard, true);
+  assert.equal(ui.t3ExtraCss(ui.T3_EXTRA_DEFAULTS), "");
+  const vendorDir = new URL("../vendor/obsidian-prism", import.meta.url).pathname;
+  const expectedFiles = [
+    "mascot-winter-decor.js", "mascot-bond-i18n.js", "mascot-bond-core.js", "mascot-codex-ui.js",
+    "dual-mascot-rig.js", "ripple-core.js", "smooth-caret.js", "middle-autoscroll.js", "strict-input-focus.js",
+    "prism-rim-canvas.js", "motion-engine.js", "conv-aura.js", "crystal-prism-core.js",
+    "tavern-atlas-data.js", "octopath-stage-webgl.js", "master-shaders.js", "wallpaper-procedural.js",
+    "context-menu-share-card.js", "markdown-single-tilde-guard.js", "battery-power-guard.js", "wallpaper-admire.js",
+  ];
+  for (const f of expectedFiles) {
+    assert.ok(fs.existsSync(path.join(vendorDir, f)), `missing vendored module: ${f}`);
+  }
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  for (const sym of [
+    "t3PrismWinterDecor", "t3PrismBondI18n", "t3PrismBondCore", "t3PrismCodexUi",
+    "t3PrismTildeGuard", "t3PrismBatteryGuard", "t3PrismWpAdmire",
+    "readThemeAccentRgb", "--app-theme-accent", ".t3e-tavern-wrap::after", ".t3e-keys-panel::after",
+    "data-ag-wp-admire", "t3e-ink-0", "t3e-prism-open-codex",
+  ]) {
+    assert.ok(src.includes(sym), `missing parity/fusion marker: ${sym}`);
+  }
+  const installer = fs.readFileSync(new URL("../scripts/install-overlay.mjs", import.meta.url), "utf8");
+  for (const f of expectedFiles) {
+    assert.ok(installer.includes(f), `missing installer vendor entry: ${f}`);
+  }
+  assert.ok(installer.indexOf("mascot-winter-decor.js") < installer.indexOf("dual-mascot-rig.js"));
+  assert.ok(installer.indexOf("mascot-bond-core.js") < installer.indexOf("dual-mascot-rig.js"));
+  // Runtime TDZ boot/stop smoke check for t3StartExtras
+  const mkEl = (tag) => {
+    const attrs = new Map();
+    return {
+      tagName: String(tag).toUpperCase(), style: { setProperty(){}, removeProperty(){} }, dataset: {},
+      classList: { add(){}, remove(){}, contains:()=>false, toggle(){} },
+      children: [], childElementCount: 0, textContent: "", hidden: false,
+      setAttribute(k,v){ attrs.set(k,String(v)); }, getAttribute(k){ return attrs.get(k) ?? null; },
+      removeAttribute(k){ attrs.delete(k); }, hasAttribute(k){ return attrs.has(k); },
+      append(...ns){ this.children.push(...ns); this.childElementCount=this.children.length; }, appendChild(n){ this.append(n); return n; },
+      prepend(){}, replaceChildren(...ns){ this.children=[...ns]; this.childElementCount=this.children.length; },
+      remove(){}, addEventListener(){}, removeEventListener(){}, querySelector:()=>null, querySelectorAll:()=>[],
+      closest:()=>null, contains:()=>false, getBoundingClientRect:()=>({left:0,top:0,right:0,bottom:0,width:0,height:0}),
+      getContext:()=>null, focus(){}, click(){},
+    };
+  };
+  const head = mkEl("head"), body = mkEl("body"), de = mkEl("html");
+  const doc = { head, body, documentElement: de, hidden: false, activeElement: body, hasFocus:()=>true, createElement: mkEl, createTextNode: t=>({nodeType:3,textContent:t}), querySelector:()=>null, querySelectorAll:()=>[], getElementById:()=>null, addEventListener(){}, removeEventListener(){}, createRange:()=>({setStart(){},setEnd(){}}) };
+  const ls = new Map();
+  const win = { document: doc, innerWidth: 1440, innerHeight: 900, devicePixelRatio: 2, location: { protocol: "http:", pathname: "/", hash: "" }, navigator: { language: "en" },
+    localStorage: { getItem:k=>ls.get(k)??null, setItem:(k,v)=>ls.set(k,String(v)), removeItem:k=>ls.delete(k) },
+    setInterval:()=>1, clearInterval(){}, setTimeout:()=>1, clearTimeout(){}, requestAnimationFrame:()=>1, cancelAnimationFrame(){},
+    addEventListener(){}, removeEventListener(){}, getComputedStyle:()=>({getPropertyValue:()=>""}), matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}), Event: class { constructor(t){ this.type=t; } } };
+  const handle = ui.t3StartExtras(win);
+  assert.ok(handle && typeof handle.stop === "function");
+  handle.tick();
+  handle.stop();
+});

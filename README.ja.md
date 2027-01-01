@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="テスト: 21 件成功" />
+  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="テスト: 23 件成功" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="公式サイト" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,7 +29,9 @@
 
 ---
 
-**独立メニュー「設定 → Prism」、11 言語対応、拡張機能フルセット、リアルタイム残量リング**
+> **クレジット：** 本オーバーレイの主要な光学エフェクト、WebGL2 シェーダー、HD-2D 3D 酒場ステージ、コンパニオン絆／図鑑、共有カード工房、スプリング物理は **[Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0、21 個の無改変エンジンを同梱）を参照・移植し、ローカル T3 Code テーマ（`--app-theme-*` と装飾）に深く融合させています。
+
+**21 個の Obsidian Prism 原版エンジン同梱、独立メニュー「設定 → Prism」、11 言語対応**
 
 「設定」左サイドバーの **Prism**（「外観」の直下）は、不要な説明文を省いたすっきりした UI と、**スクロール連動の追従ナビゲーション**・**ちらつきなし＆先頭に戻らないインプレース更新**を備え、**11 言語 + 自動**に対応します。デスクトップ（`t3code://app`）・ローカル・LAN・Tailscale・モバイル表示でも動作し、新規チャット統計カードはテーマ固有の `--card` 色と装飾を自動継承。ネイティブのコンテキスト上限（`nativeMaxTokens`）を固定して `512K` / `1M` の往復を防ぎます。
 

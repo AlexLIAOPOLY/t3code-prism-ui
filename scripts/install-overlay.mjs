@@ -21,7 +21,29 @@ const MARKER_UPDATES = [
   [/T3_USAGE_BY_ACCOUNT_V\d+/g, "T3_USAGE_BY_ACCOUNT_V4"],
 ];
 
-const VENDOR = [["t3PrismRig", "dual-mascot-rig.js"], ["t3PrismRipple", "ripple-core.js"], ["t3PrismCaret", "smooth-caret.js"], ["t3PrismScroll", "middle-autoscroll.js"], ["t3PrismFocus", "strict-input-focus.js"]];
+const VENDOR = [
+  ["t3PrismWinterDecor", "mascot-winter-decor.js"],
+  ["t3PrismBondI18n", "mascot-bond-i18n.js"],
+  ["t3PrismBondCore", "mascot-bond-core.js"],
+  ["t3PrismCodexUi", "mascot-codex-ui.js"],
+  ["t3PrismRig", "dual-mascot-rig.js"],
+  ["t3PrismRipple", "ripple-core.js"],
+  ["t3PrismCaret", "smooth-caret.js"],
+  ["t3PrismScroll", "middle-autoscroll.js"],
+  ["t3PrismFocus", "strict-input-focus.js"],
+  ["t3PrismRim", "prism-rim-canvas.js"],
+  ["t3PrismMotion", "motion-engine.js"],
+  ["t3PrismConvAura", "conv-aura.js"],
+  ["t3PrismCrystal", "crystal-prism-core.js"],
+  ["t3PrismTavernAtlas", "tavern-atlas-data.js"],
+  ["t3PrismStageWebGL", "octopath-stage-webgl.js"],
+  ["t3PrismMasterShaders", "master-shaders.js"],
+  ["t3PrismProceduralWp", "wallpaper-procedural.js"],
+  ["t3PrismShareCard", "context-menu-share-card.js"],
+  ["t3PrismTildeGuard", "markdown-single-tilde-guard.js"],
+  ["t3PrismBatteryGuard", "battery-power-guard.js"],
+  ["t3PrismWpAdmire", "wallpaper-admire.js"],
+];
 const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian-prism) ----\n";
 const END = "// ---- vendor:obsidian-prism end ----\n";
 const MARK = "// ---- Landing stats card";
@@ -31,9 +53,14 @@ const MARK = "// ---- Landing stats card";
 function content(srcRel, companions) {
   const text = fs.readFileSync(path.join(ROOT, srcRel), "utf8");
   if (!companions || !srcRel.endsWith("usage-rings-ui.mjs")) return Buffer.from(text);
-  const block = VENDOR.map(([name, file]) => "var " + name + " = (function () {\nconst module = { exports: {} };\n" +
-    fs.readFileSync(path.join(ROOT, "vendor", "obsidian-prism", file), "utf8").replace(/^\uFEFF/, "") +
-    "\nreturn module.exports;\n})();\n").join("");
+  const block = VENDOR.map(([name, file]) => {
+    const ret = name === "t3PrismConvAura"
+      ? "return (module.exports && Object.keys(module.exports).length) ? module.exports : (globalThis.__agPrismConvAura || module.exports);"
+      : "return module.exports;";
+    return "var " + name + " = (function () {\nconst module = { exports: {} };\n" +
+      fs.readFileSync(path.join(ROOT, "vendor", "obsidian-prism", file), "utf8").replace(/^\uFEFF/, "") +
+      "\n" + ret + "\n})();\n";
+  }).join("");
   const at = text.indexOf(MARK);
   return Buffer.from(text.slice(0, at) + BEGIN + block + END + text.slice(at));
 }

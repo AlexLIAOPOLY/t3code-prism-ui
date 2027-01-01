@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-21%20passing-2ea44f?style=flat-square" alt="Tests: 21 passing" />
+  <img src="https://img.shields.io/badge/tests-23%20passing-2ea44f?style=flat-square" alt="Tests: 23 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,7 +29,9 @@
 
 ---
 
-**Settings → Prism sidebar entry, Apple Liquid Glass toolbar, Theme-Native Dock, Canvas Prism Rim, WebGL2 Glyph Wave Ripple & full Obsidian Prism parity**
+> **Attribution:** The core optical effects, WebGL2 shaders, 3D Star Tavern diorama, companion bond/codex, share card studio, and motion physics in this overlay are **referenced from and directly ported from [Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)** (GPL-3.0, 21 unmodified vendored engines in [`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md)), fused natively with local T3 Code themes (`--app-theme-*` tokens & snow-cap trim), and layered onto [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer).
+
+**21 directly vendored Obsidian Prism engines, Settings → Prism, Apple Liquid Glass toolbar, Theme-Native Dock & deep local T3 theme fusion**
 
 Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting inside an **Apple Liquid Glass floating pill toolbar** (`backdrop-filter: blur(28px)`) with compact search, a **sticky scroll-spy bar**, **zero fluff** descriptions, and **zero-flicker in-place updates** across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop (`t3code://app`), localhost, LAN, Tailscale, mobile viewports, and remote origins — the New-Chat stats card inherits native `--card` theme colors and snow-cap ornaments automatically, and native context ceilings (`nativeMaxTokens`) stay locked without jumping between `512K` and `1M`.
 
@@ -58,6 +60,17 @@ Choose **Import folder** and select a local Wallpaper Engine project containing 
 Choose Small or Large for the island. Drag or use the arrow keys to turn it, then double-click to reset. Motion pauses when the window loses focus. Both features start off.
 
 ![Light](docs/assets/pixel-stage-light.png) ![Dark](docs/assets/pixel-stage-dark.png)
+
+<p align="center">
+  <img src="docs/assets/demo-shader-world.gif" alt="WebGL2 Obsidian Caustics and Liquid Mica optical worlds with Hold-to-Admire" width="600" />
+  <img src="docs/assets/demo-pixel-stage.gif" alt="WebGL2 HD-2D 3D Star Tavern stage animation" width="280" />
+</p>
+<p align="center">
+  <img src="docs/assets/codex-modal-dark.png" alt="Companion Bond and Codex modal" width="430" />
+  <img src="docs/assets/share-card-dark.png" alt="2x HiDPI Share Card Studio modal" width="430" />
+</p>
+
+Newly wired unmodified GPL-3.0 engines from `RMvdesi/obsidian-prism` (`v1.1.6`): **Winter Decor** (knit hats, red-and-gold scarves, snow caps), **Companion Bond & Codex** modal (4 species, 18 encounter entries), **WebGL2 Master Shaders** (`obsidian-caustics`, `liquid-mica`) & procedural optical worlds, **Hold-to-Admire** (`Alt+Shift+V`), **2× HiDPI Share Card Studio**, **Single-Tilde Guard** (`~50%` safe), **Battery Power Guard**, and **`CSS.highlights` 5-step ink streaming fade**.
 
 <a id="toc"></a>
 ## Table of contents
@@ -456,7 +469,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 21 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 23 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 
@@ -466,7 +479,7 @@ Tests cover context totals, measured partitions, suspect-usage detection, throug
 ## Credits
 
 - **[t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer)** by Barometer-2002 — the T3 Code UI/UX enhancer this overlay extends.
-- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** by [@RMvdesi](https://github.com/RMvdesi) — companions rig, ripple/aura core and smooth caret, vendored in `vendor/obsidian-prism/` under GPL-3.0. Its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are preserved and its attribution is shown in the Prism settings.
+- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** by [@RMvdesi](https://github.com/RMvdesi) — primary reference and source of the 21 unmodified GPL-3.0 engines vendored in `vendor/obsidian-prism/` (Canvas Prism Rim, WebGL2 Glyph Wave Ripple, `conv-aura`, `crystal-prism-core`, `motion-engine`, `master-shaders`, `wallpaper-procedural`, `wallpaper-admire`, HD-2D Star Tavern `octopath-stage-webgl` + `tavern-atlas-data`, `dual-mascot-rig`, `mascot-winter-decor`, `mascot-bond-core` + `i18n` + `codex-ui`, `context-menu-share-card`, `smooth-caret`, `middle-autoscroll`, `strict-input-focus`, `markdown-single-tilde-guard`, `battery-power-guard`). Its `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md` are preserved verbatim.
 - **[T3 Code](https://github.com/pingdotgg/t3code)** — the desktop app this overlay targets.
 - Context card layout inspired by Claude Desktop's context meter.
 
