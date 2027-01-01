@@ -56,26 +56,58 @@ def check_prism_release(force=False):
             "User-Agent": "t3code-prism-ui-updater",
         },
     )
+    def _fallback_via_redirect():
+        class _NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        opener = urllib.request.build_opener(_NoRedirect())
+        hreq = urllib.request.Request(
+            f"https://github.com/{PRISM_REPO}/releases/latest",
+            method="HEAD",
+            headers={"User-Agent": "t3code-prism-ui-updater"},
+        )
+        loc = ""
+        try:
+            with opener.open(hreq, timeout=8) as r:
+                loc = str(r.headers.get("Location") or r.geturl() or "").strip()
+        except urllib.error.HTTPError as h:
+            if h.code in (301, 302, 303, 307, 308):
+                loc = str(h.headers.get("Location") or "").strip()
+            else:
+                raise
+        m = re.fullmatch(rf"https://github\.com/{re.escape(PRISM_REPO)}/releases/tag/(v\d+\.\d+\.\d+)", loc)
+        if not m:
+            raise ValueError("invalid_redirect_tag")
+        rtag = m.group(1)
+        return rtag, rtag[1:], loc, None
+
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            if resp.status != 200:
-                raise ValueError(f"http_{resp.status}")
-            payload = json.loads(resp.read(262144).decode("utf-8"))
-        if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
-            raise ValueError("no_stable_release")
-        tag = str(payload.get("tag_name") or "").strip()
-        ver = tag[1:] if tag.lower().startswith("v") else tag
-        if not re.fullmatch(r"\d+\.\d+\.\d+", ver):
-            raise ValueError("invalid_release_tag")
-        html_url = str(payload.get("html_url") or "")
-        if not html_url.startswith(f"https://github.com/{PRISM_REPO}/releases/"):
-            html_url = f"https://github.com/{PRISM_REPO}/releases/latest"
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status != 200:
+                    raise ValueError(f"http_{resp.status}")
+                payload = json.loads(resp.read(262144).decode("utf-8"))
+            if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
+                raise ValueError("no_stable_release")
+            tag = str(payload.get("tag_name") or "").strip()
+            ver = tag[1:] if tag.lower().startswith("v") else tag
+            if not re.fullmatch(r"\d+\.\d+\.\d+", ver):
+                raise ValueError("invalid_release_tag")
+            html_url = str(payload.get("html_url") or "")
+            if not html_url.startswith(f"https://github.com/{PRISM_REPO}/releases/"):
+                html_url = f"https://github.com/{PRISM_REPO}/releases/latest"
+            pub_at = payload.get("published_at")
+        except urllib.error.HTTPError as he:
+            if he.code not in (403, 429):
+                raise
+            tag, ver, html_url, pub_at = _fallback_via_redirect()
         out = {
             "ok": True,
             "latestTag": tag,
             "latestVersion": ver,
             "releaseUrl": html_url,
-            "publishedAt": payload.get("published_at"),
+            "publishedAt": pub_at,
             "checkedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
             "checkedAtEpoch": now,
             "manualCheckedAtEpoch": now if force else last_manual,

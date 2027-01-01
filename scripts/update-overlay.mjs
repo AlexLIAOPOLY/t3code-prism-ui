@@ -235,12 +235,50 @@ function parseArgs(argv) {
   return opts;
 }
 
+async function fetchLatestReleaseViaRedirect(fetchFn = globalThis.fetch) {
+  const latestUrl = `https://github.com/${REPO}/releases/latest`;
+  const signal = typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(15000) : undefined;
+  const res = await fetchFn(latestUrl, {
+    method: "HEAD",
+    headers: { "User-Agent": "t3code-prism-ui-updater" },
+    redirect: "manual",
+    ...(signal ? { signal } : {}),
+  });
+  try { await res.body?.cancel?.(); } catch {}
+  const status = Number(res?.status || 0);
+  if (![301, 302, 303, 307, 308].includes(status)) throw new Error(`release_redirect_http_${status}`);
+  const loc = String(res.headers?.get?.("location") || "").trim();
+  if (!isTrustedReleaseUrl(loc)) throw new Error(`untrusted_redirect_url: ${loc.slice(0, 120)}`);
+  const escaped = REPO.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp(`^https://github\\.com/${escaped}/releases/tag/(v\\d+\\.\\d+\\.\\d+)$`).exec(loc);
+  if (!m) throw new Error(`invalid_release_redirect: ${loc.slice(0, 120)}`);
+  const latestTag = m[1];
+  const latestVersion = latestTag.slice(1);
+  const base = `https://github.com/${REPO}/releases/download/${latestTag}`;
+  const rel = {
+    tag_name: latestTag,
+    html_url: loc,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: `t3code-prism-ui-${latestTag}.tar.gz`, browser_download_url: `${base}/t3code-prism-ui-${latestTag}.tar.gz` },
+      { name: `t3code-prism-ui-${latestTag}.zip`, browser_download_url: `${base}/t3code-prism-ui-${latestTag}.zip` },
+      { name: "SHA256SUMS.txt", browser_download_url: `${base}/SHA256SUMS.txt` },
+    ],
+  };
+  return { rel, latestTag, latestVersion };
+}
+
 async function fetchLatestRelease(fetchFn = globalThis.fetch) {
   const url = `https://api.github.com/repos/${REPO}/releases/latest`;
   const res = await trustedFetch(url, {
     headers: { Accept: "application/vnd.github+json", "User-Agent": "t3code-prism-ui-updater" },
     timeoutMs: 15000,
   }, fetchFn);
+  if (res.status === 403 || res.status === 429) {
+    try { await res.body?.cancel?.(); } catch {}
+    return fetchLatestReleaseViaRedirect(fetchFn);
+  }
   if (!res.ok) throw new Error(`release_api_http_${res.status}`);
   const rel = await res.json();
   if (!rel || rel.draft || rel.prerelease) throw new Error("no_stable_release");
