@@ -481,3 +481,17 @@ test("11 languages resolver, newly ported features default off, and hero extra-p
   assert.match(flat, /75%/);
   assert.match(flat, /t3e-limits-ring/);
 });
+
+test("Settings Prism nav guards synthetic Appearance click and filters store hint & empty boxes", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.match(src, /let prismNavPendingUntil = 0, selfClickingApp = false;/);
+  assert.match(src, /if \(win\.location\.pathname\.endsWith\("\/settings\/appearance"\)\) prismNavPendingUntil = 0;/);
+  assert.match(src, /if \(selfClickingApp\) return;/);
+  assert.match(src, /const storeHint = prev1\?\.tagName === "P" \? prev1 : null;/);
+  assert.match(src, /const storeTitle = storeHint \? storeHint\.previousElementSibling : prev1;/);
+  assert.match(src, /for \(const boxEl of sec\.querySelectorAll\("\.t3e-prefs-box"\)\)/);
+  assert.match(src, /win\.addEventListener\("t3e-prism-prefs-filter",applySettingsFilter\);/);
+  assert.match(src, /win\.dispatchEvent\(new win\.Event\("t3e-prism-prefs-filter"\)\);/);
+  assert.match(src, /button:is\(\[aria-current="page"\],\[data-active="true"\]\):not\(\[data-t3e-prism-nav-btn\]\)::before\{opacity:0!important\}/);
+});

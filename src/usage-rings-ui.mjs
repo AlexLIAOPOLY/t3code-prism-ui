@@ -7682,7 +7682,8 @@ const T3_LANDING_CSS = `
 [data-t3e-prism-only="1"] > :not(.t3e-prefs){display:none!important}
 [data-t3e-prism-only="1"] .t3e-prefs{margin-top:0!important}
 [data-t3e-prism-nav="1"] button[data-active="true"]{background:var(--sidebar-row-active,color-mix(in srgb,var(--primary) 15%,transparent))!important;color:var(--sidebar-foreground,var(--foreground))!important;font-weight:600}
-[data-t3e-prism-sidebar-active="1"] button[aria-current="page"]:not([data-t3e-prism-nav-btn]){background:transparent!important;font-weight:400!important}
+[data-t3e-prism-sidebar-active="1"] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn]){background:transparent!important;font-weight:400!important;box-shadow:none!important}
+[data-t3e-prism-sidebar-active="1"] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn])::before{opacity:0!important}
 .t3e-prefs-row[hidden]{display:none!important}
 `;
 
@@ -7720,6 +7721,7 @@ export function t3StartLanding(win = globalThis.window) {
   const tr = (key, fb) => t3Tr(lang(), key, fb);
   const t = (en,cn) => zh() ? cn : en;
   let prismTabActive = false;
+  let prismNavPendingUntil = 0, selfClickingApp = false;
   let settingsFilter = "";
   let settingsCat = "all";
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -7877,7 +7879,8 @@ export function t3StartLanding(win = globalThis.window) {
       doc.querySelectorAll("[data-t3e-prism-only]").forEach(n => n.removeAttribute("data-t3e-prism-only"));
       return;
     }
-    if (!win.location.pathname.endsWith("/settings/appearance")) prismTabActive = false;
+    if (win.location.pathname.endsWith("/settings/appearance")) prismNavPendingUntil = 0;
+    else if (Date.now() > prismNavPendingUntil) prismTabActive = false;
     const uls = [...nav.querySelectorAll("ul")];
     for (const ul of uls) {
       const appBtn = [...ul.querySelectorAll("button")].find(b => /^(appearance|外观|外觀|外観|외관)$/i.test((b.textContent || "").trim()));
@@ -7897,15 +7900,21 @@ export function t3StartLanding(win = globalThis.window) {
           ev.preventDefault();
           ev.stopPropagation();
           prismTabActive = true;
-          if (!win.location.pathname.endsWith("/settings/appearance")) {
-            appBtn.click();
+          const needNav = !win.location.pathname.endsWith("/settings/appearance");
+          if (needNav) {
+            prismNavPendingUntil = Date.now() + 1200;
+            selfClickingApp = true;
+            try { appBtn.click(); } finally { selfClickingApp = false; }
           }
-          win.setTimeout(() => {
-            const scroller = contentRegion?.querySelector('[style*="overflow"], .overflow-y-auto, [class*="overflow-y-auto"]');
+          const reveal = () => {
+            const region = doc.querySelector('[aria-label="Settings content"]');
+            const scroller = region?.querySelector('[style*="overflow"], .overflow-y-auto, [class*="overflow-y-auto"]');
             if (scroller) scroller.scrollTop = 0;
             drawPrefs();
-          }, 40);
-          drawPrefs();
+          };
+          if (!needNav) reveal();
+          win.setTimeout(reveal, 50);
+          win.setTimeout(reveal, 200);
         });
         li.append(btn);
         if (srcLi?.nextSibling) ul.insertBefore(li, srcLi.nextSibling);
@@ -7921,9 +7930,11 @@ export function t3StartLanding(win = globalThis.window) {
     if (!nav.dataset.t3ePrismBound) {
       nav.dataset.t3ePrismBound = "1";
       nav.addEventListener("click", (ev) => {
+        if (selfClickingApp) return;
         const hit = ev.target?.closest?.("button");
         if (hit && !hit.hasAttribute("data-t3e-prism-nav-btn")) {
           prismTabActive = false;
+          prismNavPendingUntil = 0;
           win.setTimeout(drawPrefs, 10);
         }
       }, true);
@@ -7943,12 +7954,19 @@ export function t3StartLanding(win = globalThis.window) {
       }
       const storeEl = sec.querySelector(".t3e-store");
       if (storeEl) {
-        const storeTitle = storeEl.previousElementSibling;
-        const storeHint = storeTitle?.tagName === "H2" ? storeTitle.nextElementSibling : null;
-        const showStore = (settingsCat === "all" || settingsCat === "theme") && (!q || (storeEl.textContent || "").toLowerCase().includes(q) || "theme store 主题商店".includes(q));
+        const prev1 = storeEl.previousElementSibling;
+        const storeHint = prev1?.tagName === "P" ? prev1 : null;
+        const storeTitle = storeHint ? storeHint.previousElementSibling : prev1;
+        const showStore = (settingsCat === "all" || settingsCat === "theme") && (!q || (storeEl.textContent || "").toLowerCase().includes(q) || "theme store 主题商店 主題商店 テーマストア 테마 스토어".includes(q));
         storeEl.hidden = !showStore;
         if (storeTitle?.tagName === "H2") storeTitle.hidden = !showStore;
-        if (storeHint && storeHint !== storeEl && storeHint.tagName === "P") storeHint.hidden = !showStore;
+        if (storeHint) storeHint.hidden = !showStore;
+      }
+      for (const boxEl of sec.querySelectorAll(".t3e-prefs-box")) {
+        const anyVis = [...boxEl.querySelectorAll(".t3e-prefs-row")].some(r => !r.hidden);
+        boxEl.hidden = !anyVis;
+        const prevH2 = boxEl.previousElementSibling;
+        if (prevH2?.tagName === "H2" && sec.classList.contains("t3e-prefs-extra")) prevH2.hidden = !anyVis;
       }
     }
   };
@@ -8134,9 +8152,10 @@ export function t3StartLanding(win = globalThis.window) {
   doc.addEventListener("pointerdown",touch,{capture:true,passive:true});
   win.addEventListener("resize",tick);
   win.addEventListener("storage",e => { if (e.key === T3_LANDING_KEY) { load(); drawn = ""; tick(); } });
+  win.addEventListener("t3e-prism-prefs-filter",applySettingsFilter);
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
@@ -9825,6 +9844,7 @@ export function t3StartExtras(win = globalThis.window) {
     themeStore(own);
     own.append(el("h2","",tr("extras","Prism extras")), rows);
     mount(own);
+    try { win.dispatchEvent(new win.Event("t3e-prism-prefs-filter")); } catch {}
     if (focused) own.querySelector('[data-pref="'+focused+'"]')?.focus();
   };
 
