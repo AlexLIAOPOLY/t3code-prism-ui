@@ -2649,7 +2649,7 @@ export function t3ContextBreakdownFrom(input = {}) {
     const realUsed = reported?.usedTokens ?? compactCount ?? (!hasHistory && usage?.usedTokens === 0 ? 0 : null);
     if (realUsed === null && !hasHistory && !usage) return null;
     const modelInfo = t3ResolveModelContextInfo(ringsCtx);
-    const maxTokens = [reported?.maxTokens, usage?.maxTokens, modelInfo.maxTokens]
+    const maxTokens = [usage?.nativeMaxTokens, reported?.maxTokens, usage?.maxTokens, modelInfo.maxTokens]
       .find(n => Number.isSafeInteger(n) && n > 0 && n >= (realUsed ?? 0)) ?? null;
     const unknown = realUsed === null;
     const usedTokens = realUsed;
@@ -7595,7 +7595,7 @@ const T3_PET_COLORS = { coral:"#c4735a", theme:"var(--primary)", blue:"#4f7fe0",
 // Themes draw their panel trim (for example a snow cap) as an image on a pseudo
 // element. Copy whatever the live theme uses so our panels wear the same one.
 export function t3ThemeTrim(win, doc) {
-  for (const source of doc.querySelectorAll('aside,[data-slot="composer-shell"] .relative')) {
+  for (const source of doc.querySelectorAll('aside,[data-slot="composer-shell"] .relative,[data-thread-details-card]')) {
     for (const pseudo of ["::after","::before"]) {
       const s = win.getComputedStyle(source,pseudo);
       if (!s?.backgroundImage?.includes("url(") || !(parseFloat(s.height) <= 24) || s.backgroundRepeat !== "repeat-x") continue;
@@ -7620,15 +7620,24 @@ export function t3PetSvg(kind) {
 const T3_LANDING_CSS = `
 .t3e-landing,.t3e-pet,.t3e-prefs{font-family:inherit;color:var(--foreground);box-sizing:border-box}
 .t3e-landing *,.t3e-prefs *{box-sizing:border-box}
-.t3e-landing{position:fixed;z-index:5;padding:10px;border-radius:14px;border:1px solid var(--border);
- background-color:color-mix(in srgb,var(--popover,var(--background)) 86%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%);backdrop-filter:blur(10px);transform-origin:top center;font-size:11px}
+.t3e-landing{position:fixed;z-index:5;padding:10px;border-radius:calc(var(--radius,.5rem) + 4px);border:1px solid var(--border);
+ background-color:color-mix(in srgb,var(--card,var(--popover,var(--background))) 88%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(12px);box-shadow:0 1px 3px color-mix(in srgb,var(--foreground) 6%,transparent);transform-origin:top center;font-size:11px}
+.t3e-nc-hero[data-t3e-has-card="1"]{justify-content:flex-start!important;padding-top:clamp(18px,5vh,64px)!important}
+@media (max-width:640px){
+ .t3e-nc-hero[data-t3e-has-card="1"]{padding-top:clamp(10px,2.5vh,24px)!important}
+ .t3e-landing{padding:8px;font-size:10.5px}
+ .t3e-landing-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .t3e-landing-tile{padding:4px 6px}
+ .t3e-landing-tile b{font-size:12px}
+}
 .t3e-landing-bar{display:flex;gap:2px;margin-bottom:8px}
 .t3e-landing button,.t3e-prefs button{font:inherit;color:var(--muted-foreground);background:none;border:0;border-radius:6px;padding:3px 8px;cursor:pointer}
 .t3e-landing button[aria-pressed=true],.t3e-prefs button[aria-pressed=true]{background:color-mix(in srgb,var(--foreground) 11%,transparent);color:var(--foreground)}
 .t3e-landing button:focus-visible,.t3e-prefs button:focus-visible,.t3e-pet:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .t3e-landing-gap{flex:1}
 .t3e-landing-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.t3e-landing-tile{background:color-mix(in srgb,var(--foreground) 6%,transparent);border-radius:7px;padding:5px 7px;min-width:0}
+.t3e-landing-tile{background:color-mix(in srgb,var(--muted,var(--foreground)) 48%,transparent);border-radius:calc(var(--radius,.5rem) - 1px);padding:5px 7px;min-width:0}
+.dark .t3e-landing-tile{background:color-mix(in srgb,var(--foreground) 6%,transparent)}
 .t3e-landing-tile span{display:block;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t3e-landing-tile b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t3e-landing-heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:8px}
@@ -7657,9 +7666,14 @@ const T3_LANDING_CSS = `
 @keyframes t3e-pet-hop{50%{transform:translateY(-4px)}}
 @keyframes t3e-pet-jump{40%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.t3e-pet,.t3e-pet *{animation:none!important;transition:none!important}}
-.t3e-prefs{margin-top:28px;font-size:13px}
-.t3e-prefs h2{font-size:14px;font-weight:600;margin:0 0 8px;padding:0 4px}
-.t3e-prefs-box{position:relative;border:1px solid var(--border);border-radius:12px;background-color:color-mix(in srgb,var(--popover,var(--background)) 86%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
+.t3e-prefs{margin-top:24px;font-size:13px}
+.t3e-prefs h2{font-size:14px;font-weight:600;margin:0 0 10px;padding:0 4px}
+.t3e-cat-block{margin-bottom:14px;scroll-margin-top:104px}
+.t3e-cat-head{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted-foreground);margin:14px 0 6px;padding:0 4px}
+.t3e-cat-head:first-child{margin-top:0}
+.t3e-prefs-box{position:relative;border:1px solid var(--border);border-radius:calc(var(--radius,.5rem) + 4px);background-color:color-mix(in srgb,var(--card,var(--popover,var(--background))) 90%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(10px)}
+.t3e-kbd{display:inline-flex;align-items:center;margin-left:6px;padding:1px 5px;font:500 10px/1.3 var(--font-mono,ui-monospace,monospace);color:var(--muted-foreground);border:1px solid var(--border);border-radius:4px;background:color-mix(in srgb,var(--muted,var(--foreground)) 35%,transparent);vertical-align:middle}
+.t3e-scene-status{display:inline-block;margin-left:8px;font-size:11px;color:var(--muted-foreground);font-weight:400}
 .t3e-prefs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px}
 .t3e-prefs-row+.t3e-prefs-row{border-top:1px solid var(--border)}
 .t3e-prefs-row>div:first-child{min-width:180px;flex:1}
@@ -7674,23 +7688,25 @@ const T3_LANDING_CSS = `
 .t3e-rig .ag-v2-mascot-actor{position:absolute;inset:auto auto 0 0;width:96px;height:84px;pointer-events:auto;cursor:grab;touch-action:none;outline:0}
 .t3e-rig .ag-v2-mascot-canvas{position:relative;z-index:1;width:96px;height:84px;display:block;image-rendering:pixelated;pointer-events:none}
 .t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:none}
-.t3e-pet-say{position:fixed;z-index:7;max-width:220px;padding:5px 10px;border-radius:10px;border:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--foreground);pointer-events:none;background-color:color-mix(in srgb,var(--popover,var(--background)) 94%,transparent);background-image:radial-gradient(at 100% 0,color-mix(in srgb,var(--primary) 18%,transparent),transparent 80%)}
+.t3e-pet-say{position:fixed;z-index:7;max-width:220px;padding:5px 10px;border-radius:calc(var(--radius,.5rem) + 2px);border:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--card-foreground,var(--foreground));pointer-events:none;background-color:color-mix(in srgb,var(--card,var(--popover,var(--background))) 94%,transparent);backdrop-filter:blur(10px)}
 .t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
 .t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
 .t3e-prefs-reset{margin-top:8px;text-align:right}
 .t3e-prefs-pet{display:inline-block;width:36px;height:21px;vertical-align:middle;margin-right:10px}
 .t3e-prefs select{font:inherit;color:var(--foreground);background:var(--popover,var(--background));border:1px solid var(--border);border-radius:8px;padding:4px 10px;max-width:220px}
-.t3e-prefs-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px 0;background:color-mix(in srgb,var(--background) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.t3e-prefs-toolbar input[type=search]{width:100%;max-width:340px;font:inherit;font-size:12.5px;color:var(--foreground);background:var(--popover,var(--background));border:1px solid var(--border);border-radius:9px;padding:6px 11px}
-.t3e-prefs-cats{display:flex;flex-wrap:wrap;gap:6px}
-.t3e-prefs-cats button{font:inherit;font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted-foreground);cursor:pointer}
+.t3e-prefs-toolbar{position:sticky;top:8px;z-index:10;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:10px 12px;background:color-mix(in srgb,var(--card,var(--background)) 84%,transparent);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:calc(var(--radius,.5rem) + 4px);box-shadow:0 2px 10px color-mix(in srgb,var(--foreground) 5%,transparent);font-family:inherit;color:var(--card-foreground,var(--foreground));box-sizing:border-box}
+.t3e-prefs-toolbar *{box-sizing:border-box}
+.t3e-prefs-toolbar input[type=search]{width:100%;max-width:340px;font:inherit;font-size:12.5px;color:var(--foreground);background:color-mix(in srgb,var(--background) 85%,transparent);border:1px solid var(--border);border-radius:calc(var(--radius,.5rem) + 1px);padding:6px 11px;outline:0}
+.t3e-prefs-toolbar input[type=search]:focus{border-color:var(--primary)}
+.t3e-prefs-cats{display:flex;flex-wrap:wrap;gap:5px}
+.t3e-prefs-cats button{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted-foreground);cursor:pointer;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
 .t3e-prefs-cats button[aria-pressed=true]{color:var(--foreground);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent)}
-[data-t3e-prism-only="1"] > :not(.t3e-prefs){display:none!important}
-[data-t3e-prism-only="1"] .t3e-prefs{margin-top:0!important}
+[data-t3e-prism-only="1"] > :not(.t3e-prefs):not(.t3e-prefs-toolbar){display:none!important}
+[data-t3e-prism-only="1"] .t3e-prefs:not(.t3e-prefs-extra){margin-top:0!important}
 [data-t3e-prism-nav="1"] button[data-active="true"]{background:var(--sidebar-row-active,color-mix(in srgb,var(--primary) 15%,transparent))!important;color:var(--sidebar-foreground,var(--foreground))!important;font-weight:600}
 [data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn]){background:transparent!important;background-image:none!important;font-weight:400!important;box-shadow:none!important}
 [data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn])::before{opacity:0!important}
-.t3e-prefs-row[hidden]{display:none!important}
+.t3e-prefs-row[hidden],.t3e-cat-block[hidden],.t3e-store-wrap[hidden],.t3e-prefs-toolbar[hidden]{display:none!important}
 `;
 
 const T3_PREF_ROWS = [
@@ -7730,6 +7746,7 @@ export function t3StartLanding(win = globalThis.window) {
   let prismNavPendingUntil = 0, selfClickingApp = false;
   let settingsFilter = "";
   let settingsCat = "all";
+  let scrollLockUntil = 0, spyScroller = null, spyRaf = 0, toolbarHost = null, toolbarEl = null;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const save = (key,value) => {
     settings = { ...settings, [key]:value };
@@ -7784,7 +7801,8 @@ export function t3StartLanding(win = globalThis.window) {
     try {
       const env = await (await win.fetch("/.well-known/t3/environment",{cache:"no-store",signal:timeout(3500)})).json()
         .catch(() => null);
-      const envId = env?.environmentId ?? (t3RoutePath(win).split("/")[1] || "");
+      const rawSeg = t3RoutePath(win).split("/")[1] || "";
+      const envId = env?.environmentId || (rawSeg && rawSeg !== "draft" ? rawSeg : "*");
       const r = await win.fetch("http://127.0.0.1:18482/activity",{method:"POST",body:JSON.stringify([envId,"*stats"]),
         credentials:"omit",cache:"no-store",redirect:"error",signal:timeout(5000)});
       const data = r.ok ? await r.json() : null;
@@ -7948,62 +7966,115 @@ export function t3StartLanding(win = globalThis.window) {
     }
     nav.toggleAttribute("data-t3e-prism-sidebar-active", prismTabActive);
   };
+  const findScroller = start => {
+    let cur = start;
+    while (cur && cur !== doc.body) {
+      const oy = win.getComputedStyle?.(cur)?.overflowY || "";
+      if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 4) return cur;
+      cur = cur.parentElement;
+    }
+    return start?.closest?.(".overflow-y-auto, .topbar-scroll-fade") || null;
+  };
+  const setActiveCatPill = cid => {
+    settingsCat = cid;
+    if (!toolbarEl) return;
+    for (const x of toolbarEl.querySelectorAll(".t3e-prefs-cats button")) {
+      const on = x.dataset.cat === cid;
+      x.setAttribute("aria-pressed", String(on));
+      if (on) x.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    }
+  };
+  const updateScrollSpy = () => {
+    if (!toolbarEl || !spyScroller || Date.now() < scrollLockUntil || settingsFilter.trim()) return;
+    const scTop = spyScroller.getBoundingClientRect().top;
+    const tbH = toolbarEl.getBoundingClientRect().height || 80;
+    const cutoff = scTop + tbH + 34;
+    if (spyScroller.scrollTop < 24) { if (settingsCat !== "all") setActiveCatPill("all"); return; }
+    let best = null;
+    for (const blk of doc.querySelectorAll(".t3e-cat-block")) {
+      if (blk.hidden || blk.closest(".t3e-dock")) continue;
+      const top = blk.getBoundingClientRect().top;
+      if (top <= cutoff) best = blk.dataset.cat;
+    }
+    if (best && best !== settingsCat) setActiveCatPill(best);
+  };
+  const onSpyScroll = () => {
+    if (spyRaf) return;
+    spyRaf = win.requestAnimationFrame?.(() => { spyRaf = 0; updateScrollSpy(); }) ?? 0;
+  };
+  const bindSpy = host => {
+    const next = findScroller(host);
+    if (next === spyScroller) return;
+    spyScroller?.removeEventListener("scroll", onSpyScroll);
+    spyScroller = next;
+    spyScroller?.addEventListener("scroll", onSpyScroll, { passive: true });
+  };
+  const scrollToCat = cid => {
+    scrollLockUntil = Date.now() + 750;
+    setActiveCatPill(cid);
+    const sc = findScroller(toolbarHost);
+    if (cid === "all") {
+      if (settingsFilter) {
+        settingsFilter = "";
+        const inp = toolbarEl?.querySelector("input[type=search]");
+        if (inp) inp.value = "";
+        applySettingsFilter();
+      }
+      sc?.scrollTo?.({ top: 0, behavior: "smooth" });
+      return;
+    }
+    applySettingsFilter();
+    const target = [...doc.querySelectorAll(`.t3e-cat-block[data-cat="${cid}"]`)].find(n => !n.hidden && !n.closest(".t3e-dock"));
+    if (target && sc) {
+      const tbH = toolbarEl?.getBoundingClientRect().height || 80;
+      const delta = target.getBoundingClientRect().top - sc.getBoundingClientRect().top - tbH - 16;
+      sc.scrollTo({ top: Math.max(0, sc.scrollTop + delta), behavior: "smooth" });
+    } else if (target) {
+      target.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    }
+  };
   const applySettingsFilter = () => {
     const q = settingsFilter.trim().toLowerCase();
     for (const sec of doc.querySelectorAll(".t3e-prefs")) {
       if (sec.closest(".t3e-dock")) continue;
       for (const r of sec.querySelectorAll(".t3e-prefs-row")) {
         const txt = (r.textContent || "").toLowerCase();
-        const cat = r.dataset.cat || "overview";
-        const matchQ = !q || txt.includes(q);
-        const matchCat = settingsCat === "all" || cat === settingsCat;
-        r.hidden = !(matchQ && matchCat);
+        r.hidden = Boolean(q && !txt.includes(q));
       }
       const storeEl = sec.querySelector(".t3e-store");
       if (storeEl) {
         const prev1 = storeEl.previousElementSibling;
         const storeHint = prev1?.tagName === "P" ? prev1 : null;
         const storeTitle = storeHint ? storeHint.previousElementSibling : prev1;
-        const showStore = (settingsCat === "all" || settingsCat === "theme") && (!q || (storeEl.textContent || "").toLowerCase().includes(q) || "theme store 主题商店 主題商店 テーマストア 테마 스토어".includes(q));
+        const showStore = !q || (storeEl.textContent || "").toLowerCase().includes(q) || "theme store 主题商店 主題商店 テーマストア 테마 스토어".includes(q);
         storeEl.hidden = !showStore;
-        if (storeTitle?.tagName === "H2") storeTitle.hidden = !showStore;
+        if (storeTitle?.tagName === "H2" || storeTitle?.tagName === "H3") storeTitle.hidden = !showStore;
         if (storeHint) storeHint.hidden = !showStore;
+        const storeWrap = storeEl.closest(".t3e-cat-block");
+        if (storeWrap) storeWrap.hidden = !showStore;
       }
       for (const boxEl of sec.querySelectorAll(".t3e-prefs-box")) {
         const anyVis = [...boxEl.querySelectorAll(".t3e-prefs-row")].some(r => !r.hidden);
         boxEl.hidden = !anyVis;
+        const blk = boxEl.closest(".t3e-cat-block");
+        if (blk && !blk.querySelector(".t3e-store")) blk.hidden = !anyVis;
         const prevH2 = boxEl.previousElementSibling;
         if (prevH2?.tagName === "H2" && sec.classList.contains("t3e-prefs-extra")) prevH2.hidden = !anyVis;
       }
     }
   };
-  const drawPrefs = () => {
-    syncSettingsNav();
-    const onPage = t3RoutePath(win).endsWith("/settings/appearance") || Boolean(doc.querySelector('button[data-settings-section="/settings/appearance"][aria-current="page"]'));
-    let box = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
-    if (!onPage) {
-      box?.remove();
-      doc.querySelectorAll("[data-t3e-prism-only]").forEach(n => n.removeAttribute("data-t3e-prism-only"));
-      return;
+  const ensureToolbar = (host, curLang) => {
+    let tb = doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]');
+    if (tb && tb.parentElement === host && tb.dataset.lang === curLang) {
+      toolbarEl = tb; toolbarHost = host;
+      const inp = tb.querySelector("input[type=search]");
+      if (inp && doc.activeElement !== inp && inp.value !== settingsFilter) inp.value = settingsFilter;
+      return tb;
     }
-    // The settings screen may itself be a dialog, with the chat header still behind it.
-    const scope = doc.querySelector('[data-workspace-area="settings"]') || doc.querySelector("[role=dialog]") || doc;
-    const heads = [...scope.querySelectorAll("h2")].filter(h => !h.closest(".t3e-prefs") && !h.closest("nav"));
-    let host = heads[0]?.parentElement;
-    while (host && !heads.every(h => host.contains(h))) host = host.parentElement;
-    if (heads.length < 2 || !host) return;
-    if (prismTabActive) host.setAttribute("data-t3e-prism-only", "1");
-    else host.removeAttribute("data-t3e-prism-only");
-    const signature = JSON.stringify([settings,lang()]);
-    if (box && box.parentElement === host && box.dataset.sig === signature) {
-      applySettingsFilter();
-      return;
-    }
-    const focused = box?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
-    const isSearchFocused = box?.contains(doc.activeElement) && doc.activeElement.dataset.pref === "__search";
-    box?.remove();
-    box = el("section","t3e-prefs"); box.dataset.sig = signature;
-    const toolbar = el("div","t3e-prefs-toolbar");
+    const prevSearchFocus = tb?.contains(doc.activeElement);
+    const nextTb = el("div","t3e-prefs-toolbar");
+    nextTb.setAttribute("data-t3e-prism-toolbar", "1");
+    nextTb.dataset.lang = curLang;
     const search = el("input"); search.type = "search"; search.value = settingsFilter;
     search.dataset.pref = "__search"; search.placeholder = tr("search","Filter settings…");
     search.setAttribute("aria-label", search.placeholder);
@@ -8013,26 +8084,95 @@ export function t3StartLanding(win = globalThis.window) {
       ["all","all"], ["overview","catOverview"], ["theme","catTheme"], ["visual","catVisual"],
       ["wall","catWall"], ["work","catWork"], ["code","catCode"], ["ai","catAi"], ["backup","catBackup"],
     ]) {
-      const cb = button(tr(key,cid), settingsCat === cid, () => {
-        settingsCat = cid;
-        for (const x of cats.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.cat === cid));
-        applySettingsFilter();
-      });
+      const cb = button(tr(key,cid), settingsCat === cid, () => scrollToCat(cid));
       cb.dataset.cat = cid;
       cats.append(cb);
     }
-    toolbar.append(search, cats);
-    const rows = el("div","t3e-prefs-box");
-    for (const [key,en,cn,hintEn,hintCn,choices] of T3_PREF_ROWS) {
+    nextTb.append(search, cats);
+    if (tb && tb.parentElement === host) tb.replaceWith(nextTb);
+    else {
+      tb?.remove();
+      const firstPrism = host.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
+      if (firstPrism) host.insertBefore(nextTb, firstPrism);
+      else host.append(nextTb);
+    }
+    toolbarEl = nextTb; toolbarHost = host;
+    if (prevSearchFocus) search.focus();
+    return nextTb;
+  };
+  const syncPrefsValues = box => {
+    for (const [key, , , , , choices] of T3_PREF_ROWS) {
+      if (key === "petKind") {
+        const pv = box.querySelector(".t3e-prefs-pet");
+        if (pv) {
+          if (pv.dataset.kind !== settings.petKind) { pv.innerHTML = t3PetSvg(settings.petKind); pv.dataset.kind = settings.petKind; }
+          pv.style.color = petColor();
+        }
+      }
+      if (choices === "langSelect") {
+        const sel = box.querySelector('select[data-pref="lang"]');
+        const cur = settings.lang === "zh" ? "zh-CN" : settings.lang;
+        if (sel && doc.activeElement !== sel && sel.value !== cur) sel.value = cur;
+        continue;
+      }
+      if (choices === "text") {
+        const inp = box.querySelector(`input[data-pref="${key}"]`);
+        if (inp && doc.activeElement !== inp && inp.value !== settings[key]) inp.value = settings[key];
+        continue;
+      }
+      for (const [value] of choices) {
+        const btn = box.querySelector(`button[data-pref="${key}:${value}"]`);
+        if (btn) btn.setAttribute("aria-pressed", String(settings[key] === value));
+      }
+      if (key === "petColor") {
+        const pk = box.querySelector('input[data-pref="petHex"]');
+        if (pk && doc.activeElement !== pk && pk.value !== settings.petHex) pk.value = settings.petHex;
+      }
+    }
+  };
+  const drawPrefs = () => {
+    syncSettingsNav();
+    const onPage = t3RoutePath(win).endsWith("/settings/appearance") || Boolean(doc.querySelector('button[data-settings-section="/settings/appearance"][aria-current="page"]'));
+    let box = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
+    if (!onPage) {
+      box?.remove();
+      doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove();
+      toolbarEl = toolbarHost = null;
+      spyScroller?.removeEventListener("scroll", onSpyScroll);
+      spyScroller = null;
+      doc.querySelectorAll("[data-t3e-prism-only]").forEach(n => n.removeAttribute("data-t3e-prism-only"));
+      return;
+    }
+    const scope = doc.querySelector('[data-workspace-area="settings"]') || doc.querySelector("[role=dialog]") || doc;
+    const heads = [...scope.querySelectorAll("h2")].filter(h => !h.closest(".t3e-prefs") && !h.closest("nav"));
+    let host = heads[0]?.parentElement;
+    while (host && !heads.every(h => host.contains(h))) host = host.parentElement;
+    if (heads.length < 2 || !host) return;
+    if (prismTabActive) host.setAttribute("data-t3e-prism-only", "1");
+    else host.removeAttribute("data-t3e-prism-only");
+    const curLang = lang();
+    ensureToolbar(host, curLang);
+    bindSpy(host);
+    if (box && box.parentElement === host && box.dataset.lang === curLang) {
+      syncPrefsValues(box);
+      applySettingsFilter();
+      return;
+    }
+    const prevScroll = spyScroller?.scrollTop ?? 0;
+    const focused = box?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
+    const nextBox = el("section","t3e-prefs"); nextBox.dataset.lang = curLang;
+    const overviewBlk = el("div","t3e-cat-block"); overviewBlk.dataset.cat = "overview";
+    const overviewRows = el("div","t3e-prefs-box");
+    for (const [key,en,cn,,,choices] of T3_PREF_ROWS) {
       const row = el("div","t3e-prefs-row"), label = el("div"), group = el("div","t3e-prefs-group");
-      row.dataset.cat = key === "lang" ? "backup" : "overview";
+      row.dataset.cat = "overview";
       group.setAttribute("role","group"); group.setAttribute("aria-label",t(en,cn));
       if (key === "petKind") {
-        const preview = el("span","t3e-prefs-pet"); preview.innerHTML = t3PetSvg(settings.petKind);
+        const preview = el("span","t3e-prefs-pet"); preview.dataset.kind = settings.petKind; preview.innerHTML = t3PetSvg(settings.petKind);
         preview.style.color = petColor(); label.append(preview);
       }
       label.append(doc.createTextNode(t(en,cn)));
-      if (hintEn) label.append(el("small","",t(hintEn,hintCn)));
+      const targetRows = overviewRows;
       if (choices === "langSelect") {
         const sel = el("select"); sel.dataset.pref = "lang"; sel.setAttribute("aria-label",t(en,cn));
         const cur = settings.lang === "zh" ? "zh-CN" : settings.lang;
@@ -8041,14 +8181,14 @@ export function t3StartLanding(win = globalThis.window) {
           opt.value = code; opt.selected = cur === code; sel.append(opt);
         }
         sel.addEventListener("change", () => save("lang", sel.value));
-        row.append(label, sel); rows.append(row);
+        row.append(label, sel); targetRows.append(row);
         continue;
       }
       if (choices === "text") {
         const input = el("input"); input.type = "text"; input.maxLength = 24; input.value = settings[key];
         input.dataset.pref = key; input.setAttribute("aria-label",t(en,cn));
         input.addEventListener("change",() => save(key,input.value.trim()));
-        row.append(label,input); rows.append(row);
+        row.append(label,input); targetRows.append(row);
         continue;
       }
       for (const [value,a,b] of choices) {
@@ -8061,17 +8201,22 @@ export function t3StartLanding(win = globalThis.window) {
         picker.addEventListener("change",() => { settings = { ...settings, petColor:"custom" }; save("petHex",picker.value); });
         group.append(picker);
       }
-      row.append(label,group); rows.append(row);
+      row.append(label,group); targetRows.append(row);
     }
+    overviewBlk.append(el("h3","t3e-cat-head",tr("catOverview","Overview & Companions")), overviewRows);
     const reset = el("div","t3e-prefs-reset");
     reset.append(button(tr("restore","Restore defaults"),false,() => {
       settings = { ...T3_LANDING_DEFAULTS }; range = null; save("petPos",-1);
     }));
-    box.append(el("h2","",tr("prism","Prism")), toolbar, rows, reset);
-    host.append(box);
+    nextBox.append(el("h2","",tr("prism","Prism")), overviewBlk, reset);
+    if (box && box.parentElement === host) box.replaceWith(nextBox);
+    else { box?.remove(); host.append(nextBox); }
+    if (toolbarEl && toolbarEl.parentElement === host && toolbarEl.nextElementSibling !== nextBox) {
+      host.insertBefore(toolbarEl, nextBox);
+    }
     applySettingsFilter();
-    if (isSearchFocused) search.focus();
-    else if (focused) box.querySelector('[data-pref="'+focused+'"]')?.focus();
+    if (spyScroller) spyScroller.scrollTop = prevScroll;
+    if (focused) nextBox.querySelector('[data-pref="'+focused+'"]')?.focus();
   };
 
   const visible = n => { const r = n?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
@@ -8089,31 +8234,37 @@ export function t3StartLanding(win = globalThis.window) {
       const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
       const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
       const title = doc.querySelector(".t3e-nc-hero-title");
+      const heroWrap = title?.closest?.(".t3e-nc-hero");
       greet(title);
-      const hero = visible(title);
-      // Stats card: only on the empty new-chat screen, between the title and the composer.
+      let hero = visible(title);
+      // Stats card: on the empty new-chat screen, desktop & mobile, lifted cleanly above the composer.
       if (!blocked && settings.card && hero && shell) refresh();
       let showCard = !blocked && settings.card && hero && shell && stats;
       if (showCard) {
+        if (heroWrap && heroWrap.getAttribute("data-t3e-has-card") !== "1") {
+          heroWrap.setAttribute("data-t3e-has-card", "1");
+          hero = visible(title) ?? hero;
+        }
         draw();
         card.hidden = false;
-        const width = Math.min(560, shell.width);
-        // Make way for the pet only when it actually stands under the card.
-        const petBox = visible(rigHost?.querySelector(".ag-v2-mascot-actor")) ?? visible(pet), edge = shell.left + (shell.width-width)/2;
+        const width = Math.min(560, Math.min(win.innerWidth - 16, Math.max(260, shell.width, win.innerWidth < 520 ? win.innerWidth - 24 : 0)));
+        const petBox = visible(rigHost?.querySelector(".ag-v2-mascot-actor")) ?? visible(pet);
+        const edge = Math.max(8, Math.min(win.innerWidth - width - 8, shell.left + (shell.width - width) / 2));
         const under = petBox && petBox.right > edge && petBox.left < edge + width;
-        const room = stack.top - hero.bottom - 24 - (under ? 20 : 0);
-        card.style.width = width+"px";
-        card.style.left = Math.round(shell.left + (shell.width-width)/2)+"px";
+        const room = stack.top - hero.bottom - 20 - (under ? 20 : 0);
+        card.style.width = Math.round(width)+"px";
+        card.style.left = Math.round(edge)+"px";
         card.style.transform = "";
         card.removeAttribute("data-compact");
-        if (room < card.offsetHeight * 0.76) card.setAttribute("data-compact","");
-        const scale = Math.min(1, room / card.offsetHeight);
-        if (scale < 0.75) showCard = false;
+        if (room < card.offsetHeight || win.innerHeight < 680) card.setAttribute("data-compact","");
+        const scale = Math.min(1, room / Math.max(1, card.offsetHeight));
+        if (scale < 0.62) showCard = false;
         else {
           card.style.transform = scale < 1 ? "scale("+scale+")" : "";
-          card.style.top = Math.round(hero.bottom + 12 + Math.max(0,(room - card.offsetHeight*scale)/2))+"px";
+          card.style.top = Math.round(hero.bottom + 10 + Math.max(0,(room - card.offsetHeight*scale)/2))+"px";
         }
       }
+      if (!showCard) heroWrap?.removeAttribute("data-t3e-has-card");
       card.hidden = !showCard;
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
@@ -8156,13 +8307,33 @@ export function t3StartLanding(win = globalThis.window) {
   const touch = () => { lastInput = Date.now(); };
   doc.addEventListener("keydown",touch,{capture:true,passive:true});
   doc.addEventListener("pointerdown",touch,{capture:true,passive:true});
+  const refreshTrim = () => {
+    trimAt = Date.now();
+    const css = t3ThemeTrim(win,doc);
+    if (trim.textContent !== css) trim.textContent = css;
+  };
+  let trimMo = null;
+  if (typeof win.MutationObserver === "function") {
+    trimMo = new win.MutationObserver(() => {
+      trimAt = 0; refreshTrim(); win.setTimeout(refreshTrim, 120);
+    });
+    trimMo.observe(doc.documentElement, { attributes: true, attributeFilter: ["class", "data-theme-id", "style"] });
+  }
+  const onOpenAiCfg = () => {
+    prismTabActive = true;
+    scrollLockUntil = Date.now() + 800;
+    const appBtn = doc.querySelector('button[data-settings-section="/settings/appearance"]');
+    if (appBtn) { selfClickingApp = true; try { appBtn.click(); } finally { selfClickingApp = false; } }
+    win.setTimeout(() => { drawPrefs(); scrollToCat("ai"); }, 120);
+  };
+  win.addEventListener("t3e-prism-open-ai", onOpenAiCfg);
   win.addEventListener("resize",tick);
   win.addEventListener("hashchange",tick);
   win.addEventListener("storage",e => { if (e.key === T3_LANDING_KEY) { load(); drawn = ""; tick(); } });
   win.addEventListener("t3e-prism-prefs-filter",applySettingsFilter);
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("hashchange",tick); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); trimMo?.disconnect(); spyScroller?.removeEventListener("scroll", onSpyScroll); win.removeEventListener("t3e-prism-open-ai", onOpenAiCfg); win.removeEventListener("hashchange",tick); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
@@ -8181,6 +8352,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false, workshop:false, island:"off",
   uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
   thoughtTranslate:"off", annotate:false, convReorder:false, projectPartitions:false, inlineDiffEnhance:false, largeFileViewer:false,
+  auroraOrb:"off", codexFlow:false, effortMemory:false, contextMenu:false, scrollButtons:false, batterySaver:false, terminalFont:"default",
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","mono","system"],
@@ -8191,6 +8363,7 @@ const T3_EXTRA_CHOICES = {
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
   island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","mono"],
   thoughtTranslate:["off","button","auto"],
+  auroraOrb:["off","on"], terminalFont:["default","menlo","monaco","jetbrains","fira"],
 };
 const T3_THREAD_ORDER_KEY = "t3e-prism-thread-order";
 export function t3ProjectHue(name) {
@@ -8279,7 +8452,8 @@ export function t3PaletteCss(name, accent = "") {
   const out = [], p = T3_PALETTES[name];
   if (p) {
     const [bg,side,card,fg,border,primary] = p;
-    const vars = { background:bg, "app-theme-canvas":bg, sidebar:side, card, popover:card, foreground:fg,
+    const vars = { background:bg, "app-theme-canvas":bg, "app-theme-chrome":side, "app-theme-toolbar":card,
+      sidebar:side, "sidebar-border":border, card, popover:card, foreground:fg,
       "card-foreground":fg, "popover-foreground":fg, "sidebar-foreground":fg, border, input:border,
       muted:`color-mix(in srgb,${fg} 8%,${bg})`, "muted-foreground":`color-mix(in srgb,${fg} 64%,${bg})`,
       accent:`color-mix(in srgb,${primary} 16%,transparent)`, "app-theme-accent":primary, primary, ring:primary };
@@ -8307,7 +8481,9 @@ export function t3ExtraCss(s) {
   // With contained long code the header already sits above the scrolling box.
   if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
-  if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}`);
+  if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
+  if (s.codexFlow) css.push(`[data-timeline-row-kind="work"] .border,[data-timeline-row-kind="working"] .border{border-color:color-mix(in srgb,var(--border) 35%,transparent)!important;background:transparent!important}[data-timeline-row-kind="work"]{padding-top:2px!important;padding-bottom:2px!important}`);
+  if (T3_CODE_FONTS[s.terminalFont]) css.push(`.xterm,.xterm-rows,.xterm-screen{font-family:${T3_CODE_FONTS[s.terminalFont]}!important}`);
   if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .28s ease-out}@keyframes t3e-fade{from{opacity:.25}to{opacity:1}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
   if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
@@ -8316,7 +8492,7 @@ export function t3ExtraCss(s) {
   if (T3_CHAT_FONTS[s.chatFont]) css.push(`${msg},[data-chat-composer-form] [contenteditable]{font-family:${T3_CHAT_FONTS[s.chatFont]}!important}`);
   if (T3_CODE_FONTS[s.codeFont]) css.push(`:root{--font-mono:${T3_CODE_FONTS[s.codeFont]}!important}pre,code{font-family:${T3_CODE_FONTS[s.codeFont]}!important}`);
   const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
-  if (radius) css.push(`:root{--radius:${radius}!important}`);
+  if (radius) css.push(`:root{--radius:${radius}!important;--radius-sm:calc(${radius} * .6)!important;--radius-md:calc(${radius} * .85)!important;--radius-lg:${radius}!important;--radius-xl:calc(${radius} * 1.25)!important;--radius-2xl:calc(${radius} * 1.5)!important}[data-slot="composer-shell"],[data-user-message-bubble],.t3e-landing,.t3e-prefs-box,.t3e-card{border-radius:${radius}!important}`);
   const bubble = '[data-message-role="user"] [data-user-message-bubble],[data-message-role="user"] .rounded-2xl';
   if (s.bubble === "outline") css.push(`${bubble}{background:transparent!important;border:1px solid var(--border)!important}`);
   if (s.bubble === "tint") css.push(`${bubble}{background:color-mix(in srgb,var(--primary) 16%,var(--background))!important}`);
@@ -8468,6 +8644,17 @@ const T3_EXTRA_STYLE = `
 .t3e-lfv-body[data-wrap="1"] .t3e-lfv-row{white-space:pre-wrap;height:auto;min-height:20px;overflow-wrap:anywhere}
 .t3e-lfv-ln{flex:none;width:48px;text-align:right;color:var(--muted-foreground);user-select:none;opacity:.7}
 .t3e-lfv-row[data-hit="1"]{background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.t3e-aurora-orb{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.38;background:radial-gradient(48vw 36vw at 82% 18%,color-mix(in srgb,var(--primary) 38%,transparent),transparent 70%),radial-gradient(42vw 30vw at 16% 84%,color-mix(in srgb,var(--app-theme-accent,var(--primary)) 26%,transparent),transparent 72%);animation:t3e-orb 16s ease-in-out infinite alternate}
+@keyframes t3e-orb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2%,2%,0) scale(1.06)}}
+.t3e-aurora-orb[data-paused="1"]{animation-play-state:paused}
+.t3e-ctx-menu{position:fixed;z-index:2147482900;min-width:168px;display:flex;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--card,var(--popover,var(--background))) 96%,transparent);color:var(--card-foreground,var(--foreground));backdrop-filter:blur(12px);box-shadow:0 12px 36px #0004}
+.t3e-ctx-menu[hidden]{display:none}
+.t3e-ctx-menu button{font:inherit;font-size:12.5px;text-align:left;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
+.t3e-ctx-menu button:hover{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.t3e-scroll-btns{position:fixed;right:18px;bottom:118px;z-index:7;display:flex;flex-direction:column;gap:6px}
+.t3e-scroll-btns[hidden]{display:none}
+.t3e-scroll-btns button{width:30px;height:30px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--card,var(--popover,var(--background))) 90%,transparent);color:var(--foreground);cursor:pointer;backdrop-filter:blur(8px)}
+.t3e-thought-cfg{margin-left:8px;font:inherit;font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer}
 `;
 
 const T3_EXTRA_ROWS = [
@@ -8511,6 +8698,13 @@ const T3_EXTRA_ROWS = [
   ["codeFont","Code font","代码字体","Uses the font if it is installed","需本机已安装该字体",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"]]],
   ["corners","Corners","圆角","","",[["default","Theme","主题"],["sharp","Sharp","直角"],["soft","Soft","柔和"],["round","Round","圆润"]]],
   ["bubble","Your messages","我的气泡","","",[["default","Theme","主题"],["outline","Outline","描边"],["tint","Tint","淡彩"],["plain","Plain","无框"]]],
+  ["auroraOrb","Aurora orb","极光氛围球","","",[["off","Off","关"],["on","On","开"]]],
+  ["codexFlow","Borderless step flow","无边框步骤流","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["effortMemory","Effort memory","思考强度记忆","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["contextMenu","Prism context menu","Prism 右键菜单","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["scrollButtons","Quick scroll buttons","上下快跳按钮","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["batterySaver","Battery saver","省电模式","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["terminalFont","Terminal font","终端字体","","",[["default","Default","默认"],["menlo","Menlo","Menlo"],["monaco","Monaco","Monaco"],["jetbrains","JetBrains","JetBrains"],["fira","Fira","Fira"]]],
 ];
 
 // Wallpaper Engine projects are data only. No filesystem paths, scripts, web
@@ -8767,13 +8961,15 @@ export function t3StartExtras(win = globalThis.window) {
   const tr = (key, fb) => t3Tr(curLang(), key, fb);
   const EXTRA_CAT = {
     island:"wall", uiFont:"visual", foldCode:"code", codeHeader:"code", stickyCode:"code", ligatures:"code",
-    quietDiff:"code", inlineDiffEnhance:"code", largeFileViewer:"code",
+    quietDiff:"code", inlineDiffEnhance:"code", largeFileViewer:"code", terminalFont:"code",
     aiTranslate:"ai", aiEnhance:"ai", aiSuggest:"ai", thoughtTranslate:"ai",
     modelKeys:"work", dock:"work", turnKeys:"work", outline:"work", sideStage:"work",
     annotate:"work", convReorder:"work", projectPartitions:"work", sidebarCompact:"work", drafts:"work",
+    codexFlow:"work", effortMemory:"work", contextMenu:"work", scrollButtons:"work",
     rim:"visual", ripple:"visual", snow:"visual", streamFade:"visual", motion:"visual", fontSize:"visual",
     scrollSmooth:"visual", middleScroll:"visual", strictFocus:"visual", chime:"visual",
     glow:"visual", caret:"visual", quote:"visual", chatFont:"visual", codeFont:"visual", corners:"visual", bubble:"visual",
+    auroraOrb:"visual", batterySaver:"backup",
   };
   const t = (en,cn) => zh() ? cn : en;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -8782,8 +8978,25 @@ export function t3StartExtras(win = globalThis.window) {
   // A real element, so a theme's own body pseudo elements are never replaced.
   const wall = el("div","t3e-wall"); wall.setAttribute("aria-hidden","true"); doc.body.append(wall);
   const apply = () => { const css = t3ExtraCss(s); if (custom.textContent !== css) custom.textContent = css; };
+  const switchHostMode = wantLight => {
+    const mode = wantLight ? "light" : "dark";
+    try { win.localStorage.setItem("t3code:theme-appearance-mode", mode); } catch {}
+    doc.documentElement.classList.toggle("dark", !wantLight);
+    doc.documentElement.classList.toggle("light", wantLight);
+    const area = doc.querySelector('[data-workspace-area="settings"]');
+    if (area) {
+      const rx = wantLight ? /^(light|浅色|淺色|ライト|라이트)$/i : /^(dark|深色|深色|ダーク|다크)$/i;
+      const btn = [...area.querySelectorAll("button")].find(b => !b.closest(".t3e-prefs") && rx.test((b.innerText || "").trim()));
+      btn?.click();
+    }
+  };
   const save = (key,value) => {
     s = { ...s, [key]:value };
+    if (key === "palette" && value !== "theme") {
+      const wantLight = T3_LIGHT_PALETTES.includes(value);
+      const isDark = doc.documentElement.classList.contains("dark");
+      if (wantLight === isDark) switchHostMode(wantLight);
+    }
     let stored = true;
     try { win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(s)); } catch { stored = false; }
     apply(); tick();
@@ -8963,7 +9176,7 @@ export function t3StartExtras(win = globalThis.window) {
   const onMove = e => { if (!rim.hidden) { const r = rim.getBoundingClientRect(); rim.style.setProperty("--x",(e.clientX-r.left)+"px"); rim.style.setProperty("--y",(e.clientY-r.top)+"px"); } };
   const still = () => s.motion === "off" || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const onRipple = e => {
-    if (!s.ripple || still() || !doc.querySelector(".t3e-nc-hero") || e.target.closest?.("button,a,input,textarea,[contenteditable],[role=dialog]")) return;
+    if (!s.ripple || still() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role=dialog],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu")) return;
     const dot = el("span","t3e-ripple"); dot.style.left = e.clientX+"px"; dot.style.top = e.clientY+"px";
     doc.body.append(dot); win.setTimeout(() => dot.remove(),750);
   };
@@ -9042,7 +9255,9 @@ export function t3StartExtras(win = globalThis.window) {
   const drawOutline = blocked => {
     const nodes = s.outline && !blocked ? [...doc.querySelectorAll('[data-message-role="user"]')] : [];
     const items = nodes.map(n => (n.querySelector("[data-user-message-bubble]") ?? n).innerText.trim().replace(/\s+/g," ").slice(0,40));
-    outline.hidden = items.length < 2 || win.innerWidth < 1200;
+    outline.hidden = items.length < 1 || win.innerWidth < 860;
+    const mm = doc.querySelector('[data-testid="timeline-minimap"]')?.getBoundingClientRect();
+    outline.style.right = mm && mm.width > 0 ? Math.round(win.innerWidth - mm.left + 10) + "px" : "12px";
     const sig = items.join("|");
     if (sig === outlineSig) return;
     outlineSig = sig;
@@ -9126,7 +9341,8 @@ export function t3StartExtras(win = globalThis.window) {
   let mx=0,my=0;
   const parallax=e=>{mx=e.clientX/win.innerWidth-.5; my=e.clientY/win.innerHeight-.5;};
   const renderDecor=()=>{
-    const active=!doc.hidden && !still() && doc.hasFocus();
+    const idleSaver=s.batterySaver && Date.now()-lastActivityAt>20000;
+    const active=!doc.hidden && !still() && doc.hasFocus() && !idleSaver;
     const time=still()?0:win.performance.now()/1000;
     if (island && !island.hidden) {
       const dark=doc.documentElement.classList.contains("dark"), work=island.dataset.work==="1";
@@ -9303,7 +9519,15 @@ export function t3StartExtras(win = globalThis.window) {
   const dock = el("aside","t3e-dock"); dock.hidden = true; doc.body.append(dock);
   const dockTab = el("button","t3e-dock-tab","Prism"); dockTab.type = "button"; dockTab.hidden = true; doc.body.append(dockTab);
   const dockBody = el("div","t3e-dock-body");
-  const go = path => { dock.hidden = true; win.history.pushState({},"",path); win.dispatchEvent(new win.PopStateEvent("popstate")); };
+  const go = path => {
+    dock.hidden = true;
+    if (win.location.protocol === "t3code:" || (win.location.hash || "").startsWith("#/")) {
+      win.location.hash = "#" + path;
+      return;
+    }
+    win.history.pushState({},"",path);
+    win.dispatchEvent(new win.PopStateEvent("popstate"));
+  };
   const toggleDock = open => {
     const had = dock.contains(doc.activeElement);
     if (dock.hidden && (open ?? true)) cameFrom = doc.activeElement;
@@ -9358,7 +9582,18 @@ export function t3StartExtras(win = globalThis.window) {
       doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr").forEach(n => n.remove());
       return;
     }
-    const nodes = [...doc.querySelectorAll(".rounded-md.border.bg-muted\\/15.italic")];
+    const candSet = new Set([
+      ...doc.querySelectorAll(".rounded-md.border.bg-muted\\/15.italic"),
+      ...doc.querySelectorAll('[data-timeline-row-kind="reasoning"]'),
+    ]);
+    for (const row of doc.querySelectorAll('[data-timeline-row-kind="work"],[data-timeline-row-kind="working"]')) {
+      const hdr = row.querySelector("button,summary");
+      if (hdr && /^(thought|thinking|思考|worked for)/i.test((hdr.textContent || "").trim())) {
+        const body = row.querySelector(".whitespace-pre-wrap, .italic, p");
+        if (body && (body.innerText || "").trim().length >= 18) candSet.add(body);
+      }
+    }
+    const nodes = [...candSet];
     for (const box of nodes) {
       const text = (box.innerText || "").trim();
       if (text.length < 18) continue;
@@ -9367,7 +9602,10 @@ export function t3StartExtras(win = globalThis.window) {
         if (!aiReady()) {
           let trEl = box.parentElement?.querySelector(":scope > .t3e-thought-tr");
           if (!trEl) { trEl = el("div","t3e-thought-tr"); box.after(trEl); }
-          trEl.textContent = t("Configure Model address and Model name under Settings → Prism → AI Helpers.","请先在 设置 → Prism → AI 辅助 里填写模型地址和模型名。");
+          const goAi = el("button","t3e-thought-cfg",t("Configure AI →","去配置 AI →"));
+          goAi.type = "button";
+          goAi.addEventListener("click", () => win.dispatchEvent(new win.Event("t3e-prism-open-ai")));
+          trEl.replaceChildren(doc.createTextNode(t("AI endpoint not configured","尚未配置 AI 接口")), goAi);
           return;
         }
         const key = (zh() ? "zh:" : "en:") + text.slice(0, 6000);
@@ -9554,17 +9792,45 @@ export function t3StartExtras(win = globalThis.window) {
   const readOrder = () => { try { const v = JSON.parse(win.localStorage.getItem(T3_THREAD_ORDER_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const saveOrder = arr => { try { win.localStorage.setItem(T3_THREAD_ORDER_KEY, JSON.stringify(arr.slice(0, 600))); } catch {} };
   let draggedThreadId = "";
+  const NO_PROJ_RE = /^(No project|无项目|無專案|プロジェクトなし|프로젝트 없음)$/i;
   const syncSidebarExtras = () => {
-    const items = [...doc.querySelectorAll('[data-thread-item]')];
     const order = s.convReorder ? readOrder() : [];
     const orderMap = new Map(order.map((id, i) => [id, i]));
+    const parents = new Set([...doc.querySelectorAll("[data-thread-item]")].map(li => li.parentElement).filter(Boolean));
+    for (const ul of parents) {
+      const children = [...ul.children];
+      // Assign non-thread items their fixed DOM slot order so thread reordering never crosses dividers/headers.
+      let run = [], runStart = 0;
+      const flushRun = () => {
+        if (!run.length) return;
+        const ranked = [...run].sort((a, b) => {
+          const ia = orderMap.get(a.getAttribute("data-thread-item") || "") ?? 1e6;
+          const ib = orderMap.get(b.getAttribute("data-thread-item") || "") ?? 1e6;
+          return ia - ib;
+        });
+        ranked.forEach((li, idx) => {
+          if (s.convReorder) li.style.order = String(runStart + idx);
+          else if (li.style.order) li.style.order = "";
+        });
+        run = [];
+      };
+      children.forEach((ch, idx) => {
+        if (ch.hasAttribute?.("data-thread-item")) {
+          if (!run.length) runStart = idx;
+          run.push(ch);
+        } else {
+          flushRun();
+          if (s.convReorder) ch.style.order = String(idx);
+          else if (ch.style.order) ch.style.order = "";
+        }
+      });
+      flushRun();
+    }
     let lastProj = "";
-    for (const li of items) {
+    for (const li of doc.querySelectorAll("[data-thread-item]")) {
       const id = li.getAttribute("data-thread-item") || "";
       if (s.convReorder) {
         li.draggable = true;
-        if (orderMap.has(id)) li.style.order = String(orderMap.get(id) + 1);
-        else li.style.order = "10000";
         if (!li.dataset.t3eDragBound) {
           li.dataset.t3eDragBound = "1";
           li.addEventListener("dragstart", ev => { draggedThreadId = id; li.style.opacity = "0.5"; ev.dataTransfer?.setData("text/plain", id); });
@@ -9592,13 +9858,12 @@ export function t3StartExtras(win = globalThis.window) {
         }
       } else {
         if (li.draggable && li.dataset.t3eDragBound) li.draggable = false;
-        if (li.style.order) li.style.order = "";
       }
       if (s.projectPartitions) {
         const rawText = (li.querySelector('[data-sidebar-row], [role="button"], button')?.getAttribute("aria-label") || "");
         const parts = rawText.split(",").map(x => x.trim()).filter(Boolean);
         const proj = parts.length >= 2 ? parts[parts.length - 1] : "";
-        if (proj && proj !== "No project") {
+        if (proj && !NO_PROJ_RE.test(proj)) {
           li.style.setProperty("--t3e-proj-h", String(t3ProjectHue(proj)));
           li.setAttribute("data-t3e-proj-h", "1");
           if (proj !== lastProj) li.setAttribute("data-t3e-proj-break", proj);
@@ -9687,11 +9952,12 @@ export function t3StartExtras(win = globalThis.window) {
       doc.querySelectorAll("[data-t3e-diff-compact]").forEach(n => n.removeAttribute("data-t3e-diff-compact"));
     } else {
       const seen = new Set();
-      for (const line of doc.querySelectorAll("[data-diff-line-type],[data-line-type]")) {
+      for (const line of doc.querySelectorAll("[data-diff-line-type],[data-line-type],[data-diff-file-key]")) {
         const box = line.closest("pre,table,.chat-markdown-codeblock,[data-slot='diff'],.rounded-md") || line.parentElement?.parentElement;
         if (!box || seen.has(box) || box.previousElementSibling?.classList?.contains("t3e-diff-bar")) continue;
         seen.add(box);
         const types = [...box.querySelectorAll("[data-diff-line-type],[data-line-type]")].map(x => x.getAttribute("data-diff-line-type") || x.getAttribute("data-line-type"));
+        if (!types.length && !box.querySelector?.("[data-diff-file-key]") && !line.hasAttribute?.("data-diff-file-key")) continue;
         const { add, del } = t3ComputeDiffStats(types);
         const bar = el("div","t3e-diff-bar");
         const addEl = el("span","t3e-diff-add",`+${add}`), delEl = el("span","t3e-diff-del",`-${del}`);
@@ -9723,7 +9989,8 @@ export function t3StartExtras(win = globalThis.window) {
     }
   };
 
-  const themeStore = own => {
+  const SHORTCUTS = { annotate:"Alt+S", modelKeys:"Alt+M", dock:"Alt+P", turnKeys:"Alt+↑/↓" };
+  const themeStore = wrap => {
     const box = el("div","t3e-store");
     for (const [en,cn,themes] of T3_THEME_STORE) {
       box.append(el("h3","",t(en,cn)));
@@ -9738,31 +10005,71 @@ export function t3StartExtras(win = globalThis.window) {
       }
       box.append(list);
     }
-    own.append(el("h2","",tr("themeStore","Theme store")),el("p","",t("Light themes apply in light mode, dark themes in dark mode. Theme decorations stay.","浅色主题在浅色模式生效，深色主题在深色模式生效，主题装饰保留。")),box);
+    wrap.append(el("h2","",tr("themeStore","Theme store")), box);
   };
-
+  const syncExtraValues = own => {
+    for (const [key,,,, , choices] of T3_EXTRA_ROWS) {
+      for (const [value] of choices) {
+        const btn = own.querySelector(`button[data-pref="${key}:${value}"]`);
+        if (btn) btn.setAttribute("aria-pressed", String(s[key] === value));
+      }
+    }
+    for (const btn of own.querySelectorAll('.t3e-store-grid button[data-pref^="palette:"]')) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.pref === "palette:" + s.palette));
+    }
+    const accentIn = own.querySelector('input[data-pref="accent"]');
+    if (accentIn && doc.activeElement !== accentIn) accentIn.value = s.accent || "#669df6";
+    const accentTheme = own.querySelector('button[data-pref="accent:theme"]');
+    if (accentTheme) accentTheme.setAttribute("aria-pressed", String(!s.accent));
+    const wsBtn = own.querySelector('button[data-pref="workshop:import"]');
+    if (wsBtn) wsBtn.setAttribute("aria-pressed", String(s.workshop));
+    const status = own.querySelector(".t3e-scene-status");
+    if (status) { status.textContent = s.workshop && sceneInfo ? sceneInfo : ""; status.hidden = !(s.workshop && sceneInfo); }
+    const dimRow = own.querySelector('[data-pref-row="wallDim"]');
+    if (dimRow) dimRow.hidden = !(s.wallpaper || s.wallVideo || s.workshop);
+    const dimIn = own.querySelector('input[data-pref="wallDim"]');
+    if (dimIn && doc.activeElement !== dimIn) dimIn.value = String(s.wallDim);
+    for (const k of ["aiUrl","aiModel","aiKey"]) {
+      const inp = own.querySelector(`input[data-pref="${k}"]`);
+      if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
+    }
+    const area = own.querySelector('textarea[data-pref="css"]');
+    if (area && doc.activeElement !== area && area.value !== s.css) area.value = s.css;
+  };
   const drawPrefs = () => {
     const prism = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
     const inPage = [...doc.querySelectorAll(".t3e-prefs-extra")].find(n => n.parentElement !== dockBody);
     if (!prism) inPage?.remove(); else drawSection(own => prism.after(own),inPage,prism);
-    // Redrawing must not throw the drawer back to the top.
-    if (!dock.hidden) { const at = dockBody.scrollTop; drawSection(own => { dockBody.replaceChildren(own); dockBody.scrollTop = at; },dockBody.firstElementChild); }
+    if (!dock.hidden) drawSection(own => dockBody.replaceChildren(own),dockBody.firstElementChild);
   };
   const drawSection = (mount,own,after) => {
-    const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },curLang(),sceneInfo]);
-    if (own && (!after || own.previousElementSibling === after) && own.dataset.sig === signature) return;
-    if (own && own.contains(doc.activeElement) && /^(TEXTAREA|INPUT)$/.test(doc.activeElement.tagName)) return;
+    const langNow = curLang();
+    if (own && (!after || own.previousElementSibling === after) && own.dataset.lang === langNow) {
+      syncExtraValues(own);
+      return;
+    }
     const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
-    own?.remove();
-    // A sibling section, so the main block can redraw without dropping this one.
-    own = el("section","t3e-prefs t3e-prefs-extra"); own.dataset.sig = signature;
-    const rows = el("div","t3e-prefs-box");
-    const row = (en,cn,hintEn,hintCn) => {
-      const r = el("div","t3e-prefs-row"), label = el("div"); label.append(doc.createTextNode(t(en,cn)));
-      if (hintEn) label.append(el("small","",t(hintEn,hintCn)));
-      r.append(label); rows.append(r); return r;
+    const nextOwn = el("section","t3e-prefs t3e-prefs-extra"); nextOwn.dataset.lang = langNow;
+    const catBoxes = new Map();
+    const catOrder = [
+      ["theme","catTheme","Theme Store"],
+      ["visual","catVisual","Visual & Motion"],
+      ["wall","catWall","Wallpaper & Stage"],
+      ["work","catWork","Workspace & Sidebar"],
+      ["code","catCode","Code & Diff"],
+      ["ai","catAi","AI Helpers"],
+      ["backup","catBackup","Language & Backup"],
+    ];
+    for (const [cid] of catOrder) catBoxes.set(cid, el("div","t3e-prefs-box"));
+    const row = (cid,en,cn,kbdText="") => {
+      const r = el("div","t3e-prefs-row"), label = el("div");
+      r.dataset.cat = cid;
+      label.append(doc.createTextNode(t(en,cn)));
+      if (kbdText) label.append(el("kbd","t3e-kbd",kbdText));
+      r.append(label); catBoxes.get(cid).append(r); return r;
     };
-    for (const [key,en,cn,hintEn,hintCn,choices] of T3_EXTRA_ROWS) {
+    for (const [key,en,cn,,,choices] of T3_EXTRA_ROWS) {
+      const cid = EXTRA_CAT[key] || "visual";
       const group = el("div","t3e-prefs-group"); group.setAttribute("role","group"); group.setAttribute("aria-label",t(en,cn));
       for (const [value,a,b] of choices) { const c = button(t(a,b),s[key] === value,() => save(key,value)); c.dataset.pref = key+":"+value; group.append(c); }
       if (key === "convReorder") {
@@ -9771,17 +10078,17 @@ export function t3StartExtras(win = globalThis.window) {
           syncSidebarExtras();
         }));
       }
-      const rEl = row(en,cn,hintEn,hintCn);
-      rEl.dataset.cat = EXTRA_CAT[key] || "visual";
+      const rEl = row(cid,en,cn,SHORTCUTS[key] || "");
       rEl.append(group);
     }
-    const accent = row("Accent color","强调色","Overrides the theme accent","覆盖主题强调色"); accent.dataset.cat = "theme";
+    const accent = row("theme","Accent color","强调色");
     const tools = el("div","t3e-prefs-group");
-    const color = el("input"); color.type = "color"; color.value = s.accent || "#669df6"; color.setAttribute("aria-label",t("Accent color","强调色"));
+    const color = el("input"); color.type = "color"; color.value = s.accent || "#669df6"; color.dataset.pref = "accent"; color.setAttribute("aria-label",t("Accent color","强调色"));
     color.addEventListener("change",() => save("accent",color.value));
-    tools.append(color, button(t("Theme","主题"),!s.accent,() => save("accent","")));
+    const accentTheme = button(t("Theme","主题"),!s.accent,() => save("accent","")); accentTheme.dataset.pref = "accent:theme";
+    tools.append(color, accentTheme);
     accent.append(tools);
-    const wall = row("Wallpaper","壁纸","Your picture, kept on this device. Theme decorations stay.","图片只存在本机，主题装饰保留"); wall.dataset.cat = "wall";
+    const wall = row("wall","Wallpaper","壁纸");
     const controls = el("div","t3e-prefs-group");
     const file = el("input"); file.type = "file"; file.accept = "image/png,image/jpeg,image/webp,image/gif"; file.hidden = true;
     file.addEventListener("change",() => {
@@ -9791,51 +10098,55 @@ export function t3StartExtras(win = globalThis.window) {
         const valid = t3ExtraSettings(JSON.stringify({ wallpaper:reader.result })).wallpaper;
         if (s.workshop) save("workshop",false);
         if (s.wallVideo) removeVideo();
-        if (!valid || !save("wallpaper",valid)) { save("wallpaper",""); win.alert(t("That picture is too large. Use one under 2 MB.","图片太大，请用 2 MB 以内的。")); }
+        if (!valid || !save("wallpaper",valid)) { save("wallpaper",""); win.alert(t("Use a picture under 2 MB.","请用 2 MB 以内的图片。")); }
       };
       reader.readAsDataURL(picked);
     });
     controls.append(button(t("Choose…","选择…"),false,() => file.click()), button(t("Remove","移除"),false,() => save("wallpaper","")), file);
     wall.append(controls);
-    const movie = row("Video wallpaper","视频壁纸","MP4 or WebM, kept on this device, muted and looping","MP4 或 WebM，只存在本机，静音循环"); movie.dataset.cat = "wall";
+    const movie = row("wall","Video wallpaper","视频壁纸");
     const films = el("div","t3e-prefs-group");
     const pick = el("input"); pick.type = "file"; pick.accept = "video/mp4,video/webm,video/quicktime"; pick.hidden = true;
     pick.addEventListener("change",() => chooseVideo(pick.files?.[0]));
     films.append(button(t("Choose…","选择…"),false,() => pick.click()), button(t("Remove","移除"),false,removeVideo), pick);
     movie.append(films);
-    const workshop=row("Steam scene wallpaper","Steam 场景壁纸",s.workshop && sceneInfo || "Wallpaper Engine folder · Basic layers or video. Unsupported projects use their preview.",s.workshop && sceneInfo || "选择含 project.json 的本地项目。支持基础图层和视频，不支持的项目使用预览图。"); workshop.dataset.cat = "wall";
+    const workshop = row("wall","Steam scene wallpaper","Steam 场景壁纸");
+    const status = el("span","t3e-scene-status",s.workshop && sceneInfo ? sceneInfo : "");
+    status.hidden = !(s.workshop && sceneInfo);
+    workshop.firstChild.append(status);
     const scenes=el("div","t3e-prefs-group"), folder=el("input");
     folder.type="file"; folder.webkitdirectory=true; folder.multiple=true; folder.hidden=true; folder.dataset.pref="workshop";
     folder.onchange=()=>{ importScene(folder.files); folder.value=""; };
-    scenes.append(button(t("Import folder…","导入文件夹…"),s.workshop,()=>folder.click()),
+    const wsImport = button(t("Import folder…","导入文件夹…"),s.workshop,()=>folder.click()); wsImport.dataset.pref = "workshop:import";
+    scenes.append(wsImport,
       button(t("Remove","移除"),false,()=>{
         dropScene(); sceneInfo=""; save("workshop",false);
         videoStore("readwrite").then(store=>store.delete("workshop")).catch(()=>{});
       }),folder);
     workshop.append(scenes);
-    if (s.wallpaper || s.wallVideo || s.workshop) {
-      const range = el("input"); range.type = "range"; range.min = 0; range.max = 95; range.value = s.wallDim; range.dataset.pref = "wallDim";
-      range.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
-      range.addEventListener("change",() => save("wallDim",Number(range.value)));
-      const dimRow = row("Dimming","淡化"); dimRow.dataset.cat = "wall"; dimRow.append(range);
-    }
-    for (const [key,en,cn,hintEn,hintCn,type,placeholder] of [
-      ["aiUrl","Model address","模型地址","OpenAI-compatible base URL; http only for this computer","OpenAI 兼容接口地址，http 仅限本机","url","https://…/v1"],
-      ["aiModel","Model name","模型名","","","text",""],
-      ["aiKey","API key","API 密钥","Stored on this device only, never exported","只存在本机，不会导出","password",""]]) {
+    const dimRow = row("wall","Dimming","淡化"); dimRow.dataset.prefRow = "wallDim";
+    dimRow.hidden = !(s.wallpaper || s.wallVideo || s.workshop);
+    const dimRange = el("input"); dimRange.type = "range"; dimRange.min = 0; dimRange.max = 95; dimRange.value = s.wallDim; dimRange.dataset.pref = "wallDim";
+    dimRange.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
+    dimRange.addEventListener("change",() => save("wallDim",Number(dimRange.value)));
+    dimRow.append(dimRange);
+    for (const [key,en,cn,type,placeholder] of [
+      ["aiUrl","Model address","模型地址","url","https://…/v1"],
+      ["aiModel","Model name","模型名","text",""],
+      ["aiKey","API key","API 密钥","password",""]]) {
       const input = el("input","t3e-ai-input"); input.type = type; input.value = s[key]; input.placeholder = placeholder; input.autocomplete = "off"; input.dataset.pref = key; input.setAttribute("aria-label",t(en,cn));
       input.addEventListener("change",() => {
         const value = input.value.trim(), valid = t3ExtraSettings(JSON.stringify({ [key]:value }))[key];
-        if (value !== valid) { input.value = s[key]; return win.alert(t("That value was not accepted. Use https, or http on 127.0.0.1.","该值无效。请用 https，本机可用 http://127.0.0.1。")); }
+        if (value !== valid) { input.value = s[key]; return win.alert(t("Use https, or http on 127.0.0.1.","请用 https，本机可用 http://127.0.0.1。")); }
         save(key,valid);
       });
-      const aiRow = row(en,cn,hintEn,hintCn); aiRow.dataset.cat = "ai"; aiRow.append(input);
+      const aiRow = row("ai",en,cn); aiRow.append(input);
     }
-    const css = row("Custom CSS","自定义 CSS","Applied only on this device","仅在本机生效"); css.dataset.cat = "visual";
-    const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
+    const cssRow = row("visual","Custom CSS","自定义 CSS");
+    const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.dataset.pref = "css"; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
     area.addEventListener("change",() => save("css",area.value));
-    css.append(area);
-    const share = row("Settings file","设置文件","Move your Prism settings to another computer","把 Prism 设置带到另一台电脑"); share.dataset.cat = "backup";
+    cssRow.append(area);
+    const share = row("backup","Settings file","设置文件");
     const io = el("div","t3e-prefs-group");
     const load2 = el("input"); load2.type = "file"; load2.accept = "application/json"; load2.hidden = true;
     load2.addEventListener("change",async () => {
@@ -9844,7 +10155,7 @@ export function t3StartExtras(win = globalThis.window) {
         win.localStorage.setItem(T3_LANDING_KEY, JSON.stringify(t3LandingSettings(JSON.stringify(data.prism))));
         win.localStorage.setItem(T3_EXTRA_KEY, JSON.stringify(t3ExtraSettings(JSON.stringify({ ...data.extras, aiKey:s.aiKey }))));
         win.location.reload();
-      } catch { win.alert(t("That file is not a Prism settings file.","这不是 Prism 设置文件。")); }
+      } catch { win.alert(t("Invalid Prism settings file.","无效的 Prism 设置文件。")); }
     });
     io.append(button(t("Export","导出"),false,() => {
       const blob = new win.Blob([JSON.stringify({ prism:t3LandingSettings(win.localStorage.getItem(T3_LANDING_KEY)), extras:{ ...s, aiKey:"" } },null,2)],{ type:"application/json" });
@@ -9853,11 +10164,22 @@ export function t3StartExtras(win = globalThis.window) {
     }), button(t("Import","导入"),false,() => load2.click()), load2,
       button(t("Restore extras","恢复默认"),false,() => { s = { ...T3_EXTRA_DEFAULTS }; save("css",""); }));
     share.append(io);
-    themeStore(own);
-    own.append(el("h2","",tr("extras","Prism extras")), rows);
-    mount(own);
+    const themeBlk = el("div","t3e-cat-block"); themeBlk.dataset.cat = "theme";
+    themeStore(themeBlk);
+    themeBlk.append(catBoxes.get("theme"));
+    nextOwn.append(themeBlk);
+    for (const [cid, i18nKey, fb] of catOrder) {
+      if (cid === "theme") continue;
+      const boxEl = catBoxes.get(cid);
+      if (!boxEl.childElementCount) continue;
+      const blk = el("div","t3e-cat-block"); blk.dataset.cat = cid;
+      blk.append(el("h3","t3e-cat-head",tr(i18nKey,fb)), boxEl);
+      nextOwn.append(blk);
+    }
+    if (own && own.parentElement) own.replaceWith(nextOwn);
+    else mount(nextOwn);
     try { win.dispatchEvent(new win.Event("t3e-prism-prefs-filter")); } catch {}
-    if (focused) own.querySelector('[data-pref="'+focused+'"]')?.focus();
+    if (focused) nextOwn.querySelector('[data-pref="'+focused+'"]')?.focus();
   };
 
   const tick = () => {
@@ -9907,6 +10229,7 @@ export function t3StartExtras(win = globalThis.window) {
       try { syncThoughts(); } catch {}
       try { syncSidebarExtras(); } catch {}
       try { syncCodeAndDiffTools(); } catch {}
+      try { syncParityExtras(blocked); } catch {}
       toggleControllers();
       keepDraft();
       drawOutline(blocked);
@@ -9915,13 +10238,75 @@ export function t3StartExtras(win = globalThis.window) {
     } catch { try { dropGlow(); dropCaret(); } catch {} }
   };
 
+  // ---- Obsidian Prism parity modules (all default off, crash-isolated) ----
+  const EFFORT_MEM_KEY = "t3e-prism-effort-mem";
+  let lastActivityAt = Date.now();
+  const noteActivity = () => { lastActivityAt = Date.now(); };
+  doc.addEventListener("pointerdown", noteActivity, { capture:true, passive:true });
+  doc.addEventListener("keydown", noteActivity, { capture:true, passive:true });
+  const orb = el("div","t3e-aurora-orb"); orb.setAttribute("aria-hidden","true"); orb.hidden = true; doc.body.append(orb);
+  const ctxMenu = el("div","t3e-ctx-menu"); ctxMenu.hidden = true; ctxMenu.setAttribute("role","menu"); doc.body.append(ctxMenu);
+  let ctxTarget = null;
+  const closeCtx = () => { ctxMenu.hidden = true; ctxTarget = null; };
+  const onCtx = e => {
+    if (!s.contextMenu || e.shiftKey) return;
+    const msg = e.target.closest?.("[data-message-role]");
+    if (!msg) return;
+    e.preventDefault();
+    ctxTarget = msg;
+    const txt = (msg.innerText || "").trim();
+    const sc = doc.querySelector(".messages-timeline-scroll");
+    ctxMenu.replaceChildren(
+      button(t("Quote selection","引用"), false, () => {
+        const q = t3QuoteText(win.getSelection?.()?.toString() || txt.slice(0, 600));
+        const ed = editorEl(); if (ed && q) insertText(ed, q); closeCtx();
+      }),
+      button(t("Copy message","复制消息"), false, () => { win.navigator.clipboard?.writeText(txt).catch(() => {}); closeCtx(); }),
+      button(t("Scroll to top","回到顶部"), false, () => { sc?.scrollTo({ top:0, behavior:"smooth" }); closeCtx(); }),
+      button(t("Scroll to bottom","跳到底部"), false, () => { if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); closeCtx(); })
+    );
+    ctxMenu.style.left = Math.round(Math.min(win.innerWidth - 180, Math.max(8, e.clientX))) + "px";
+    ctxMenu.style.top = Math.round(Math.min(win.innerHeight - 160, Math.max(8, e.clientY))) + "px";
+    ctxMenu.hidden = false;
+  };
+  doc.addEventListener("contextmenu", onCtx, true);
+  doc.addEventListener("pointerdown", e => { if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) closeCtx(); }, true);
+  const scrollBox = el("div","t3e-scroll-btns"); scrollBox.hidden = true;
+  scrollBox.append(
+    button("↑", false, () => doc.querySelector(".messages-timeline-scroll")?.scrollTo({ top:0, behavior:"smooth" })),
+    button("↓", false, () => { const sc = doc.querySelector(".messages-timeline-scroll"); if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); })
+  );
+  doc.body.append(scrollBox);
+  const onEffortClick = e => {
+    if (!s.effortMemory) return;
+    const btn = e.target.closest?.('[data-model-picker-effort] button, button[data-effort]');
+    if (!btn) return;
+    const lbl = (btn.innerText || btn.getAttribute("data-effort") || "").trim();
+    const model = (doc.querySelector("[data-chat-provider-model-picker-label]")?.innerText || "").trim();
+    if (!model || !lbl) return;
+    try {
+      const mem = JSON.parse(win.localStorage.getItem(EFFORT_MEM_KEY) || "{}");
+      mem[model.slice(0, 80)] = lbl.slice(0, 32);
+      win.localStorage.setItem(EFFORT_MEM_KEY, JSON.stringify(mem));
+    } catch {}
+  };
+  doc.addEventListener("click", onEffortClick, true);
+  const syncParityExtras = blocked => {
+    const idleSaver = s.batterySaver && (doc.hidden || !doc.hasFocus() || Date.now() - lastActivityAt > 20000);
+    orb.hidden = !(s.auroraOrb === "on" && !blocked);
+    orb.setAttribute("data-paused", idleSaver || still() ? "1" : "0");
+    const sc = doc.querySelector(".messages-timeline-scroll");
+    scrollBox.hidden = !(s.scrollButtons && !blocked && sc && sc.scrollHeight > sc.clientHeight + 240);
+    if (s.batterySaver && idleSaver && snowCanvas) dropSnow();
+  };
+
   apply();
   const onStorage=e=>{ if (e.key === T3_EXTRA_KEY) { dropScene(); load(); apply(); tick(); } };
   win.addEventListener("storage",onStorage);
   win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); ctxMenu.remove(); scrollBox.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     scroller?.destroy?.(); focusGuard?.destroy?.();
     doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);

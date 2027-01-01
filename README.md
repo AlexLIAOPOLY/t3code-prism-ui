@@ -12,13 +12,14 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="Tests: 19 passing" />
+  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="Tests: 20 passing" />
+  <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 Official Website</b></a>
 </p>
 
 <p align="center">
@@ -30,14 +31,15 @@
 
 **Settings → Prism sidebar entry, 11 languages, full Obsidian Prism extras & real-time quota rings**
 
-Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting with live keyword search and 8 category filters across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop, localhost, LAN, Tailscale and remote origins (loopback stats stay local-only).
+Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting with live keyword search, a **sticky scroll-spy toolbar** that tracks your active category as you scroll, **zero fluff** descriptions, and **zero-flicker in-place updates** across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop (`t3code://app`), localhost, LAN, Tailscale, mobile viewports, and remote origins — the New-Chat stats card inherits native `--card` theme colors and ornaments automatically, and native context ceilings (`nativeMaxTokens`) stay locked without jumping between `512K` and `1M`.
 
-Newly ported extensions (all off by default, crash-isolated, zero React DOM mutation):
-- **Thought translation** (`off` / `button` / `auto`, uses your own configured OpenAI-compatible endpoint)
+Newly ported Obsidian Prism parity extensions (all off by default, crash-isolated, zero React DOM mutation):
+- **Thought translation** (`off` / `button` / `auto`, uses your own configured OpenAI-compatible endpoint with an inline “Configure AI →” shortcut)
 - **Screenshot & annotation studio** (`Alt+S` or composer button: paste/open image, pen, box, arrow, text, undo, insert PNG into composer, copy, download)
-- **Sidebar drag-reorder & project partitions** (persisted CSS `order` with Reset order, plus subtle project group badges via `::before`)
+- **Sidebar drag-reorder & project partitions** (contiguous-group CSS `order` with Reset order, plus localized project group badges via `::before`)
 - **Inline diff toolbar** (`+/-` summary, compact mode toggle, copy diff)
 - **Virtualized large file viewer** (for 40+ line / 3KB+ code blocks: line numbers, search with prev/next, jump-to-line, wrap, copy)
+- **Additional parity toggles**: **Aurora orb**, **Codex work-timeline flow**, **Effort memory**, **Prism context menu**, **Quick scroll buttons**, **Battery saver**, and **Terminal font**
 - **Usage page extra-pool hero rings** (renders live percentage rings on hero tiles even for daily/credit-pool providers without 5h/weekly windows)
 
 **macOS stability tip**: When configuring `launchd` watchers (`WatchPaths` / `StartInterval`) for overlay maintenance, invoke **Node >= 24** (not the Electron app binary with `ELECTRON_RUN_AS_NODE=1`), and run Python guards directly with `/usr/bin/python3` to prevent macOS Launch Constraint Violation (`SIGKILL`) crashes.

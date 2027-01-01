@@ -509,3 +509,30 @@ test("t3RoutePath supports HashRouter and BrowserRouter and language-independent
   assert.match(src, /\[data-workspace-area="settings"\]/);
   assert.match(src, /win\.addEventListener\("hashchange",tick\);/);
 });
+
+test("nativeMaxTokens locks ceiling, Obsidian Prism parity defaults off, fluff-free sticky scroll-spy settings, and theme-native stats card", async () => {
+  const fs = await import("node:fs");
+  const locked = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 442958, maxTokens: 1048576, nativeMaxTokens: 512000 } });
+  assert.equal(locked.maxTokens, 512000);
+  const overflow = ui.t3ContextBreakdownFrom({ usage: { usedTokens: 600000, maxTokens: 1048576, nativeMaxTokens: 512000 } });
+  assert.equal(overflow.maxTokens, 1048576);
+  const d = ui.t3ExtraSettings("{}");
+  assert.deepEqual(
+    [d.auroraOrb, d.codexFlow, d.effortMemory, d.contextMenu, d.scrollButtons, d.batterySaver, d.terminalFont],
+    ["off", false, false, false, false, false, "default"]
+  );
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.match(src, /data-thread-details-card/);
+  assert.match(src, /rawSeg !== "draft" \? rawSeg : "\*"/);
+  assert.match(src, /syncPrefsValues/);
+  assert.match(src, /syncExtraValues/);
+  assert.match(src, /data-t3e-prism-toolbar/);
+  assert.match(src, /const updateScrollSpy = \(\) =>/);
+  assert.match(src, /const scrollToCat = cid =>/);
+  assert.match(src, /t3e-prism-open-ai/);
+  assert.match(src, /\[data-diff-file-key\]/);
+  assert.doesNotMatch(src, /el\("small"/);
+  assert.doesNotMatch(src, /const langBlk =/);
+  assert.match(src, /--card,var\(--popover,var\(--background\)\)/);
+  assert.doesNotMatch(src, /\.t3e-landing\{[^}]*radial-gradient/);
+});

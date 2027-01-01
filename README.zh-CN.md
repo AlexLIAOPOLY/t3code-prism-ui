@@ -12,13 +12,14 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="测试：19 项通过" />
+  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="测试：20 项通过" />
+  <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方网站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+  <a href="README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 官方网站</b></a>
 </p>
 
 <p align="center">
@@ -30,14 +31,15 @@
 
 **独立设置入口“设置 → Prism”、11 种语言、Obsidian Prism 全套扩展与实时额度圆环**
 
-在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），即可通过搜索框与 8 个分类标签快速筛选全部设置，支持 **11 种语言 + 跟随应用**（简体中文、繁体中文、English、日本語、한국어、Español、Français、Deutsch、Türkçe、Tiếng Việt、Português (BR)）。支持桌面端、本机回环、局域网、Tailscale 与远程访问地址（本机统计接口仍仅限 `127.0.0.1`）。
+在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），享受**精简零废话**界面、**吸顶滚动联动导航栏**（随滑动自动高亮当前分类）与**原地更新零闪烁不回顶**体验，支持搜索框与 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与边框装饰（如雪帽），并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
 
 本次新增移植功能（全部默认关闭、异常隔离、不改写 React DOM）：
-- **思维链翻译**（关闭 / 按钮 / 自动，使用你自填的 OpenAI 兼容接口，仅内存缓存）
+- **思维链翻译**（关闭 / 按钮 / 自动，使用你自填的 OpenAI 兼容接口，未配置时提供“去配置 AI →”快捷跳转）
 - **框选截图批注**（`Alt+S` 或输入框旁按钮：粘贴/选图、画笔、框选、箭头、文字、撤销、一键插入输入框、复制、下载 PNG）
-- **侧栏对话拖动排序与项目分区**（纯 CSS `order` 持久化并支持重置排序，连续项目自动显示柔和徽章）
+- **侧栏对话拖动排序与项目分区**（同组内 CSS `order` 持久化并支持重置排序，多语言项目徽章自动显示）
 - **内联 Diff 工具栏**（`+/-` 统计、紧凑视图切换、一键复制）
 - **虚拟滚动大文件查看器**（40 行或 3KB 以上代码块可打开：行号、搜索与上下跳转、跳行、换行切换、复制）
+- **其余 Obsidian Prism 对齐开关**：**极光背景光晕**、**Codex 工作流精简**、**推理强度记忆**、**Prism 右键菜单**、**上下快跳按钮**、**省电模式**与**终端字体**
 - **用量页汇总卡片扩展**（没有 5h/周窗口的每日/积分池来源也会在顶部汇总卡片显示实时百分比圆环）
 
 **macOS 稳定性建议**：配置 `launchd` 守护任务时，请直接用 **Node >= 24** 运行监听脚本（不要用 Electron 应用二进制配合 `ELECTRON_RUN_AS_NODE=1`），Python 守护直接用 `/usr/bin/python3` 运行，避免触发 macOS Launch Constraint Violation（`SIGKILL`）崩溃弹窗。

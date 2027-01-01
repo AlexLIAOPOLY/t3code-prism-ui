@@ -244,16 +244,24 @@ class ActivityHandler(Handler):
 
     def resolve(self, args):
         env, thread = args
-        if env != (HOME / ".t3/userdata/environment-id").read_text().strip():
-            return None
-        try:
-            with readonly(HOME / ".t3/userdata/statev2.sqlite") as db:
-                db.execute("BEGIN")
-                if thread == "*stats":
+        local_env = (HOME / ".t3/userdata/environment-id").read_text().strip()
+        if thread == "*stats":
+            if env not in (local_env, "", "draft", "*"):
+                return None
+            try:
+                with readonly(HOME / ".t3/userdata/statev2.sqlite") as db:
+                    db.execute("BEGIN")
                     cached = STATS_CACHE.get("value")
                     if not cached or time.monotonic() - cached[0] > 30:
                         cached = STATS_CACHE["value"] = (time.monotonic(), landing_stats(db))
                     return cached[1]
+            except sqlite3.Error:
+                return None
+        if env != local_env:
+            return None
+        try:
+            with readonly(HOME / ".t3/userdata/statev2.sqlite") as db:
+                db.execute("BEGIN")
                 data = counts(db, thread)
                 try:
                     data.update(context_report(db, thread))

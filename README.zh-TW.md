@@ -12,13 +12,14 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="測試：19 項通過" />
+  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="測試：20 項通過" />
+  <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方網站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 官方網站</b></a>
 </p>
 
 <p align="center">
@@ -30,9 +31,9 @@
 
 **獨立設定入口「設定 → Prism」、11 種語言、完整擴充功能與即時額度圓環**
 
-在「設定」左側欄點擊 **Prism**（位於「外觀」正下方，原本「外觀」頁內亦保留），支援即時關鍵字搜尋、8 大分類篩選與 **11 種語言 + 跟隨應用**，並支援桌面端、本機、區網、Tailscale 與遠端網址（本機統計服務仍僅限 `127.0.0.1`）。
+在「設定」左側欄點擊 **Prism**（位於「外觀」正下方，原本「外觀」頁內亦保留），提供精簡無冗詞介面、**吸頂捲動聯動導覽列**與**原地更新零閃爍不回頂**體驗，支援即時關鍵字搜尋與 **11 種語言 + 跟隨應用**。相容桌面端（`t3code://app`）、本機、區網、Tailscale 與手機視口；新會話統計卡片自動繼承主題原生 `--card` 配色與邊框裝飾，並鎖定原生上下文上限避免 `512K` / `1M` 來回跳動。
 
-新增擴充（預設關閉、異常隔離、不更動 React DOM）：思維鏈翻譯（關閉/按鈕/自動）、框選截圖批注（`Alt+S`）、側欄對話拖曳排序與專案分區（CSS `order` 與 `::before` 徽章）、內聯 Diff 工具列、虛擬捲動大檔案檢視器，以及用量頁頂部卡片額外額度池圓環。macOS `launchd` 監聽請使用 **Node >= 24**，Python 守護直接執行 `/usr/bin/python3`，避免 Launch Constraint Violation 崩潰。
+新增擴充（預設關閉、異常隔離、不更動 React DOM）：思維鏈翻譯（關閉/按鈕/自動）、框選截圖批注（`Alt+S`）、側欄對話拖曳排序與專案分區（同組 CSS `order` 與多語言 `::before` 徽章）、內聯 Diff 工具列、虛擬捲動大檔案檢視器、**極光背景光暈**、**Codex 工作流精簡**、**推理強度記憶**、**Prism 右鍵選單**、**上下快跳按鈕**、**省電模式**、**終端字型**，以及用量頁頂部卡片額外額度池圓環。macOS `launchd` 監聽請使用 **Node >= 24**，Python 守護直接執行 `/usr/bin/python3`，避免 Launch Constraint Violation 崩潰。
 
 **Steam 場景桌布與 3D 像素舞台** · 設定 → Prism → 桌布與舞台
 

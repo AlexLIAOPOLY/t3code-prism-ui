@@ -12,13 +12,14 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-19%20passing-2ea44f?style=flat-square" alt="테스트: 19개 통과" />
+  <img src="https://img.shields.io/badge/tests-20%20passing-2ea44f?style=flat-square" alt="테스트: 20개 통과" />
+  <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b>
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 공식 웹사이트</b></a>
 </p>
 
 <p align="center">
@@ -30,9 +31,9 @@
 
 **전용 메뉴 "설정 → Prism", 11개 언어 지원, 확장 기능 풀세트 및 실시간 한도 링**
 
-"설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)에서 실시간 검색과 8개 카테고리 필터로 모든 설정을 관리할 수 있으며, **11개 언어 + 자동**을 지원합니다(데스크톱, 로컬, LAN, Tailscale 및 원격 접속 지원, 통계 API는 로컬 전용).
+"설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)은 불필요한 설명 문구를 제거하고 **스크롤 연동 고정 내비게이션**과 **깜빡임·맨 위 점프 없는 제자리 업데이트**를 제공하며 **11개 언어 + 자동**을 지원합니다. 데스크톱(`t3code://app`), 로컬, LAN, Tailscale 및 모바일 화면에서도 동작하며 새 채팅 통계 카드는 테마 고유의 `--card` 색상과 장식을 자동 상속하고, 네이티브 컨텍스트 상한(`nativeMaxTokens`)을 고정해 `512K` / `1M` 변동을 막습니다.
 
-신규 추가(기본 꺼짐, 오류 격리, React DOM 비변경): 사고 과정 번역(끄기/버튼/자동), 스크린샷 주석 스튜디오(`Alt+S`), 사이드바 스레드 드래그 정렬 및 프로젝트 구획(CSS `order` / `::before`), 인라인 Diff 툴바, 가상 스크롤 대용량 뷰어, 사용량 페이지 추가 풀 히어로 링. macOS `launchd` 감시 작업은 Electron 바이너리 대신 **Node >= 24**를 사용하고 Python 가드는 `/usr/bin/python3`으로 직접 실행하세요.
+신규 추가(기본 꺼짐, 오류 격리, React DOM 비변경): 사고 과정 번역(끄기/버튼/자동), 스크린샷 주석 스튜디오(`Alt+S`), 사이드바 스레드 드래그 정렬 및 프로젝트 구획, 인라인 Diff 툴바, 가상 스크롤 대용량 뷰어, **오로라 오브**, **Codex 플로우**, **추론 강도 기억**, **우클릭 메뉴**, **빠른 스크롤 버튼**, **배터리 절약**, **터미널 폰트**, 사용량 페이지 추가 풀 히어로 링. macOS `launchd` 감시 작업은 Electron 바이너리 대신 **Node >= 24**를 사용하고 Python 가드는 `/usr/bin/python3`으로 직접 실행하세요.
 
 **Steam 장면 배경화면과 3D 픽셀 무대** · 설정 → Prism → 배경화면 및 무대
 
