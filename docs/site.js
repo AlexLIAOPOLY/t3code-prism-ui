@@ -7,8 +7,8 @@
       navDocs: "安装指南",
       eyebrow: "T3 Code 0.1.18 · 开源免费 · 零侵入增强层",
       heroLine1: "T3Code Prism UI",
-      heroLine2: "让每一次思考与额度，一目了然",
-      heroSub: "类 Claude Desktop 的上下文分解条、多配额池同心环、实时输出吞吐、主题自适应新会话统计卡片与全套 Obsidian Prism 扩展 —— 为 T3 Code 打造的桌面级增强面板。",
+      heroLine2: "现在，一目了然",
+      heroSub: "类 Claude Desktop 的上下文分解条、多配额池同心环、实时输出吞吐与主题自适应新会话面板，辅以全套 Obsidian Prism 扩展。",
       ctaGithub: "查看 GitHub",
       ctaInstall: "快速安装",
       tabOverview: "总览",
@@ -283,14 +283,33 @@
   syncFloatNav();
 
   // Copy buttons for terminal cards
+  const fallbackCopy = (text) => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
+  };
   document.querySelectorAll("[data-copy-target]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const target = document.getElementById(btn.dataset.copyTarget);
       if (!target) return;
       const text = target.dataset.raw || target.textContent.trim();
       const dict = I18N[lang];
+      let copied = false;
       try {
         await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        copied = fallbackCopy(text);
+      }
+      if (copied) {
         btn.classList.add("is-copied");
         btn.textContent = dict.copied;
         showToast(dict.toastCopied);
@@ -298,7 +317,7 @@
           btn.classList.remove("is-copied");
           btn.textContent = dict.copy;
         }, 1800);
-      } catch {
+      } else {
         showToast(dict.copyFail);
       }
     });

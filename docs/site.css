@@ -313,6 +313,7 @@ button {
   line-height: 1.12;
   letter-spacing: -0.032em;
   color: #fff;
+  text-wrap: balance;
 }
 
 .hero h1 span {
@@ -325,6 +326,7 @@ button {
   font-size: clamp(15px, 1.8vw, 17px);
   line-height: 1.72;
   color: rgba(226, 234, 248, 0.72);
+  text-wrap: balance;
 }
 
 .hero-ctas {
@@ -406,6 +408,12 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.07);
   overflow-x: auto;
   max-width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.showcase-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
@@ -583,6 +591,7 @@ button {
   letter-spacing: -0.028em;
   line-height: 1.18;
   color: #fff;
+  text-wrap: balance;
 }
 
 .section-head p {
@@ -874,6 +883,7 @@ button {
   font-weight: 620;
   letter-spacing: -0.028em;
   color: #fff;
+  text-wrap: balance;
 }
 
 .bottom-cta p {
