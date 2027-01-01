@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-13%20passing-2ea44f?style=flat-square" alt="Tests: 13 passing" />
+  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="Tests: 16 passing" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
 </p>
@@ -27,6 +27,14 @@
 <p align="center"><sub>A real T3 Code session: new-chat stats card, companions on the message box and composer. <a href="docs/assets/hero-light.png">Open the light-theme capture →</a></sub></p>
 
 ---
+
+**Steam Workshop scenes and 3D pixel stage** · Settings → Appearance → Prism extras
+
+Choose **Import folder** and select a local Wallpaper Engine project containing `project.json` (typically under `steamapps/workshop/content/431960`). Prism reads MP4/WebM video or up to 12 basic image layers from loose files and `scene.pkg`, including common RGBA and BC1–BC3 TEX textures. Move the pointer for parallax on layers with depth. The panel reports the number of readable layers or **Preview only**. Native shaders, particles and web scripts do not run. Media stays in this browser’s IndexedDB. Use Remove to delete the import.
+
+Choose Small or Large for the island. Drag or use the arrow keys to turn it, then double-click to reset. Motion pauses when the window loses focus. Both features start off.
+
+![Light](docs/assets/pixel-stage-light.png) ![Dark](docs/assets/pixel-stage-dark.png)
 
 <a id="toc"></a>
 ## Table of contents

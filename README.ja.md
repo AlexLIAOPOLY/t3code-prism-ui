@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-13%20passing-2ea44f?style=flat-square" alt="テスト: 13 件成功" />
+  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="テスト: 16 件成功" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
 </p>
@@ -27,6 +27,12 @@
 <p align="center"><sub>実際の T3 Code セッション：新規チャット統計カード、メッセージボックス上のコンパニオン、コンポーザー。<a href="docs/assets/hero-light.png">ライトテーマのキャプチャを見る →</a></sub></p>
 
 ---
+
+**Steam シーン壁紙と 3D ピクセルステージ** · 設定 → 外観 → Prism 拡張
+
+`project.json` を含む Wallpaper Engine のフォルダーを選択します。動画と最大 12 枚の基本レイヤー、一部の `scene.pkg` に対応します。プレビューのみの場合は明記されます。スクリプトや独自のエフェクトは実行しません。浮島はドラッグで回転、ダブルクリックでリセットできます。両機能とも初期設定はオフです。
+
+![Light](docs/assets/pixel-stage-light.png) ![Dark](docs/assets/pixel-stage-dark.png)
 
 <a id="toc"></a>
 ## 目次

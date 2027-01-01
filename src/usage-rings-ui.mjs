@@ -3447,7 +3447,7 @@ export function createUsageRingsRuntime(host) {
     const account = resolved?.accounts?.find((a) => a.instanceId === instanceId);
     return (
       account?.limits ??
-      resolved?.accounts?.find((a) => a?.limits?.kind === "pool")?.limits ??
+      resolved?.accounts?.find((a) => a?.limits?.kind === "pool" && a?.providerInstanceId === instanceId)?.limits ??
       providers?.find((p) => p.instanceId === instanceId)?.usageLimits ??
       null
     );
@@ -7962,7 +7962,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   ripple:false, streamFade:false, scrollSmooth:false, middleScroll:false, strictFocus:false,
   drafts:false, stickyCode:false, quietDiff:false, outline:false, sideStage:false,
   motion:"full", snow:false, chime:false,
-  modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false,
+  modelKeys:"off", dock:false, turnKeys:false, codeHeader:false, wallVideo:false, workshop:false, island:"off",
   uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
 });
 const T3_EXTRA_CHOICES = {
@@ -7972,7 +7972,7 @@ const T3_EXTRA_CHOICES = {
   palette:["theme","obsidian","warm","crystal","alabaster","terracotta","porcelain","lilac","night",
     "terracottaNight","terracottaDay","jadeNight","jadeDay","violetNight","violetDay","oceanNight","oceanDay"],
   fontSize:["default","small","large","xlarge"], motion:["full","calm","off"],
-  modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","mono"],
+  island:["off","mini","large"], modelKeys:["off","flat","deep"], uiFont:["default","system","serif","rounded","mono"],
 };
 const T3_EXTRA_KEY = "t3e-prism-extras";
 const T3_CHAT_FONTS = { serif:'ui-serif,"New York",Georgia,"Songti SC",serif', rounded:'ui-rounded,"SF Pro Rounded","PingFang SC",sans-serif',
@@ -8073,7 +8073,7 @@ export function t3ExtraCss(s) {
   if (s.bubble === "plain") css.push(`${bubble}{background:transparent!important;border-color:transparent!important;box-shadow:none!important}`);
   // The picture sits above the theme's own art with adjustable transparency and
   // never takes clicks, so theme decorations stay visible around it.
-  if (s.wallpaper) css.push(`.t3e-wall{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("${s.wallpaper}") center/cover no-repeat;opacity:${(100 - s.wallDim) / 400}}`);
+  if (!s.workshop && s.wallpaper) css.push(`.t3e-wall{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("${s.wallpaper}") center/cover no-repeat;opacity:${(100 - s.wallDim) / 400}}`);
   if (s.css) css.push(s.css);
   return css.join("\n");
 }
@@ -8190,6 +8190,7 @@ const T3_EXTRA_STYLE = `
 `;
 
 const T3_EXTRA_ROWS = [
+  ["island","3D pixel stage","3D 像素舞台","Drag the island to rotate. Double-click to reset.","拖动浮岛旋转，双击复位",[["off","Off","关"],["mini","Small","小"],["large","Large","大"]]],
   ["uiFont","Interface font","界面字体","","",[["default","Default","默认"],["system","System","系统"],["serif","Serif","衬线"],["rounded","Rounded","圆体"],["mono","Mono","等宽"]]],
   ["foldCode","Fold long code","长代码折叠","Blocks over 48 lines get a fold button; nothing is cut off","超过 48 行的代码块可折叠，不会截断",[[true,"On","开"],[false,"Off","关"]]],
   ["aiTranslate","Translate selection","划词翻译","Sends the selected text to your model below","把选中的文字发给下面填写的模型",[[true,"On","开"],[false,"Off","关"]]],
@@ -8224,6 +8225,240 @@ const T3_EXTRA_ROWS = [
   ["corners","Corners","圆角","","",[["default","Theme","主题"],["sharp","Sharp","直角"],["soft","Soft","柔和"],["round","Round","圆润"]]],
   ["bubble","Your messages","我的气泡","","",[["default","Theme","主题"],["outline","Outline","描边"],["tint","Tint","淡彩"],["plain","Plain","无框"]]],
 ];
+
+// Wallpaper Engine projects are data only. No filesystem paths, scripts, web
+// pages or shader source are passed to the host. PKGV entries stay Blob slices.
+export async function t3ScenePackage(file) {
+  const data = new Uint8Array(await file.slice(0, 4194304).arrayBuffer());
+  const view = new DataView(data.buffer), decoder = new TextDecoder();
+  let offset = 0;
+  const int = () => { offset += 4; return view.getUint32(offset-4,true); };
+  const str = () => {
+    const n = int(); if (!n || n > 1024 || offset+n > data.length) throw Error("name");
+    offset += n; return decoder.decode(data.subarray(offset-n,offset)).replace(/\\/g,"/").toLowerCase();
+  };
+  if (!/^pkgv\d+$/.test(str())) throw Error("package");
+  const count = int(); if (count > 16000) throw Error("entries");
+  const entries = new Map();
+  for (let i=0;i<count;i++) {
+    const key = str(), start = int(), size = int();
+    if (key.split("/").includes("..") || entries.has(key)) throw Error("entry");
+    entries.set(key,[start,size]);
+  }
+  for (const [key,[start,size]] of entries) {
+    if (offset+start+size > file.size) throw Error("range");
+    entries.set(key,file.slice(offset+start,offset+start+size));
+  }
+  return entries;
+}
+
+function t3SceneLz4(src,size) {
+  if (size > 67108864 || !size) throw Error("size");
+  const out = new Uint8Array(size);
+  let i=0, j=0;
+  const length = n => {
+    if (n === 15) {
+      let b;
+      do { if (i >= src.length) throw Error("length"); b=src[i++]; n+=b; } while (b === 255);
+    }
+    return n;
+  };
+  while (i < src.length) {
+    const code=src[i++], literals=length(code>>4);
+    if (i+literals>src.length || j+literals>size) throw Error("literal");
+    out.set(src.subarray(i,i+literals),j); i+=literals; j+=literals;
+    if (i === src.length) break;
+    if (i+2 > src.length) throw Error("offset");
+    const back=src[i++] + 256*src[i++], n=4+length(code&15);
+    if (!back || back>j || j+n>size) throw Error("match");
+    for (let k=0;k<n;k++,j++) out[j]=out[j-back];
+  }
+  if (j !== size) throw Error("truncated");
+  return out;
+}
+
+// Decode the first mip of RGBA8 / BC1 / BC2 / BC3 textures once on import.
+export function t3SceneTexture(buffer) {
+  const v=new DataView(buffer), bytes=new Uint8Array(buffer);
+  let i=0;
+  const int=()=>{i+=4; return v.getUint32(i-4,true);};
+  const str=(max=16)=>{
+    const a=i;
+    while (i<bytes.length && bytes[i] && i-a<max) i++;
+    if (bytes[i++]!==0) throw Error("string");
+    return new TextDecoder().decode(bytes.slice(a,i-1));
+  };
+  if (str()!=="TEXV0005" || str()!=="TEXI0001") throw Error("texture");
+  const format=int(); i+=12;
+  const imageWidth=int(), imageHeight=int(); i+=4;
+  const magic=str(); if (!/^TEXB000[1-4]$/.test(magic) || !int()) throw Error("container");
+  const version=Number(magic.at(-1));
+  if (version>=3) int();
+  if (version===4 && int()) throw Error("video");
+  if (!int()) throw Error("mip");
+  if (version===4) { i+=8; str(65536); i+=4; }
+  const w=int(), h=int();
+  if (!w || !h || w>8192 || h>8192 || w*h>16777216) throw Error("dimensions");
+  const compressed=version>1 && int()===1, size=version>1 ? int() : 0, n=int();
+  if (i+n > bytes.length) throw Error("data");
+  const src=bytes.subarray(i,i+n), raw=compressed ? t3SceneLz4(src,size) : src;
+  if (raw[0]===137 && raw[1]===80 || raw[0]===255 && raw[1]===216)
+    return {blob:new Blob([raw],{type:raw[0]===137?"image/png":"image/jpeg"})};
+  const width=Math.min(w,imageWidth||w), height=Math.min(h,imageHeight||h);
+  if (format===0 && raw.length===w*h*4) return {w,h,width,height,rgba:new Uint8ClampedArray(raw)};
+  if (![4,6,7].includes(format)) throw Error("format");
+  const stride=format===7 ? 8 : 16;
+  if (raw.length!==Math.ceil(w/4)*Math.ceil(h/4)*stride) throw Error("block");
+  const rgba=new Uint8ClampedArray(w*h*4);
+  const rgb=c=>[(c>>11)*255/31,((c>>5)&63)*255/63,(c&31)*255/31];
+  let p=0;
+  for (let y=0;y<h;y+=4) for (let x=0;x<w;x+=4,p+=stride) {
+    const b=p+stride-8, a=raw[b]+256*raw[b+1], d=raw[b+2]+256*raw[b+3];
+    const l=rgb(a), r=rgb(d), three=format===7 && a<=d;
+    const colors=[l,r,l.map((c,k)=>three?(c+r[k])/2:(2*c+r[k])/3),r.map((c,k)=>(2*c+l[k])/3)];
+    const alpha=[raw[p],raw[p+1]], steps=alpha[0]>alpha[1]?7:5;
+    for(let k=1;k<steps;k++) alpha.push(((steps-k)*alpha[0]+k*alpha[1])/steps);
+    alpha.push(0,255);
+    for (let k=0;k<16;k++) {
+      const u=x+(k&3), v=y+(k>>2); if (u>=w || v>=h) continue;
+      const color=(raw[b+4+(k>>2)]>>((k&3)*2))&3, j=(v*w+u)*4;
+      rgba.set(colors[color],j);
+      const q=p+2+((k*3)>>3);
+      rgba[j+3]=format===4 ? alpha[((raw[q]+256*raw[q+1])>>((k*3)&7))&7]
+        : format===6 ? ((raw[p+(k>>1)]>>((k&1)*4))&15)*17 : three && color===3 ? 0 : 255;
+    }
+  }
+  return {w,h,width,height,rgba};
+}
+
+export async function t3ReadWorkshop(files,win) {
+  const list=Array.from(files);
+  if (!list.length || list.length>16000) throw Error("folder");
+  const map=new Map(list.map(f=>[(f.webkitRelativePath?.split("/").slice(1).join("/") || f.name).toLowerCase(),f]));
+  const path=k=>typeof k==="string"?k.replace(/\\/g,"/").replace(/^\.\//,"").toLowerCase():"";
+  const json=async key=>{
+    const f=map.get(path(key)); if (!f || f.size>4000000) return null;
+    try { return JSON.parse((await f.text()).replace(/^\uFEFF/,"")); } catch { return null; }
+  };
+  const project=await json("project.json");
+  if (!project) throw Error("project.json");
+  const title=String(project.title||"Workshop").slice(0,90);
+  const media=path(project.file);
+  if (/\.(mp4|webm|mov)$/.test(media) && map.has(media) && map.get(media).size<=80000000)
+    return {title,mode:"video",video:map.get(media)};
+  const image=async key=>{
+    key=path(key);
+    const f=map.get(key); if (!f || f.size>80000000) return null;
+    if (key.endsWith(".tex")) {
+      const tex=t3SceneTexture(await f.arrayBuffer());
+      if (tex.blob) return tex.blob;
+      const c=win.document.createElement("canvas"); c.width=tex.width; c.height=tex.height;
+      c.getContext("2d").putImageData(new win.ImageData(tex.rgba,tex.w,tex.h),0,0);
+      return new Promise(resolve=>c.toBlob(resolve,"image/png"));
+    }
+    const match=key.match(/\.(png|jpe?g|gif|webp|avif)$/);
+    return match ? f.slice(0,f.size,"image/"+match[1].replace("jpg","jpeg")) : null;
+  };
+  const layers=[];
+  try {
+    if (map.has("scene.pkg")) for (const [k,f] of await t3ScenePackage(map.get("scene.pkg"))) if (!map.has(k)) map.set(k,f);
+    const scene=await json(media||"scene.json");
+    const projection=scene?.general?.orthogonalprojection;
+    const num=(n,def)=>Number.isFinite(+n)&&+n>0&&+n<=32768 ? +n : def;
+    const w=num(projection?.width,1920), h=num(projection?.height,1080);
+    const vec=(v,d)=>{
+      const pair=String(v?.value??v??"").trim().split(/\s+/).slice(0,2).map(Number);
+      return pair.length===2 && pair.every(n=>Number.isFinite(n)&&Math.abs(n)<100000) ? pair : d;
+    };
+    let pixels=0, total=0, attempts=0;
+    for (const obj of (scene?.objects||[]).slice(0,512)) {
+      if (!obj?.image || (obj.visible?.value??obj.visible)===false) continue;
+      total++;
+      if (layers.length>=12 || attempts>=32 || pixels>24000000) continue;
+      try {
+        const model=await json(obj.image), mat=await json(model?.material);
+        const key=mat?.passes?.[0]?.textures?.[0] || obj.image;
+        const target=[key,"materials/"+key+".tex",key+".tex"].find(k=>map.has(path(k)) && !/\.json$/i.test(k));
+        if (!target) continue;
+        attempts++;
+        const blob=await image(target); if (!blob) continue;
+        const bmp=await win.createImageBitmap(blob);
+        pixels+=bmp.width*bmp.height; bmp.close();
+        const [x,y]=vec(obj.origin,[w/2,h/2]), [sx,sy]=vec(obj.size,[w,h]), [ax,ay]=vec(obj.scale,[1,1]);
+        const [depth]=vec(obj.parallaxDepth,[0,0]);
+        layers.push({blob,x:x/w,y:1-y/h,w:sx*ax/w,h:sy*ay/h,depth:Math.min(2,Math.max(-2,depth))});
+      } catch { /* A proprietary pass must not discard the other layers. */ }
+    }
+    if (layers.length) return {title,mode:"layers",w,h,layers,total};
+  } catch { /* Unsupported package: identify the project's own preview explicitly. */ }
+  const blob=await image(project.preview);
+  if (!blob) throw Error("unsupported");
+  const bmp=await win.createImageBitmap(blob), w=bmp.width,h=bmp.height; bmp.close();
+  return {title,mode:"preview",w,h,layers:[{blob,x:.5,y:.5,w:1,h:1,depth:0}]};
+}
+
+// Orthographic voxel diorama. Project actual XYZ corners, shade the three
+// camera-facing planes, then depth-test each pixel on a low-resolution grid.
+export function t3PixelIsland(ctx,angle,time,dark,working) {
+  const ca=Math.cos(angle), sa=Math.sin(angle);
+  const frame=ctx.createImageData(192,160), depth=new Float32Array(192*160).fill(-Infinity);
+  const project=([x,y,z])=>[96+7.8*(x*ca-z*sa),100+3.64*(x*sa+z*ca)-6.955*y,x*sa+z*ca+y*.52];
+  const box=(x,y,z,w,h,d,color)=>{
+    const X=x+w/2,L=x-w/2,Z=z+d/2,B=z-d/2,Y=y+h;
+    const face=(points,light)=>{
+      const [o,a,,b]=points.map(project);
+      const dx=a[0]-o[0],dy=a[1]-o[1],ex=b[0]-o[0],ey=b[1]-o[1],det=dx*ey-dy*ex;
+      if (Math.abs(det)<.001) return;
+      const ink=[16,8,0].map(k=>Math.min(255,Math.round(((color>>k)&255)*light)));
+      const left=Math.max(0,Math.floor(o[0]+Math.min(0,dx)+Math.min(0,ex)));
+      const top=Math.max(0,Math.floor(o[1]+Math.min(0,dy)+Math.min(0,ey)));
+      for(let j=top;j<Math.min(160,top+Math.abs(dy)+Math.abs(ey)+1);j++)
+        for(let i=left;i<Math.min(192,left+Math.abs(dx)+Math.abs(ex)+1);i++){
+          const x=i+.5-o[0], y=j+.5-o[1], u=(x*ey-y*ex)/det, v=(dx*y-dy*x)/det;
+          if (u<0 || v<0 || u>1 || v>1) continue;
+          const z=o[2]+u*(a[2]-o[2])+v*(b[2]-o[2]), k=j*192+i;
+          if (z<=depth[k]) continue;
+          depth[k]=z; frame.data.set(ink,k*4); frame.data[k*4+3]=255;
+        }
+    };
+    const front=ca>=0?Z:B, right=sa>=0?X:L;
+    face([[L,y,front],[X,y,front],[X,Y,front],[L,Y,front]],.88);
+    face([[right,y,B],[right,y,Z],[right,Y,Z],[right,Y,B]],.68);
+    face([[L,Y,B],[X,Y,B],[X,Y,Z],[L,Y,Z]],1.12);
+  };
+  const bob=Math.sin(time*2.4)*.24;
+  const grass=dark?0x328b81:0x87c895, leaf=dark?0x247369:0x409d77, light=dark?0xffc86c:0xff9963;
+  for(let x=-5;x<=5;x++) for(let z=-4;z<=4;z++){
+    const q=x*x+z*z*1.24; if(q>29) continue;
+    const h=1+Math.round((29-q)/10);
+    box(x,-h,z,1,h,1,(x+z)%2?0x66577c:0x796286);
+    box(x,0,z,1,.52,1,Math.abs(x+1)<1.8 && z>0?0xe2bb86:grass+((x*x+z*z)%3)*0x030604);
+  }
+  for(const [x,z,n] of [[-3,-2,4],[2.5,-2.6,3.2],[4,.6,2.2]]){
+    box(x,.5,z,.64,n,.64,0x966347);
+    for(let i=0;i<3;i++) box(x,n*.53+i*1.16,z,3-i*.8,1.4,3-i*.8,leaf+i*0x0c1210);
+    box(x,n*.53+3.7,z,.44,.5,.44,light);
+  }
+  for(const [x,z] of [[-3,1],[2,2],[1,3],[-4,0],[-2,3]]) {
+    box(x,.5,z,.2,.65,.2,leaf); box(x,1.1,z,.55,.52,.55,(x&1)?0xff9181:0xffdc80);
+  }
+  const y=1.05+bob;
+  box(0,y,0,2.2,1.6,1.5,0x74bcdb);
+  box(0,y+1.53,0,3.5,2.45,2.36,0xfff0d1);
+  box(0,y+1.95,1.19,2.8,1.54,.2,0x302e54);
+  for(const i of [-1,1]){
+    box(i*.65,y+2.44,1.34,.34,time%5>4.8?.12:.65,.2,working?0xffc14c:0x80ffda);
+    box(i*1.44,y+.55+Math.sin(time*3+i)*.3,0,.64,1,.85,0xffc776);
+    box(i*.66,y-.48,0,.68,.52,1.02,0x37486a);
+  }
+  box(0,y+3.94,0,.23,1,.23,0x9570b3);
+  box(0,y+4.9,0,.7,.65,.7,working?0xff7864:light);
+  ctx.putImageData(frame,0,0);
+  for(let i=0;i<12;i++){
+    ctx.fillStyle=(i%2?dark?"#ffe193":"#e99539":dark?"#9cf6f0":"#459db0");
+    ctx.fillRect(Math.round(96+Math.cos(i*8+time*.4)*52),Math.round(73+18*Math.sin(i+time)-i%4*6),2,2);
+  }
+}
 
 export function t3StartExtras(win = globalThis.window) {
   const doc = win?.document;
@@ -8531,6 +8766,135 @@ export function t3StartExtras(win = globalThis.window) {
     } catch {}
   };
 
+  let island=null, scene=null, sceneKey=0, sceneInfo="", angle=.55, drag=null, lastPaint="", motionTimer=0;
+  const dropScene=()=>{
+    sceneKey++;
+    scene?.node?.pause?.(); scene?.node?.remove();
+    if (scene?.url) win.URL.revokeObjectURL(scene.url);
+    scene?.images?.forEach(b=>b.close());
+    scene=null;
+  };
+  const describeScene=data=>data.title+" · "+(data.mode==="preview" ? t("Preview only","仅预览图") :
+    data.mode==="video" ? t("Video","视频") : t("Basic layers ","基础图层 ")+data.layers.length+"/"+data.total);
+  const openScene=async()=>{
+    const id=++sceneKey;
+    scene={};
+    const data=await request((await videoStore("readonly")).get("workshop"));
+    if (id!==sceneKey) return;
+    if (!data) { sceneInfo=t("Choose a project folder","请选择项目文件夹"); return; }
+    sceneInfo=describeScene(data);
+    const movie=data.mode==="video";
+    const node=el(movie?"video":"canvas","t3e-wall-video t3e-workshop");
+    node.setAttribute("aria-hidden","true"); node.dataset.mode=data.mode;
+    if (movie) {
+      node.muted=true; node.loop=true; node.playsInline=true;
+      scene.url=win.URL.createObjectURL(data.video); node.src=scene.url;
+      node.onerror=()=>{ if(id===sceneKey) sceneInfo=t("Unsupported video","视频格式不支持"); };
+    } else {
+      scene.images=[];
+      for(const layer of data.layers){
+        const bitmap=await win.createImageBitmap(layer.blob);
+        if(id!==sceneKey){ bitmap.close(); return; }
+        scene.images.push(bitmap);
+      }
+    }
+    Object.assign(scene,{node,data}); node.style.opacity=String((100-s.wallDim)/400); doc.body.append(node);
+  };
+  const importScene=async files=>{
+    if (!files?.length) return;
+    try {
+      const data=await t3ReadWorkshop(files,win);
+      const store=await videoStore("readwrite");
+      await new Promise((resolve,reject)=>{
+        store.transaction.oncomplete=()=>{ store.transaction.db.close(); resolve(); };
+        store.transaction.onabort=()=>reject(Error("storage"));
+        store.put(data,"workshop");
+      });
+      dropScene(); sceneInfo=describeScene(data);
+      if (s.wallVideo) save("wallVideo",false);
+      save("wallpaper",""); save("workshop",true);
+    } catch { win.alert(t("Choose a Workshop project folder with project.json and readable layers, video or preview. Check free space.","请选择含 project.json 和可读取图层、视频或预览图的创意工坊项目文件夹，并检查本机空间。")); }
+  };
+  let mx=0,my=0;
+  const parallax=e=>{mx=e.clientX/win.innerWidth-.5; my=e.clientY/win.innerHeight-.5;};
+  const renderDecor=()=>{
+    const active=!doc.hidden && !still() && doc.hasFocus();
+    const time=still()?0:win.performance.now()/1000;
+    if (island && !island.hidden) {
+      const dark=doc.documentElement.classList.contains("dark"), work=island.dataset.work==="1";
+      const key=[dark,work,angle,active?Math.floor(time*12):"hold"].join();
+      if (key!==lastPaint) {
+        t3PixelIsland(island.getContext("2d"),angle+Math.sin(time*.45)*.16,time,dark,work);
+        lastPaint=key;
+      }
+    }
+    if (!scene?.node) return;
+    const {node,data,images}=scene;
+    const opacity=String((100-s.wallDim)/400);
+    if (node.style.opacity!==opacity) node.style.opacity=opacity;
+    if (data.mode==="video") {
+      if (!active && !node.paused) node.pause();
+      else if(active && node.paused && !node.error) node.play().catch(()=>{});
+      return;
+    }
+    const w=Math.min(1600,win.innerWidth), h=Math.max(1,Math.round(w*win.innerHeight/win.innerWidth));
+    const dx=active?mx:0, dy=active?my:0;
+    const key=[w,h,dx,dy].join();
+    if(scene.last===key) return;
+    scene.last=key;
+    node.width=w; node.height=h;
+    const ctx=node.getContext("2d"), scale=Math.max(w/data.w,h/data.h), W=data.w*scale,H=data.h*scale;
+    data.layers.forEach((l,i)=>{
+      ctx.save(); ctx.translate(w/2+(l.x-.5+dx*l.depth*.035)*W,h/2+(l.y-.5+dy*l.depth*.035)*H);
+      ctx.scale(Math.sign(l.w),Math.sign(l.h));
+      const a=Math.abs(l.w)*W,b=Math.abs(l.h)*H;
+      ctx.drawImage(images[i],-a/2,-b/2,a,b); ctx.restore();
+    });
+  };
+  const stopDecor=()=>{
+    win.clearInterval(motionTimer); motionTimer=0;
+    doc.removeEventListener("pointermove",parallax);
+    island?.remove(); island=null; lastPaint=""; drag=null; dropScene();
+  };
+  const syncDecor=(blocked,working)=>{
+    if (!s.workshop && s.island==="off") { if(motionTimer || island || scene) stopDecor(); return; }
+    if (s.workshop && !scene) openScene().catch(()=>{ sceneInfo=t("Please reimport","请重新导入"); });
+    if (!s.workshop && scene) dropScene();
+    if (s.island==="off") { island?.remove(); island=null; lastPaint=""; }
+    else {
+      if (!island) {
+        island=el("canvas","t3e-pixel-island"); island.width=192; island.height=160;
+        island.title=t("Drag to rotate · Double-click to reset","拖动旋转 · 双击复位");
+        island.setAttribute("aria-label",island.title); island.tabIndex=0;
+        island.style.cssText="position:fixed;z-index:6;image-rendering:pixelated;touch-action:none;cursor:grab;filter:drop-shadow(0 6px 5px #17375429)";
+        island.onpointerdown=e=>{drag=[e.clientX,angle]; island.setPointerCapture(e.pointerId);};
+        island.onpointermove=e=>{if(drag) angle=drag[1]+(e.clientX-drag[0])*.022;};
+        island.onlostpointercapture=()=>{drag=null;};
+        island.ondblclick=()=>{angle=.55;};
+        island.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); e.stopPropagation(); angle+=e.key==="ArrowRight" ? .24 : -.24; }};
+        doc.body.append(island);
+      }
+      const size=s.island==="mini"?126:192;
+      island.style.width=size+"px"; island.style.height="auto"; island.dataset.work=working?"1":"0";
+      const box=doc.querySelector('[data-slot="composer-shell"]')?.getBoundingClientRect();
+      const space=box && win.innerWidth-box.right>size*.87+16;
+      island.style.right="6px"; island.style.bottom=space?"14px":Math.round((box?.height||90)+64)+"px";
+      island.style.clipPath="inset(9% 10% 6% 10%)";
+      island.hidden=blocked || win.innerWidth<500 || win.innerHeight<430 || !dock.hidden;
+    }
+    const animate=!doc.hidden && doc.hasFocus() && !still() && ((island&&!island.hidden)||scene?.data?.mode==="layers");
+    const delay=s.motion==="calm"?160:84;
+    if (motionTimer && (!animate || syncDecor.delay!==delay)) {
+      win.clearInterval(motionTimer); motionTimer=0; doc.removeEventListener("pointermove",parallax);
+    }
+    if (animate && !motionTimer) {
+      syncDecor.delay=delay;
+      doc.addEventListener("pointermove",parallax,{passive:true});
+      motionTimer=win.setInterval(()=>{try { renderDecor(); } catch { stopDecor(); }},delay);
+    }
+    renderDecor();
+  };
+
   // Video wallpaper: the file stays in this browser's IndexedDB, never uploaded.
   const videoStore = mode => new Promise((resolve,reject) => {
     const open = win.indexedDB.open("t3e-prism",1);
@@ -8542,12 +8906,12 @@ export function t3StartExtras(win = globalThis.window) {
   let video = null, videoUrl = "", videoLoading = false;
   const dropVideo = () => { video?.remove(); video = null; if (videoUrl) win.URL.revokeObjectURL(videoUrl); videoUrl = ""; };
   const syncVideo = () => {
-    if (!s.wallVideo) { if (video) dropVideo(); return; }
+    if (s.workshop || !s.wallVideo) { if (video) dropVideo(); return; }
     if (!video) {
       if (videoLoading) return;
       videoLoading = true;
       videoStore("readonly").then(store => request(store.get("video"))).then(blob => {
-        if (!blob || !s.wallVideo || video) return;
+        if (!blob || s.workshop || !s.wallVideo || video) return;
         videoUrl = win.URL.createObjectURL(blob);
         video = el("video","t3e-wall-video"); video.muted = true; video.loop = true; video.playsInline = true; video.src = videoUrl;
         video.setAttribute("aria-hidden","true"); doc.body.append(video);
@@ -8563,6 +8927,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (file.size > 80_000_000) return win.alert(t("Use a video under 80 MB.","请用 80 MB 以内的视频。"));
     try { await request((await videoStore("readwrite")).put(file,"video")); }
     catch { return win.alert(t("The video could not be saved on this device.","视频无法保存到本机。")); }
+    if (s.workshop) save("workshop",false);
     dropVideo(); save("wallpaper",""); save("wallVideo",true);
   };
   const removeVideo = () => { save("wallVideo",false); dropVideo(); videoStore("readwrite").then(store => store.delete("video")).catch(() => {}); };
@@ -8702,7 +9067,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (!dock.hidden) { const at = dockBody.scrollTop; drawSection(own => { dockBody.replaceChildren(own); dockBody.scrollTop = at; },dockBody.firstElementChild); }
   };
   const drawSection = (mount,own,after) => {
-    const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },zh()]);
+    const signature = JSON.stringify([{ ...s, wallpaper:Boolean(s.wallpaper), css:"" },zh(),sceneInfo]);
     if (own && (!after || own.previousElementSibling === after) && own.dataset.sig === signature) return;
     if (own && own.contains(doc.activeElement) && /^(TEXTAREA|INPUT)$/.test(doc.activeElement.tagName)) return;
     const focused = own?.contains(doc.activeElement) ? doc.activeElement.dataset.pref : null;
@@ -8734,6 +9099,7 @@ export function t3StartExtras(win = globalThis.window) {
       const reader = new win.FileReader();
       reader.onload = () => {
         const valid = t3ExtraSettings(JSON.stringify({ wallpaper:reader.result })).wallpaper;
+        if (s.workshop) save("workshop",false);
         if (s.wallVideo) removeVideo();
         if (!valid || !save("wallpaper",valid)) { save("wallpaper",""); win.alert(t("That picture is too large. Use one under 2 MB.","图片太大，请用 2 MB 以内的。")); }
       };
@@ -8747,7 +9113,17 @@ export function t3StartExtras(win = globalThis.window) {
     pick.addEventListener("change",() => chooseVideo(pick.files?.[0]));
     films.append(button(t("Choose…","选择…"),false,() => pick.click()), button(t("Remove","移除"),false,removeVideo), pick);
     movie.append(films);
-    if (s.wallpaper || s.wallVideo) {
+    const workshop=row("Steam scene wallpaper","Steam 场景壁纸",s.workshop && sceneInfo || "Wallpaper Engine folder · Basic layers or video. Unsupported projects use their preview.",s.workshop && sceneInfo || "选择含 project.json 的本地项目。支持基础图层和视频，不支持的项目使用预览图。");
+    const scenes=el("div","t3e-prefs-group"), folder=el("input");
+    folder.type="file"; folder.webkitdirectory=true; folder.multiple=true; folder.hidden=true; folder.dataset.pref="workshop";
+    folder.onchange=()=>{ importScene(folder.files); folder.value=""; };
+    scenes.append(button(t("Import folder…","导入文件夹…"),s.workshop,()=>folder.click()),
+      button(t("Remove","移除"),false,()=>{
+        dropScene(); sceneInfo=""; save("workshop",false);
+        videoStore("readwrite").then(store=>store.delete("workshop")).catch(()=>{});
+      }),folder);
+    workshop.append(scenes);
+    if (s.wallpaper || s.wallVideo || s.workshop) {
       const range = el("input"); range.type = "range"; range.min = 0; range.max = 95; range.value = s.wallDim; range.dataset.pref = "wallDim";
       range.setAttribute("aria-label",t("Wallpaper dimming","壁纸淡化"));
       range.addEventListener("change",() => save("wallDim",Number(range.value)));
@@ -8807,6 +9183,7 @@ export function t3StartExtras(win = globalThis.window) {
       rim.hidden = !(s.rim && !blocked && rect?.width);
       if (!rim.hidden) Object.assign(rim.style,{ left:(rect.left-1)+"px", top:(rect.top-1)+"px", width:(rect.width+2)+"px", height:(rect.height+2)+"px" });
       if (s.snow && !doc.hidden && !still()) showSnow(); else if (!s.snow && snowCanvas) dropSnow();
+      try { syncDecor(blocked,working); } catch { stopDecor(); }
       try { syncVideo(); } catch { dropVideo(); }
       try {
         foldCode();
@@ -8837,10 +9214,11 @@ export function t3StartExtras(win = globalThis.window) {
   };
 
   apply();
-  win.addEventListener("storage",e => { if (e.key === T3_EXTRA_KEY) { load(); apply(); tick(); } });
+  const onStorage=e=>{ if (e.key === T3_EXTRA_KEY) { dropScene(); load(); apply(); tick(); } };
+  win.addEventListener("storage",onStorage);
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     scroller?.destroy?.(); focusGuard?.destroy?.();
     doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);
     doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };

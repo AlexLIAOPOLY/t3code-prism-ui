@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-13%20passing-2ea44f?style=flat-square" alt="測試：13 項通過" />
+  <img src="https://img.shields.io/badge/tests-16%20passing-2ea44f?style=flat-square" alt="測試：16 項通過" />
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
 </p>
@@ -27,6 +27,12 @@
 <p align="center"><sub>真實 T3 Code 會話截圖：新會話統計卡片、輸入框上方的夥伴與訊息框。<a href="docs/assets/hero-light.png">查看淺色主題截圖 →</a></sub></p>
 
 ---
+
+**Steam 場景桌布與 3D 像素舞台** · 設定 → 外觀 → Prism 擴充功能
+
+匯入含 `project.json` 的 Wallpaper Engine 資料夾。支援影片、最多 12 個基本圖層及部分 `scene.pkg`。無法讀取圖層時會標明僅顯示預覽圖。不執行指令碼或原生特效。拖曳浮島即可旋轉，按兩下復位。兩項預設關閉。
+
+![Light](docs/assets/pixel-stage-light.png) ![Dark](docs/assets/pixel-stage-dark.png)
 
 <a id="toc"></a>
 ## 目錄

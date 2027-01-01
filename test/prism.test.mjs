@@ -408,3 +408,38 @@ test("activity is scoped, deduplicated and excludes bodies and retired work", ()
   assert.doesNotMatch(JSON.stringify(b.groups),/private body|CLAUDE.md|\/skills\//);
   assert.equal(ui.t3ContextBreakdownFrom({stats,usage:{modelId:"old",usedTokens:123,updatedAt:20},ringsCtx:{activeModel:"new"}}).usedTokens,null);
 });
+
+test("Workshop media stays isolated and starts disabled", async () => {
+  assert.equal(ui.t3ExtraSettings("{}").island,"off");
+  assert.equal(ui.t3ExtraSettings("{}").workshop,false);
+  assert.equal(ui.t3ExtraSettings('{"island":"large"}').island,"large");
+  assert.equal(ui.t3ExtraSettings('{"island":"unknown"}').island,"off");
+  await assert.rejects(ui.t3ReadWorkshop([{name:"project.json",text:async()=>'{"type":"web","file":"https://example.invalid"}'}],{}));
+  const file=Object.assign(new Blob(["sample"]),{name:"wall.mp4"});
+  const d=await ui.t3ReadWorkshop([{name:"project.json",text:async()=>'{"file":"wall.mp4"}'},file],{});
+  assert.equal(d.video,file);
+});
+test("PKGV boundaries and TEX BC1, compressed RGBA and invalid data", async () => {
+  const ints=(...n)=>new Uint32Array(n);
+  const make=(k,offset)=>new Blob([ints(8),"PKGV0001",ints(1,k.length),k,ints(offset,3),"abc"]);
+  const entries=await ui.t3ScenePackage(make("scene.json",0));
+  assert.equal(await entries.get("scene.json").text(),"abc");
+  await assert.rejects(ui.t3ScenePackage(make("../hidden",0)));
+  await assert.rejects(ui.t3ScenePackage(make("x",1)));
+  const mip=async (format,w,data,compressed=0)=>ui.t3SceneTexture(await new Blob([
+    "TEXV0005\0TEXI0001\0",ints(format,0,w,w,w,w,0),"TEXB0002\0",ints(1,1,w,w,compressed,4*w*w,data.length),Uint8Array.from(data)
+  ]).arrayBuffer());
+  assert.deepEqual([...(await mip(7,4,[0,248,0,0,0,0,0,0])).rgba.slice(0,4)],[255,0,0,255]);
+  assert.deepEqual([...(await mip(0,1,[64,1,2,3,255],1)).rgba],[1,2,3,255]);
+  await assert.rejects(mip(0,1,[0,0,0],1));
+  await assert.rejects(mip(0,99999,[1,2,3,4]));
+});
+test("pixel stage rotates in depth, respects palette and working state",()=>{
+  const render=(angle,dark,work)=>{
+    const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:f=>{ctx.frame=f.data},fillRect:()=>{}};
+    ui.t3PixelIsland(ctx,angle,0,dark,work);return ctx.frame;
+  };
+  const frame=render(.55,false,false);
+  assert.ok(frame.some(x=>x));
+  for(const args of [[.95,false,false],[.55,true,false],[.55,false,true]]) assert.ok(!Buffer.from(frame).equals(Buffer.from(render(...args))));
+});
