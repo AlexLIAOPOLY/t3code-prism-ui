@@ -7452,6 +7452,53 @@ export const T3_PET_SPEECH = Object.freeze({
   quiet:{ visibleMs:4500, everyMs:30000, jitterMs:15000, firstMs:2500 },
 });
 
+// What the pet says when something just happened (a poke, focus, a finished
+// turn or a changed speech rate) and the small talk in between the numbers.
+export const T3_PET_CHAT = Object.freeze({
+  poke: Object.freeze({
+    zh: Object.freeze(["嗯？我在听呢。","哎呀，好痒！","需要我陪你说说话吗？","别戳啦，我在这儿呢。","休息一下眼睛吧。","你已经很努力了。","有什么想聊的，随时说。","我只是一只桌宠，但我很会听。","来，深呼吸——吸……呼。","喝口水吧，我等你。","进度条会走完的，别急。","想吐槽就点我，我嘴严。","肩膀放松一点。","今天也辛苦啦。","要不要起身走两步？","我在这儿，哪儿也不去。"]),
+    en: Object.freeze(["Hmm? I'm listening.","Hey — that tickles!","Want to chat for a bit?","Careful, I'm right here.","Give your eyes a little break.","You're doing better than you think.","Anything on your mind? Tell me.","I'm only a desk pet, but I'm a good listener.","Deep breath in... and out.","Sip some water — I'll wait.","The progress bar will get there. No rush.","Need to vent? My lips are sealed.","Drop your shoulders a little.","You did well today.","How about a short walk?","I'm right here, not going anywhere."]),
+  }),
+  busy: Object.freeze({
+    zh: Object.freeze(["开始忙啦？我在这儿盯着呢。","专注模式，启动！","安心做事，我陪着你。","看起来是个大工程。","我安静看着，不打扰你。","一步一步来，不着急。"]),
+    en: Object.freeze(["Heads down? I'm on watch.","Focus mode: on.","Go do your thing — I'm right here.","Looks like a big one.","I'll stay quiet and cheer from here.","One step at a time."]),
+  }),
+  done: Object.freeze({
+    zh: Object.freeze(["搞定啦，辛苦啦！","完成！歇一会儿吧。","漂亮，这一段结束了。","做完啦，喝口水庆祝一下。","又是稳稳收工的一次。","好耶！接下来呢？"]),
+    en: Object.freeze(["All done — nice work!","Done! Take a moment.","Nice — that's one finished.","All wrapped up. Time for a sip of water.","Another one delivered.","Yes! What's next?"]),
+  }),
+  rate: Object.freeze({
+    often: Object.freeze({
+      zh: Object.freeze(["好呀，我多陪你聊几句。","成交，我活跃起来啦！","话多模式，启动。"]),
+      en: Object.freeze(["Sure — I'll chat more often.","You got it, I'm in a talkative mood.","Chatty mode: on."]),
+    }),
+    normal: Object.freeze({
+      zh: Object.freeze(["好，就按平时的节奏来。","适中档，刚刚好。","收到，正常陪你聊天。"]),
+      en: Object.freeze(["Back to the usual rhythm.","Normal it is — just right.","Got it, steady company."]),
+    }),
+    quiet: Object.freeze({
+      zh: Object.freeze(["好的，我安静一点，需要我就点我。","那我小声点。","安静模式，我继续陪着你。"]),
+      en: Object.freeze(["Okay, I'll keep it down. Poke me anytime.","Quiet mode — still here if you need me.","I'll whisper from now on."]),
+    }),
+  }),
+  ambient: Object.freeze({
+    zh: Object.freeze(["伸伸肩膀吧～","喝口水再继续吧。","我就在这儿陪着你～","深呼吸一下～","你做得很棒！","想聊天就点我一下～","眼睛看看远处吧。","坐久了就起来走两步。","慢慢来，比较快。","窗外的光不错，抬头看看？","记得按时吃饭。","今天的你也在进步。","有我在，别怕冷场。","一步一步，都能到。","摸摸鱼也没关系。","累了就歇一会儿，我守着。"]),
+    en: Object.freeze(["Stretch your shoulders?","Water break!","I'm right here with you.","Take a deep breath.","You're doing great.","Click me if you want to chat.","Look at something far away for a moment.","Been sitting long? Walk it off.","Slow is smooth, smooth is fast.","Nice light outside — take a peek?","Remember to eat on time.","You're making progress today.","With me here, there's no awkward silence.","Step by step, you'll get there.","A little break never hurt.","Tired? Rest a bit — I'll keep watch."]),
+  }),
+});
+
+// Pick a line that has not been said recently; reuse the pool once it runs dry.
+export function t3PetPick(pool, recent = [], rand = Math.random) {
+  const list = Array.isArray(pool) ? pool.filter(x => typeof x === "string" && x) : [];
+  if (!list.length) return "";
+  const said = new Set(Array.isArray(recent) ? recent : []);
+  const fresh = list.filter(x => !said.has(x));
+  const from = fresh.length ? fresh : list;
+  const roll = Number(rand());
+  const i = Math.min(from.length - 1, Math.max(0, Math.floor((Number.isFinite(roll) ? roll : 0) * from.length)));
+  return from[i];
+}
+
 export const T3_LANG_LIST = Object.freeze([
   ["auto","Auto","跟随应用"], ["zh-CN","简体中文","简体中文"], ["zh-TW","繁體中文","繁體中文"],
   ["en","English","English"], ["ja","日本語","日本語"], ["ko","한국어","한국어"],
@@ -7792,20 +7839,21 @@ export function t3StartLanding(win = globalThis.window) {
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
   const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
-  let nextSpeech = 0, lastActor = null, wasBusy = false, lastLine = "";
+  let nextSpeech = 0, lastActor = null, wasBusy = false, justDone = false, lastLine = "", lastTalkRate = settings.petTalkRate;
+  const spoke = [];
   const speechRate = () => T3_PET_SPEECH[settings.petTalkRate] || T3_PET_SPEECH.normal;
-  const say = (actor, now, working) => {
+  const say = (actor, now, working, why) => {
     if (!settings.petTalk) return;
     const anchor = typeof actor === "function" ? actor() : actor;
-    const lines = t3PetLines(stats,settings,zh(),new Date(now));
-    lines.push(t("Stretch your shoulders?", "伸伸肩膀吧～"), t("Water break!", "喝口水再继续吧。"),
-      t("I'm right here with you.", "我就在这儿陪着你～"), t("Take a deep breath.", "深呼吸一下～"),
-      t("You're doing great.", "你做得很棒！"), t("Click me if you want to chat.", "想聊天就点我一下～"));
+    const side = slot => zh() ? slot.zh : slot.en;
     let text;
-    if (wasBusy && !working) text = t("All done — nice work!", "搞定啦，辛苦啦！");
-    else if (working && sayIndex % 3 === 0) text = t("I'm on watch.", "我在这儿盯着呢。");
-    else text = lines[sayIndex % lines.length];
-    if (text === lastLine) text = lines[(sayIndex + 1) % lines.length];
+    if (why === "poke") text = t3PetPick(side(T3_PET_CHAT.poke), spoke);
+    else if (why === "rate") text = t3PetPick(side(T3_PET_CHAT.rate[settings.petTalkRate] || T3_PET_CHAT.rate.normal), spoke);
+    else if (why === "done") text = t3PetPick(side(T3_PET_CHAT.done), spoke);
+    else if (why === "busy") text = t3PetPick(side(T3_PET_CHAT.busy), spoke);
+    else text = t3PetPick(t3PetLines(stats,settings,zh(),new Date(now)).concat(side(T3_PET_CHAT.ambient)), spoke);
+    if (!text) return;
+    spoke.push(text); while (spoke.length > 6) spoke.shift();
     lastLine = text;
     bubble.textContent = text;
     sayIndex++;
@@ -7814,19 +7862,23 @@ export function t3StartLanding(win = globalThis.window) {
     sayUntil = now + rate.visibleMs;
     nextSpeech = now + rate.everyMs + Math.floor(Math.random()*rate.jitterMs);
   };
-  const updateSpeech = (actor, working, force) => {
+  const updateSpeech = (actor, working, force, why) => {
     const now = Date.now();
     const rate = speechRate();
     const anchor = typeof actor === "function" ? actor() : actor;
     if (!settings.petTalk || !anchor) {
       bubble.hidden = true;
-      if (!settings.petTalk) { nextSpeech = sayUntil = 0; lastActor = null; wasBusy = false; lastLine = ""; }
+      if (!settings.petTalk) { nextSpeech = sayUntil = 0; lastActor = null; wasBusy = false; justDone = false; lastLine = ""; spoke.length = 0; }
       else if (nextSpeech) nextSpeech = Math.min(nextSpeech, now + rate.firstMs);
       return;
     }
     if (!nextSpeech) nextSpeech = now + rate.firstMs;
-    if (force || now >= nextSpeech || (wasBusy !== working && now >= sayUntil + 600)) say(actor,now,working);
+    const wasWorking = wasBusy;
     wasBusy = working;
+    if (wasWorking && !working) justDone = true;
+    if (force) { say(actor,now,working,why || "poke"); justDone = false; }
+    else if (justDone && now >= sayUntil) { say(actor,now,working,"done"); justDone = false; }
+    else if (now >= nextSpeech || (!wasWorking && working && now >= sayUntil + 600)) say(actor,now,working,!wasWorking && working ? "busy" : "");
     bubble.hidden = now >= sayUntil;
     if (bubble.hidden) return;
     const target = lastActor?.isConnected ? lastActor : anchor;
@@ -7836,7 +7888,7 @@ export function t3StartLanding(win = globalThis.window) {
   };
   const poke = () => {
     lastInput = Date.now(); jumpUntil = lastInput+550;
-    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true); }
+    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true,"poke"); }
     tick();
   };
   pet.addEventListener("pointerdown",e => { drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId); });
@@ -7953,7 +8005,7 @@ export function t3StartLanding(win = globalThis.window) {
       rigHost = el("div","t3e-rig");
       rigHost.addEventListener("click", e => {
         const actor = e.target.closest?.(".ag-v2-mascot-actor");
-        if (actor && settings.petTalk) updateSpeech(actor,false,true);
+        if (actor && settings.petTalk) updateSpeech(actor,false,true,"poke");
       },true);
       doc.body.append(rigHost);
     }
@@ -8376,7 +8428,9 @@ export function t3StartLanding(win = globalThis.window) {
           const list = rigHost ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
           return list.length ? list[sayIndex % list.length] : rigHost;
         };
-        updateSpeech(pickActor,busy);
+        const rateChanged = settings.petTalkRate !== lastTalkRate;
+        lastTalkRate = settings.petTalkRate;
+        updateSpeech(pickActor,busy,rateChanged && settings.petTalk,"rate");
         return;
       }
       if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
@@ -8385,14 +8439,14 @@ export function t3StartLanding(win = globalThis.window) {
       const scale = { s:3, m:4, l:5 }[settings.petSize], w = 12*scale, h = 7*scale;
       if (pet.dataset.kind !== settings.petKind) { pet.innerHTML = t3PetSvg(settings.petKind); pet.dataset.kind = settings.petKind; }
       pet.setAttribute("aria-label",settings.petName || t("Desk pet","桌宠"));
-      pet.title = settings.petName;
+      pet.title = (settings.petName ? settings.petName + " · " : "") + t("Click to chat","点我聊天");
       pet.style.color = petColor();
       Object.assign(pet.style,{ width:w+"px", height:h+"px", left:Math.round((drag?.moved && !drag.done ? drag.pos : settings.petPos) >= 0
         ? shell.left + (drag?.moved && !drag.done ? drag.pos : settings.petPos) * (shell.width - w)
         : shell.right - w - 28)+"px", top:Math.round(stack.top - h + 1)+"px" });
       pet.toggleAttribute("data-motion",settings.petMotion);
       const now = Date.now();
-      const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
+      const working = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="Cancel" i],button[aria-label*="停止"],button[aria-label*="中断"],button[aria-label*="取消"]'));
       const state = now < jumpUntil ? "jump" : working ? "work" : now - lastInput > 120000 ? "sleep" : "idle";
       if (pet.dataset.state !== state) pet.dataset.state = state;
       if (!settings.petMotion || state === "sleep") walk = 0;
@@ -8401,7 +8455,9 @@ export function t3StartLanding(win = globalThis.window) {
       if (settings.petPos >= 0 || drag) walk = 0;
       pet.style.transition = drag ? "none" : "";
       pet.style.transform = "translateX("+walk+"px)";
-      updateSpeech(pet,working);
+      const rateChanged = settings.petTalkRate !== lastTalkRate;
+      lastTalkRate = settings.petTalkRate;
+      updateSpeech(pet,working,rateChanged && settings.petTalk,"rate");
     } catch { card.hidden = pet.hidden = bubble.hidden = true; }
   };
 

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f?style=flat-square" alt="テスト: 26 件成功" />
+  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="テスト: 27 件成功" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="公式サイト" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -158,7 +158,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 ### デスクペットと Obsidian Prism コンパニオン
 
 - **コンパニオン**は [@RMvdesi](https://github.com/RMvdesi) の [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) から vendor したもの（GPL-3.0）です：`Clawd + Cat`、`Clawd`、`Cat`、`Dragon`、`Whale`、`All four`、`Four + minis`、またはクラシックな `Simple` ピクセルペット。メッセージボックスの上に座り、待機中も応答中もアニメーションし、ドラッグでき、システムの「視差効果を減らす」設定に従います。
-- **クラシックなピクセルペット**：カニ、ネコ、イヌ、ウサギ、ペンギン、ゴースト、ロボット。色はテーマ／コーラル／ブルー／グリーン／グレー／カスタム、サイズは `S / M / L`、アニメーションの ON/OFF を選べます。メッセージボックスに沿ってドラッグでき、クリックすると話します。名前を付けたり、吹き出しの ON/OFF、話す頻度（よく話す／ふつう／静か）、表示範囲（すべてのチャット／新規チャットのみ）も設定できます。
+- **クラシックなピクセルペット**：カニ、ネコ、イヌ、ウサギ、ペンギン、ゴースト、ロボット。色はテーマ／コーラル／ブルー／グリーン／グレー／カスタム、サイズは `S / M / L`、アニメーションの ON/OFF を選べます。メッセージボックスに沿ってドラッグでき、クリックすると話します。名前を付けたり、吹き出しの ON/OFF、話す頻度（よく話す／ふつう／静か）、表示範囲（すべてのチャット／新規チャットのみ）も設定できます。クリックすると気軽に話し、ターンの開始と終了にも声をかけ、吹き出しをオフにすると頻度の行はグレーアウトします。
 - **パーソナルな仕上げ**：時間帯に応じた挨拶と自分の名前（T3 元のタイトルのまま／非表示も可）。UI 言語はアプリに追従、中文、English から選択。
 
 ### 外観設定と Prism 拡張
@@ -210,7 +210,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 
 1. まずこのリポジトリの README と install.sh を読んでください。
 2. 前提条件を確認：Node.js 18+、Python 3.9+、T3 Code デスクトップアプリ、ローカルの t3code-enhancer ソースディレクトリ（https://github.com/Barometer-2002/t3code-enhancer 、インストール済みの T3 Code と一致するリリース）。enhancer が未導入なら、その README に従って先にインストールし、その後ここへ戻ってください。
-3. このリポジトリで `node --test test/prism.test.mjs` を実行し、26 件のテストがすべて成功することを確認してください。
+3. このリポジトリで `node --test test/prism.test.mjs` を実行し、27 件のテストがすべて成功することを確認してください。
 4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。コンパニオン資産なしの軽量構成を私が明示した場合に限り `--no-companions` を付けてください。
 5. macOS ではインストーラーがループバック限定の統計サービス（127.0.0.1:18482）を LaunchAgent として登録します。それ以外の OS では `python3 server/prism_stats.py` をバックグラウンドで起動するか、自動起動に追加してください。
 6. オーバーレイを適用するには、T3 Code が完全に終了していること（トレイアイコンを含む）を確認し、enhancer ソースディレクトリで `node cli.cjs install`（既存インストールなら `node cli.cjs repair`）を実行してから T3 Code を起動し直してください。
@@ -318,7 +318,7 @@ python3 server/install_service.py --uninstall      # macOS 統計サービス La
 | Character | Crab / Cat / Dog / Bunny / Penguin / Ghost / Robot | Crab | クラシックなピクセルペット（コンパニオンが使えない場合や Simple 選択時に表示） |
 | Pet name | テキスト | 空 | |
 | Speech bubbles | On / Off | On | 吹き出しの表示 |
-| Speech frequency | Often / Normal / Quiet | Normal | 吹き出し表示中にペットが話す頻度 |
+| Speech frequency | Often / Normal / Quiet | Normal | 吹き出し表示中にペットが話す頻度。吹き出しをオフにすると無効化 |
 | Pet color | Theme / Coral / Blue / Green / Gray / Custom | Theme | Custom はカラーピッカーを開く |
 | Size | S / M / L | M | |
 | Animation | On / Off | On | システムの「視差効果を減らす」も反映される |
@@ -391,7 +391,7 @@ install.sh  ワンコマンドインストーラー
 ## 開発
 
 ```bash
-node --test test/prism.test.mjs                  # 26 件のテスト、T3 Code 不要
+node --test test/prism.test.mjs                  # 27 件のテスト、T3 Code 不要
 node scripts/install-overlay.mjs --help          # インストーラーのオプション
 ```
 

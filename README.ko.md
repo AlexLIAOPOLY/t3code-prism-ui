@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f?style=flat-square" alt="테스트: 26개 통과" />
+  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="테스트: 27개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
@@ -158,7 +158,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 ### 데스크 펫과 Obsidian Prism 컴패니언
 
 - **컴패니언**은 [@RMvdesi](https://github.com/RMvdesi)의 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)에서 vendor한 것(GPL-3.0)입니다: `Clawd + Cat`, `Clawd`, `Cat`, `Dragon`, `Whale`, `All four`, `Four + minis`, 또는 클래식 `Simple` 픽셀 펫. 메시지 박스 위에 앉아 대기 중에도 응답 중에도 애니메이션하며, 드래그할 수 있고, 시스템의 "동작 줄이기" 설정을 존중합니다.
-- **클래식 픽셀 펫**: 게, 고양이, 강아지, 토끼, 펭귄, 유령, 로봇. 색상은 테마/코럴/블루/그린/그레이/사용자 지정, 크기는 `S / M / L`, 애니메이션 켜기/끄기. 메시지 박스를 따라 드래그할 수 있고 클릭하면 말을 합니다. 이름을 붙이거나 말풍선 표시 여부, 말하는 빈도(활발함 / 보통 / 조용함), 표시 범위(모든 채팅 / 새 채팅만)를 설정할 수 있습니다.
+- **클래식 픽셀 펫**: 게, 고양이, 강아지, 토끼, 펭귄, 유령, 로봇. 색상은 테마/코럴/블루/그린/그레이/사용자 지정, 크기는 `S / M / L`, 애니메이션 켜기/끄기. 메시지 박스를 따라 드래그할 수 있고 클릭하면 말을 합니다. 이름을 붙이거나 말풍선 표시 여부, 말하는 빈도(활발함 / 보통 / 조용함), 표시 범위(모든 채팅 / 새 채팅만)를 설정할 수 있습니다. 클릭하면 대화를 걸고, 턴이 시작되고 끝날 때도 말을 걸며, 말풍선을 끄면 빈도 항목이 회색으로 비활성화됩니다.
 - **개인화 요소**: 시간대별 인사말에 내 이름 넣기(T3 원래 제목 유지 또는 숨기기도 가능), UI 언어는 앱을 따르거나 中文, English 선택.
 
 ### 모양 설정과 Prism 확장
@@ -210,7 +210,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 26개 테스트가 모두 통과하는지 확인해 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 27개 테스트가 모두 통과하는지 확인해 주세요.
 4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. 컴패니언 자산 없이 가볍게 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
@@ -318,7 +318,7 @@ python3 server/install_service.py --uninstall      # macOS 통계 서비스 Laun
 | Character | Crab / Cat / Dog / Bunny / Penguin / Ghost / Robot | Crab | 클래식 픽셀 펫(컴패니언을 쓸 수 없거나 Simple 선택 시 표시) |
 | Pet name | 텍스트 | 비어 있음 | |
 | Speech bubbles | On / Off | On | 말풍선 표시 |
-| Speech frequency | Often / Normal / Quiet | Normal | 말풍선이 켜져 있을 때 펫이 말하는 빈도 |
+| Speech frequency | Often / Normal / Quiet | Normal | 말풍선이 켜져 있을 때 펫이 말하는 빈도. 말풍선을 끄면 비활성화 |
 | Pet color | Theme / Coral / Blue / Green / Gray / Custom | Theme | Custom은 색상 선택기를 엶 |
 | Size | S / M / L | M | |
 | Animation | On / Off | On | 시스템 "동작 줄이기" 설정 시에도 꺼짐 |
@@ -391,7 +391,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 26개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 27개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 

@@ -754,3 +754,34 @@ test("desk pet speech frequency is selectable and defaults to a lively cadence",
   assert.equal(read({ petTalkRate: "often" }).petTalkRate, "often");
   assert.equal(read({ petTalkRate: "quiet" }).petTalkRate, "quiet");
 });
+
+test("desk pet chat stays fresh, bilingual and covers every moment", () => {
+  const chat = ui.T3_PET_CHAT;
+  assert.deepEqual(Object.keys(chat), ["poke", "busy", "done", "rate", "ambient"]);
+  assert.deepEqual(Object.keys(chat.rate), ["often", "normal", "quiet"]);
+  const slots = [chat.poke, chat.busy, chat.done, chat.ambient, ...Object.values(chat.rate)];
+  const seen = new Set();
+  for (const slot of slots) {
+    assert.equal(slot.zh.length, slot.en.length);
+    for (const lines of [slot.zh, slot.en]) {
+      assert.ok(lines.length >= 3);
+      for (const line of lines) {
+        assert.ok(typeof line === "string" && line.trim().length > 1);
+        assert.ok(/[A-Za-z\u4e00-\u9fff]/.test(line));
+        assert.ok(!/[「」『』]/.test(line));
+        assert.ok(!seen.has(line), "duplicate pet line: " + line);
+        seen.add(line);
+      }
+    }
+  }
+  assert.ok(chat.poke.zh.length >= 12 && chat.ambient.zh.length >= 12);
+  assert.ok(chat.done.zh.includes("搞定啦，辛苦啦！") && chat.done.en.includes("All done — nice work!"));
+  assert.ok(chat.ambient.en.some(l => /Click me/.test(l)));
+  // Never repeats a recently spoken line until that pool runs dry, then reuses it.
+  assert.equal(ui.t3PetPick(["a", "b", "c"], ["a", "b"], () => 0), "c");
+  assert.equal(ui.t3PetPick(["a", "b"], ["a", "b"], () => 0), "a");
+  assert.equal(ui.t3PetPick(["a", "b"], [], () => 0.99), "b");
+  assert.equal(ui.t3PetPick(["a"], ["a"], () => 0.9), "a");
+  assert.equal(ui.t3PetPick([], ["a"]), "");
+  assert.equal(ui.t3PetPick(null), "");
+});

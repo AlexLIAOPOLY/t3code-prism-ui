@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f?style=flat-square" alt="测试：26 项通过" />
+  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="测试：27 项通过" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方网站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -197,7 +197,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 ### 桌宠与 Obsidian Prism 伙伴
 
 - **伙伴（Companions）** 来自 [@RMvdesi](https://github.com/RMvdesi) 的 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)（GPL-3.0，vendored）：`Clawd + Cat`、`Clawd`、`Cat`、`Dragon`、`Whale`、`All four`、`Four + minis`，或经典 `Simple` 像素桌宠。它们待在消息框上，待机与回合进行中都有动画，可以拖动，并遵循系统的“减弱动态效果”偏好。
-- **经典像素桌宠**：螃蟹、猫、狗、兔子、企鹅、幽灵、机器人；颜色可选跟随主题 / 珊瑚 / 蓝 / 绿 / 灰 / 自定义，大小 `S / M / L`，动画可开关。可沿输入框拖动，点一下会说话；还能给它起名字、开关气泡，或只在所有会话 / 新会话中显示；说话频次可选活跃 / 适中 / 安静。
+- **经典像素桌宠**：螃蟹、猫、狗、兔子、企鹅、幽灵、机器人；颜色可选跟随主题 / 珊瑚 / 蓝 / 绿 / 灰 / 自定义，大小 `S / M / L`，动画可开关。可沿输入框拖动，点一下会说话；还能给它起名字、开关气泡，或只在所有会话 / 新会话中显示；说话频次可选活跃 / 适中 / 安静；点它会聊上几句，一轮开始和结束时会搭话，关闭气泡后频次选项自动置灰。
 - **个性化细节**：按时间问好并带上你的称呼（也可保留 T3 原标题或隐藏）；界面语言跟随应用、中文或 English。
 
 ### 外观设置与 Prism 扩展
@@ -249,7 +249,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 
 1. 先阅读本仓库的 README 和 install.sh。
 2. 检查前置条件：Node.js 18+、Python 3.9+、T3 Code 桌面端，以及本地已有 t3code-enhancer 源码目录（https://github.com/Barometer-2002/t3code-enhancer ，版本需与已安装的 T3 Code 匹配）。如果还没安装 enhancer，先按它的 README 装好，再回到这里继续。
-3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 26 项测试通过。
+3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 27 项测试通过。
 4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不安装伙伴资源、使用轻量模式时才加 `--no-companions`。
 5. macOS 上安装脚本会把只监听回环地址的统计服务（127.0.0.1:18482）注册为 LaunchAgent；其它系统请在后台运行 `python3 server/prism_stats.py` 或把它加入开机自启。
 6. 应用覆盖层前，先确保 T3 Code 已彻底退出（包括托盘图标），然后在 enhancer 源码目录运行 `node cli.cjs install`（已有安装则运行 `node cli.cjs repair`），再重新打开 T3 Code。
@@ -357,7 +357,7 @@ python3 server/install_service.py --uninstall      # macOS 统计服务 LaunchAg
 | 形象（Character） | 螃蟹 / 猫 / 狗 / 兔子 / 企鹅 / 幽灵 / 机器人 | 螃蟹 | 经典像素桌宠（伙伴不可用或选 Simple 时显示） |
 | 桌宠名字 | 文本 | 空 | |
 | 桌宠说话 | 开 / 关 | 开 | 是否显示气泡 |
-| 桌宠说话频次 | 活跃 / 适中 / 安静 | 适中 | 开启气泡时桌宠多久说一句 |
+| 桌宠说话频次 | 活跃 / 适中 / 安静 | 适中 | 开启气泡时桌宠多久说一句；关闭气泡时该项置灰 |
 | 桌宠颜色 | 主题 / 珊瑚 / 蓝 / 绿 / 灰 / 自定义 | 主题 | 自定义会打开取色器 |
 | 大小 | S / M / L | M | |
 | 动画 | 开 / 关 | 开 | 系统开启“减弱动态效果”时也会关闭 |
@@ -430,7 +430,7 @@ install.sh  一条命令安装脚本
 ## 开发
 
 ```bash
-node --test test/prism.test.mjs                  # 26 项测试，无需安装 T3 Code
+node --test test/prism.test.mjs                  # 27 项测试，无需安装 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 ```
 

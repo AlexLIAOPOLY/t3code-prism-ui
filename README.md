@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2ea44f?style=flat-square" alt="Tests: 26 passing" />
+  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="Tests: 27 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -201,7 +201,7 @@ A quiet card on the new-chat screen summarising this computer's T3 Code activity
 </p>
 
 - **Companions** vendored from [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) by [@RMvdesi](https://github.com/RMvdesi) (GPL-3.0): `Clawd + Cat`, `Clawd`, `Cat`, `Dragon`, `Whale`, `All four`, `Four + minis`, or the classic `Simple` pixel pet. They sit on the message box, animate while idle and while a turn is streaming, can be dragged, and respect the system *reduce motion* preference.
-- **Classic pixel pet**: crab, cat, dog, bunny, penguin, ghost or robot; choose theme/coral/blue/green/gray/custom colour, `S / M / L` size, animation on/off. Drag it along the message box and click it to hear a line; give it a name and choose whether speech bubbles are shown, or show it on every chat / new chat only. Speech frequency is selectable: Often, Normal or Quiet.
+- **Classic pixel pet**: crab, cat, dog, bunny, penguin, ghost or robot; choose theme/coral/blue/green/gray/custom colour, `S / M / L` size, animation on/off. Drag it along the message box and click it to hear a line; give it a name and choose whether speech bubbles are shown, or show it on every chat / new chat only. Speech frequency is selectable: Often, Normal or Quiet. It answers when you click it, speaks up when a turn starts or finishes, and greys out the frequency row while speech bubbles are off.
 - **Personal touches**: time-of-day greeting with your name, or original T3 title; UI language follows the app, 中文 or English.
 
 ### Appearance settings & Prism extras
@@ -265,7 +265,7 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 26 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 27 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
    `--no-companions` only if I explicitly ask for the lightweight install without companion assets.
 5. On macOS the installer registers the loopback-only stats service (127.0.0.1:18482) as a
@@ -382,7 +382,7 @@ Open **Settings → Appearance → Prism**. The first group controls the card, p
 | Character | Crab / Cat / Dog / Bunny / Penguin / Ghost / Robot | Crab | Classic pixel pet (shown when companions are unavailable or set to Simple) |
 | Pet name | text | empty | |
 | Speech bubbles | On / Off | On | |
-| Speech frequency | Often / Normal / Quiet | Normal | How often the pet speaks while bubbles are on |
+| Speech frequency | Often / Normal / Quiet | Normal | How often the pet speaks while bubbles are on; disabled while speech bubbles are off |
 | Pet color | Theme / Coral / Blue / Green / Gray / Custom | Theme | Custom colour opens a colour picker |
 | Size | S / M / L | M | |
 | Animation | On / Off | On | Also disabled when the system *reduce motion* setting is on |
@@ -471,7 +471,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 26 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 27 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 
