@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.1";
+export const T3_PRISM_VERSION = "1.0.2";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -8116,7 +8116,7 @@ export function t3StartLanding(win = globalThis.window) {
         btn.type = "button";
         btn.className = appBtn.className;
         btn.setAttribute("data-t3e-prism-nav-btn", "1");
-        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M8 1.8 14 13.2H2L8 1.8Z"/><path d="M8 1.8v11.4M5 7.5l6 0" opacity=".55"/></svg><span></span>';
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M8 2 14.2 13H1.8L8 2Z"/><path d="M8 2l1.2 7.4L1.8 13M9.2 9.4 14.2 13"/></svg><span></span>';
         btn.addEventListener("click", (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -10165,7 +10165,13 @@ export function t3StartExtras(win = globalThis.window) {
     if (ripField && ripWaves) {
       const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
       const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
-      ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), { wake:true, speedNorm:0.6, amplitudeScale:0.42, radiusScale:0.75, duration:0.18 });
+      // In a conversation the hover wave must not get in the way of reading: none over
+      // message text, and a much fainter one over the empty background.
+      const conv = !doc.querySelector(".t3e-nc-hero-title");
+      if (conv && e.target.closest?.("[data-message-role],pre,table")) return;
+      ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), conv
+        ? { wake:true, speedNorm:0.3, amplitudeScale:0.13, radiusScale:0.5, duration:0.12 }
+        : { wake:true, speedNorm:0.6, amplitudeScale:0.42, radiusScale:0.75, duration:0.18 });
       wakeGlyphRipple();
     }
   };

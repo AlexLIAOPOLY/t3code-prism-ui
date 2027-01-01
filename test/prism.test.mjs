@@ -730,7 +730,7 @@ test("site ships optical motion elements and valid script", async () => {
   const { readFileSync } = await import("node:fs");
   const { execFileSync } = await import("node:child_process");
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
-  for (const id of ["scroll-progress", "hero-prism-canvas", "theme-play", "cmp-gallery", "themes"]) {
+  for (const id of ["hero-prism-canvas", "theme-play", "cmp-gallery", "themes"]) {
     assert.ok(html.includes(`id="${id}"`), `missing site element: ${id}`);
   }
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);

@@ -850,18 +850,13 @@
     if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
 
-  // Floating capsule navbar, scroll progress bar & active section indicator
+  // Floating capsule navbar & active section indicator
   const floatNav = document.getElementById("float-nav");
-  const scrollBar = document.getElementById("scroll-progress");
   const navLinks = [...document.querySelectorAll(".float-nav-links a[href^='#']")];
   const navTargets = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const syncFloatNav = () => {
     const y = window.scrollY;
     if (floatNav) floatNav.classList.toggle("is-visible", y > 360);
-    if (scrollBar) {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      scrollBar.style.transform = `scaleX(${Math.max(0, Math.min(1, y / max)).toFixed(4)})`;
-    }
     if (navTargets.length) {
       let activeId = navTargets[0].id;
       const mark = y + Math.min(260, window.innerHeight * 0.32);
