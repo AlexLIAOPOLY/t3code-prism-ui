@@ -7682,8 +7682,8 @@ const T3_LANDING_CSS = `
 [data-t3e-prism-only="1"] > :not(.t3e-prefs){display:none!important}
 [data-t3e-prism-only="1"] .t3e-prefs{margin-top:0!important}
 [data-t3e-prism-nav="1"] button[data-active="true"]{background:var(--sidebar-row-active,color-mix(in srgb,var(--primary) 15%,transparent))!important;color:var(--sidebar-foreground,var(--foreground))!important;font-weight:600}
-[data-t3e-prism-sidebar-active="1"] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn]){background:transparent!important;font-weight:400!important;box-shadow:none!important}
-[data-t3e-prism-sidebar-active="1"] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn])::before{opacity:0!important}
+[data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn]){background:transparent!important;background-image:none!important;font-weight:400!important;box-shadow:none!important}
+[data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn])::before{opacity:0!important}
 .t3e-prefs-row[hidden]{display:none!important}
 `;
 
@@ -9049,7 +9049,12 @@ export function t3StartExtras(win = globalThis.window) {
     e.preventDefault(); e.stopPropagation();
     const big = el("img"); big.src = img.currentSrc || img.src; big.alt = img.alt; stage.replaceChildren(big); stage.hidden = false;
   };
-  const onEsc = e => { if (e.key === "Escape" && !stage.hidden) { stage.hidden = true; e.stopPropagation(); } };
+  const onEsc = e => {
+    if (e.key !== "Escape") return;
+    if (!stage.hidden) { stage.hidden = true; e.stopPropagation(); }
+    else if (!anno.hidden) { closeAnnotate(); e.preventDefault(); e.stopPropagation(); }
+    else if (!lfv.hidden) { closeLfv(); e.preventDefault(); e.stopPropagation(); }
+  };
   doc.addEventListener("click",onPick,true);
   doc.addEventListener("keydown",onEsc,true);
 
@@ -9583,7 +9588,7 @@ export function t3StartExtras(win = globalThis.window) {
         if (li.style.order) li.style.order = "";
       }
       if (s.projectPartitions) {
-        const rawText = (li.querySelector("button")?.getAttribute("aria-label") || "");
+        const rawText = (li.querySelector('[data-sidebar-row], [role="button"], button')?.getAttribute("aria-label") || "");
         const parts = rawText.split(",").map(x => x.trim()).filter(Boolean);
         const proj = parts.length >= 2 ? parts[parts.length - 1] : "";
         if (proj && proj !== "No project") {

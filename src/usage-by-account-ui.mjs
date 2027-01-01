@@ -183,7 +183,7 @@ const STYLES = `
 }
 .t3e-account-limits .t3e-limits-ring > span {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--background); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--background); font-size: 11px; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .t3e-account-limits .t3e-limits-card {
   border: 1px solid var(--border); border-radius: 16px; margin-bottom: 12px; overflow: hidden;

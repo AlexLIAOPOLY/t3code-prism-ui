@@ -494,4 +494,7 @@ test("Settings Prism nav guards synthetic Appearance click and filters store hin
   assert.match(src, /win\.addEventListener\("t3e-prism-prefs-filter",applySettingsFilter\);/);
   assert.match(src, /win\.dispatchEvent\(new win\.Event\("t3e-prism-prefs-filter"\)\);/);
   assert.match(src, /button:is\(\[aria-current="page"\],\[data-active="true"\]\):not\(\[data-t3e-prism-nav-btn\]\)::before\{opacity:0!important\}/);
+  assert.match(src, /\[data-t3e-prism-sidebar-active\] button:is\(\[aria-current="page"\],\[data-active="true"\]\):not\(\[data-t3e-prism-nav-btn\]\)\{background:transparent!important;background-image:none!important;/);
+  assert.match(src, /else if \(!anno\.hidden\) \{ closeAnnotate\(\);/);
+  assert.match(src, /else if \(!lfv\.hidden\) \{ closeLfv\(\);/);
 });
