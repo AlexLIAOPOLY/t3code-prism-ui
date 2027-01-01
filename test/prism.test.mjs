@@ -615,7 +615,7 @@ test("14 vendored real Obsidian Prism engines wired with shaderWorld, neon aura,
   assert.ok(installer.includes("t3PrismTavernAtlas"));
 });
 
-test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
+test("24 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const d = ui.t3ExtraSettings("{}");
@@ -625,10 +625,12 @@ test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   const vendorDir = new URL("../vendor/obsidian-prism", import.meta.url).pathname;
   const expectedFiles = [
     "mascot-winter-decor.js", "mascot-bond-i18n.js", "mascot-bond-core.js", "mascot-codex-ui.js",
-    "dual-mascot-rig.js", "ripple-core.js", "smooth-caret.js", "middle-autoscroll.js", "strict-input-focus.js",
-    "prism-rim-canvas.js", "motion-engine.js", "conv-aura.js", "crystal-prism-core.js",
-    "tavern-atlas-data.js", "octopath-stage-webgl.js", "master-shaders.js", "wallpaper-procedural.js",
-    "context-menu-share-card.js", "markdown-single-tilde-guard.js", "battery-power-guard.js", "wallpaper-admire.js",
+    "mascot-hop-transition.js", "dual-mascot-rig.js", "ripple-core.js", "smooth-caret.js",
+    "middle-autoscroll.js", "strict-input-focus.js", "optics-color.js", "prism-rim-canvas.js",
+    "motion-engine.js", "conv-aura.js", "crystal-prism-core.js", "tavern-atlas-data.js",
+    "octopath-stage-webgl.js", "master-shaders.js", "wallpaper-procedural.js",
+    "context-menu-i18n.js", "context-menu-share-card.js",
+    "markdown-single-tilde-guard.js", "battery-power-guard.js", "wallpaper-admire.js",
   ];
   for (const f of expectedFiles) {
     assert.ok(fs.existsSync(path.join(vendorDir, f)), `missing vendored module: ${f}`);
@@ -636,8 +638,11 @@ test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
   for (const sym of [
     "t3PrismWinterDecor", "t3PrismBondI18n", "t3PrismBondCore", "t3PrismCodexUi",
+    "t3PrismMascotHop", "t3PrismOpticsColor", "t3PrismCtxMenuI18n",
     "t3PrismTildeGuard", "t3PrismBatteryGuard", "t3PrismWpAdmire",
     "readThemeAccentRgb", "--app-theme-accent", ".t3e-tavern-wrap::after", ".t3e-keys-panel::after",
+    "--ag-prism-bg-canvas", "--ag-wp-prism-0", "ag-prism-wp-vars-updated",
+    "t3e-keys-veil", "t3e-prism-landing-sync", "t3e-thought-orig-hidden", "restoredEffortFor",
     "data-ag-wp-admire", "t3e-ink-0", "t3e-prism-open-codex",
   ]) {
     assert.ok(src.includes(sym), `missing parity/fusion marker: ${sym}`);
@@ -648,6 +653,9 @@ test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   }
   assert.ok(installer.indexOf("mascot-winter-decor.js") < installer.indexOf("dual-mascot-rig.js"));
   assert.ok(installer.indexOf("mascot-bond-core.js") < installer.indexOf("dual-mascot-rig.js"));
+  assert.ok(installer.indexOf("mascot-hop-transition.js") < installer.indexOf("dual-mascot-rig.js"));
+  assert.ok(installer.indexOf("optics-color.js") < installer.indexOf("prism-rim-canvas.js"));
+  assert.ok(installer.indexOf("context-menu-i18n.js") < installer.indexOf("context-menu-share-card.js"));
   // Runtime TDZ boot/stop smoke check for t3StartExtras
   const mkEl = (tag) => {
     const attrs = new Map();
@@ -666,13 +674,16 @@ test("21 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   };
   const head = mkEl("head"), body = mkEl("body"), de = mkEl("html");
   const doc = { head, body, documentElement: de, hidden: false, activeElement: body, hasFocus:()=>true, createElement: mkEl, createTextNode: t=>({nodeType:3,textContent:t}), querySelector:()=>null, querySelectorAll:()=>[], getElementById:()=>null, addEventListener(){}, removeEventListener(){}, createRange:()=>({setStart(){},setEnd(){}}) };
-  const ls = new Map();
+  const ls = new Map([["t3e-prism-extras", JSON.stringify({ rim: true, ripple: true, singleTildeGuard: true, batterySaver: true, effortMemory: true })]]);
   const win = { document: doc, innerWidth: 1440, innerHeight: 900, devicePixelRatio: 2, location: { protocol: "http:", pathname: "/", hash: "" }, navigator: { language: "en" },
     localStorage: { getItem:k=>ls.get(k)??null, setItem:(k,v)=>ls.set(k,String(v)), removeItem:k=>ls.delete(k) },
     setInterval:()=>1, clearInterval(){}, setTimeout:()=>1, clearTimeout(){}, requestAnimationFrame:()=>1, cancelAnimationFrame(){},
-    addEventListener(){}, removeEventListener(){}, getComputedStyle:()=>({getPropertyValue:()=>""}), matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}), Event: class { constructor(t){ this.type=t; } } };
+    addEventListener(){}, removeEventListener(){}, dispatchEvent(){}, getComputedStyle:()=>({getPropertyValue:()=>""}), matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),
+    Event: class { constructor(t){ this.type=t; } }, CustomEvent: class { constructor(t,o){ this.type=t; this.detail=o?.detail; } } };
   const handle = ui.t3StartExtras(win);
   assert.ok(handle && typeof handle.stop === "function");
   handle.tick();
+  assert.equal(de.getAttribute("data-ag-wp-tint"), "1");
   handle.stop();
+  assert.equal(de.hasAttribute("data-ag-wp-tint"), false);
 });

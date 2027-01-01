@@ -29,9 +29,9 @@
 
 ---
 
-> **출처 및 감사:** 주요 광학 효과, WebGL2 셰이더, HD-2D 3D 스타 태번 무대, 컴패니언 유대/도감, 공유 카드 스튜디오, 스프링 물리는 **[Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)**(GPL-3.0, 원본 무수정 엔진 21개 내장)을 참고·이식했으며 로컬 T3 Code 테마(`--app-theme-*` 변수 및 장식)와 자연스럽게 융합했습니다.
+> **출처 및 감사:** 주요 광학 효과, WebGL2 셰이더, HD-2D 3D 스타 태번 무대, 컴패니언 유대/도감, 공유 카드 스튜디오, 스프링 물리는 **[Obsidian Prism (`RMvdesi/obsidian-prism`)](https://github.com/RMvdesi/obsidian-prism)**(GPL-3.0, 원본 무수정 엔진 24개 내장)을 참고·이식했으며 로컬 T3 Code 테마(`--app-theme-*` 변수 및 장식)와 자연스럽게 융합했습니다.
 
-**21개 Obsidian Prism 원본 엔진 내장, 전용 메뉴 "설정 → Prism", 11개 언어 지원**
+**24개 Obsidian Prism 원본 엔진 내장, 전용 메뉴 "설정 → Prism", 11개 언어 지원**
 
 "설정" 왼쪽 사이드바의 **Prism**("모양" 바로 아래)은 불필요한 설명 문구를 제거하고 **스크롤 연동 고정 내비게이션**과 **깜빡임·맨 위 점프 없는 제자리 업데이트**를 제공하며 **11개 언어 + 자동**을 지원합니다. 데스크톱(`t3code://app`), 로컬, LAN, Tailscale 및 모바일 화면에서도 동작하며 새 채팅 통계 카드는 테마 고유의 `--card` 색상과 장식을 자동 상속하고, 네이티브 컨텍스트 상한(`nativeMaxTokens`)을 고정해 `512K` / `1M` 변동을 막습니다.
 
@@ -210,7 +210,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 21개 테스트가 모두 통과하는지 확인해 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 23개 테스트가 모두 통과하는지 확인해 주세요.
 4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. GPL-3.0 Obsidian Prism 자산을 빼고 MIT 부분만 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
@@ -390,7 +390,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 21개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 23개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 

@@ -29,9 +29,9 @@
 
 ---
 
-> **致谢与溯源：** 本项目的主要光学特效、WebGL2 着色器、HD-2D 3D 星辰酒馆、桌宠羁绊与图鉴、冬日装扮、分享卡片工坊及物理动效均**参考并直接移植自 [Obsidian Prism（黑曜棱镜 · `RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，[`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md) 直装 21 个原版未改动引擎），与本地 T3 Code 主题（`--app-theme-*` 变量与雪帽纹样）深度融合，并构建于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer) 之上。
+> **致谢与溯源：** 本项目的主要光学特效、WebGL2 着色器、HD-2D 3D 星辰酒馆、桌宠羁绊与图鉴、冬日装扮、分享卡片工坊及物理动效均**参考并直接移植自 [Obsidian Prism（黑曜棱镜 · `RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，[`vendor/obsidian-prism/`](vendor/obsidian-prism/README.md) 直装 24 个原版未改动引擎），与本地 T3 Code 主题（`--app-theme-*` 变量与雪帽纹样）深度融合，并构建于 [`t3code-enhancer`](https://github.com/Barometer-2002/t3code-enhancer) 之上。
 
-**直装 21 个原版 Obsidian Prism 引擎、独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock 与本地主题深度融合**
+**直装 24 个原版 Obsidian Prism 引擎、独立设置入口“设置 → Prism”、Apple 液态玻璃工具栏、主题原生 Dock 与本地主题深度融合**
 
 在“设置”左侧栏点击 **Prism**（位于“外观”正下方；原“外观”页内也保留入口），顶部配备 **Apple 液态玻璃单行胶囊工具栏**（`backdrop-filter: blur(28px)`）、紧凑搜索框、**吸顶滚动联动导航栏**与**原地更新零闪烁不回顶**体验，支持 **11 种语言 + 跟随应用**。全面兼容桌面端（`t3code://app`）、本机回环、局域网、Tailscale 与手机视口；新会话统计卡片自动继承当前主题原生 `--card` 配色与雪帽装饰，并锁定原生上下文上限防止 `512K` / `1M` 来回跳动。
 
@@ -70,7 +70,7 @@
   <img src="docs/assets/share-card-dark.png" alt="2x 高清分享卡片工坊弹窗" width="430" />
 </p>
 
-最新直装的 21 个原版 GPL-3.0 引擎亮点：**冬日装扮**（毛线帽、红金围巾与积雪）、**桌宠羁绊与图鉴**（4 伙伴、18 项互动条目）、**WebGL2 光影世界**（黑曜焦散、液态云母与程序化晶面）、**纯享壁纸模式**（`Alt+Shift+V`）、**2× 高清分享卡片工坊**、**单波浪号保护**（防 `~50%` 误转删除线）、**省电模式电池守卫**与 **`CSS.highlights` 五阶流式墨韵淡入**。
+最新直装的 24 个原版 GPL-3.0 引擎亮点：**OKLCH 本地主题光谱联动**（`optics-color.js` 实时推导 `--ag-wp-prism-0..3` 与 `--ag-prism-*` 弹窗配色）、**11 语言分享卡片工坊**（`context-menu-i18n.js`）、**桌宠弹性跃迁**（`mascot-hop-transition.js`）、**冬日装扮**（毛线帽、红金围巾与积雪）、**桌宠羁绊与图鉴**（4 伙伴、18 项互动条目）、**WebGL2 光影世界**（黑曜焦散、液态云母与程序化晶面）、**纯享壁纸模式**（`Alt+Shift+V`）、**单波浪号保护**（防 `~50%` 误转删除线）、**省电模式电池守卫**与 **`CSS.highlights` 五阶流式墨韵淡入**。
 
 <a id="toc"></a>
 ## 目录
@@ -247,7 +247,7 @@ Context 浮层顶部是 Claude Desktop 风格的横向分段条，下方依次�
 
 1. 先阅读本仓库的 README 和 install.sh。
 2. 检查前置条件：Node.js 18+、Python 3.9+、T3 Code 桌面端，以及本地已有 t3code-enhancer 源码目录（https://github.com/Barometer-2002/t3code-enhancer ，版本需与已安装的 T3 Code 匹配）。如果还没安装 enhancer，先按它的 README 装好，再回到这里继续。
-3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 21 项测试通过。
+3. 在本仓库运行 `node --test test/prism.test.mjs`，确认全部 23 项测试通过。
 4. 在仓库根目录运行 `./install.sh <t3code-enhancer 源码目录路径>`。只有我明确要求不要 GPL-3.0 的 Obsidian Prism 资源、只要 MIT 部分时才加 `--no-companions`。
 5. macOS 上安装脚本会把只监听回环地址的统计服务（127.0.0.1:18482）注册为 LaunchAgent；其它系统请在后台运行 `python3 server/prism_stats.py` 或把它加入开机自启。
 6. 应用覆盖层前，先确保 T3 Code 已彻底退出（包括托盘图标），然后在 enhancer 源码目录运行 `node cli.cjs install`（已有安装则运行 `node cli.cjs repair`），再重新打开 T3 Code。
@@ -427,7 +427,7 @@ install.sh  一条命令安装脚本
 ## 开发
 
 ```bash
-node --test test/prism.test.mjs                  # 21 项测试，无需安装 T3 Code
+node --test test/prism.test.mjs                  # 23 项测试，无需安装 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安装脚本选项
 ```
 

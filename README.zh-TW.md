@@ -29,9 +29,9 @@
 
 ---
 
-> **致謝與溯源：** 本專案的主要光學特效、WebGL2 著色器、HD-2D 3D 星辰酒館、桌寵羈絆與圖鑑、分享卡片工坊與物理動效均**參考並直接移植自 [Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，直裝 21 個原版未改動引擎），並與本地 T3 Code 佈景主題（`--app-theme-*` 與雪帽紋樣）深度融合。
+> **致謝與溯源：** 本專案的主要光學特效、WebGL2 著色器、HD-2D 3D 星辰酒館、桌寵羈絆與圖鑑、分享卡片工坊與物理動效均**參考並直接移植自 [Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0，直裝 24 個原版未改動引擎），並與本地 T3 Code 佈景主題（`--app-theme-*` 與雪帽紋樣）深度融合。
 
-**直裝 21 個原版 Obsidian Prism 引擎、獨立設定入口「設定 → Prism」、11 種語言與即時額度圓環**
+**直裝 24 個原版 Obsidian Prism 引擎、獨立設定入口「設定 → Prism」、11 種語言與即時額度圓環**
 
 在「設定」左側欄點擊 **Prism**（位於「外觀」正下方，原本「外觀」頁內亦保留），提供精簡無冗詞介面、**吸頂捲動聯動導覽列**與**原地更新零閃爍不回頂**體驗，支援即時關鍵字搜尋與 **11 種語言 + 跟隨應用**。相容桌面端（`t3code://app`）、本機、區網、Tailscale 與手機視口；新會話統計卡片自動繼承主題原生 `--card` 配色與邊框裝飾，並鎖定原生上下文上限避免 `512K` / `1M` 來回跳動。
 
@@ -210,7 +210,7 @@ Context 浮層頂部是 Claude Desktop 風格的橫向分段條，下方依序�
 
 1. 先閱讀本儲存庫的 README 和 install.sh。
 2. 檢查前置條件：Node.js 18+、Python 3.9+、T3 Code 桌面應用程式，以及本機已有 t3code-enhancer 原始碼目錄（https://github.com/Barometer-2002/t3code-enhancer ，版本需與已安裝的 T3 Code 相符）。如果還沒安裝 enhancer，先依它的 README 裝好，再回到這裡繼續。
-3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 21 項測試通過。
+3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 23 項測試通過。
 4. 在儲存庫根目錄執行 `./install.sh <t3code-enhancer 原始碼目錄路徑>`。只有我明確要求不要 GPL-3.0 的 Obsidian Prism 資源、只要 MIT 部分時才加 `--no-companions`。
 5. macOS 上安裝腳本會把只監聽回環位址的統計服務（127.0.0.1:18482）註冊為 LaunchAgent；其他系統請在背景執行 `python3 server/prism_stats.py` 或把它加入開機自啟。
 6. 套用覆蓋層前，先確保 T3 Code 已完全結束（包括系統匣圖示），然後在 enhancer 原始碼目錄執行 `node cli.cjs install`（已有安裝則執行 `node cli.cjs repair`），再重新開啟 T3 Code。
@@ -390,7 +390,7 @@ install.sh  一行命令安裝腳本
 ## 開發
 
 ```bash
-node --test test/prism.test.mjs                  # 21 項測試，無需安裝 T3 Code
+node --test test/prism.test.mjs                  # 23 項測試，無需安裝 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安裝腳本選項
 ```
 
