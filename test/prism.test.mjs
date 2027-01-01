@@ -443,3 +443,41 @@ test("pixel stage rotates in depth, respects palette and working state",()=>{
   assert.ok(frame.some(x=>x));
   for(const args of [[.95,false,false],[.55,true,false],[.55,false,true]]) assert.ok(!Buffer.from(frame).equals(Buffer.from(render(...args))));
 });
+
+test("11 languages resolver, newly ported features default off, and hero extra-pool ring", async () => {
+  assert.equal(ui.T3_LANG_LIST.length, 12);
+  assert.equal(ui.t3ResolveLang("zh"), "zh-CN");
+  assert.equal(ui.t3ResolveLang("auto", "zh-TW"), "zh-TW");
+  assert.equal(ui.t3ResolveLang("auto", "ko-KR"), "ko");
+  assert.equal(ui.t3ResolveLang("auto", "pt-BR"), "pt-BR");
+  assert.equal(ui.t3Greeting("Alex", "ja", new Date(2027, 0, 1, 9)), "おはようございます, Alex");
+  const d = ui.t3ExtraSettings("{}");
+  assert.deepEqual(
+    [d.thoughtTranslate, d.annotate, d.convReorder, d.projectPartitions, d.inlineDiffEnhance, d.largeFileViewer],
+    ["off", false, false, false, false, false]
+  );
+  assert.deepEqual(ui.t3ComputeDiffStats(["addition", "deletion", "context"]), { add: 1, del: 1 });
+  assert.deepEqual(ui.t3SliceLinesWindow("a\nb\nc", 1, 2), { total: 3, start: 1, lines: ["b", "c"] });
+  assert.deepEqual(ui.t3FindMatches("One\ntwo\none", "one"), [0, 2]);
+  const byAccount = await import("../src/usage-by-account-ui.mjs");
+  const h = (type, props, key) => ({ type, props: props ?? {}, key });
+  const rt = byAccount.createUsageByAccountRuntime({
+    jsx: h, originalLimits: () => null, instanceLabel: p => p.displayName ?? p.instanceId, usageProviders: {}, React: null,
+  });
+  const tree = rt({
+    now: Date.now(),
+    presentations: new Map([["e1", {
+      entry: { target: { label: "Local" } },
+      serverConfig: {
+        providers: [{
+          instanceId: "p1", driver: "custom", enabled: true, displayName: "Pool Provider",
+          usageLimits: { windows: [{ id: "daily", kind: "daily", label: "Daily credits", usedPercent: 25, budget: "75 / 100" }] },
+        }],
+        usageLimitSources: [],
+      },
+    }]]),
+  });
+  const flat = JSON.stringify(tree);
+  assert.match(flat, /75%/);
+  assert.match(flat, /t3e-limits-ring/);
+});

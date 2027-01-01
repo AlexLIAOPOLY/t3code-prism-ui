@@ -28,7 +28,21 @@
 
 ---
 
-**Steam Workshop scenes and 3D pixel stage** · Settings → Appearance → Prism extras
+**Settings → Prism sidebar entry, 11 languages, full Obsidian Prism extras & real-time quota rings**
+
+Open **Settings → Prism** (right below **Appearance**, also kept inside **Appearance** for backward compatibility) to browse every setting with live keyword search and 8 category filters across **11 languages + Auto** (`zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `es`, `fr`, `de`, `tr`, `vi`, `pt-BR`). Works on desktop, localhost, LAN, Tailscale and remote origins (loopback stats stay local-only).
+
+Newly ported extensions (all off by default, crash-isolated, zero React DOM mutation):
+- **Thought translation** (`off` / `button` / `auto`, uses your own configured OpenAI-compatible endpoint)
+- **Screenshot & annotation studio** (`Alt+S` or composer button: paste/open image, pen, box, arrow, text, undo, insert PNG into composer, copy, download)
+- **Sidebar drag-reorder & project partitions** (persisted CSS `order` with Reset order, plus subtle project group badges via `::before`)
+- **Inline diff toolbar** (`+/-` summary, compact mode toggle, copy diff)
+- **Virtualized large file viewer** (for 40+ line / 3KB+ code blocks: line numbers, search with prev/next, jump-to-line, wrap, copy)
+- **Usage page extra-pool hero rings** (renders live percentage rings on hero tiles even for daily/credit-pool providers without 5h/weekly windows)
+
+**macOS stability tip**: When configuring `launchd` watchers (`WatchPaths` / `StartInterval`) for overlay maintenance, invoke **Node >= 24** (not the Electron app binary with `ELECTRON_RUN_AS_NODE=1`), and run Python guards directly with `/usr/bin/python3` to prevent macOS Launch Constraint Violation (`SIGKILL`) crashes.
+
+**Steam Workshop scenes and 3D pixel stage** · Settings → Prism → Wallpaper & Stage
 
 Choose **Import folder** and select a local Wallpaper Engine project containing `project.json` (typically under `steamapps/workshop/content/431960`). Prism reads MP4/WebM video or up to 12 basic image layers from loose files and `scene.pkg`, including common RGBA and BC1–BC3 TEX textures. Move the pointer for parallax on layers with depth. The panel reports the number of readable layers or **Preview only**. Native shaders, particles and web scripts do not run. Media stays in this browser’s IndexedDB. Use Remove to delete the import.
 

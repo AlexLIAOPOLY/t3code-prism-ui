@@ -301,19 +301,31 @@ export function createUsageByAccountRuntime({ jsx, originalLimits, instanceLabel
     }, id);
   }
 
-  function summaryTile({ id, label, color, representative, preferred }, now) {
+  function pickHeroExtraWindow(accounts) {
+    for (const a of accounts) {
+      const extras = a?.extraWindows ?? [];
+      const w = extras.find((item) => item.usedPercent < 100) ?? extras[0];
+      if (w) return { account: a, window: w };
+    }
+    return null;
+  }
+
+  function summaryTile({ id, label, color, accounts, representative, preferred }, now) {
     const fiveHours = representative?.fiveHours;
     const week = representative?.week;
-    const remaining = fiveHours ? remainingPercent(fiveHours) : null;
+    const extraHero = !fiveHours && !week && Array.isArray(accounts) ? pickHeroExtraWindow(accounts) : null;
+    const primaryWin = fiveHours ?? extraHero?.window ?? null;
+    const remaining = primaryWin ? remainingPercent(primaryWin) : null;
     const weekRemaining = week ? remainingPercent(week) : null;
-    const fiveLow = remaining !== null && remaining < LOW_REMAINING_PERCENT;
-    const low = fiveLow || (weekRemaining !== null && weekRemaining < LOW_REMAINING_PERCENT);
-    const lowWindow = fiveLow ? fiveHours : week;
+    const primaryLow = remaining !== null && remaining < LOW_REMAINING_PERCENT;
+    const low = primaryLow || (weekRemaining !== null && weekRemaining < LOW_REMAINING_PERCENT);
+    const lowWindow = primaryLow ? primaryWin : week;
     const duration = low && lowWindow ? resetDuration(lowWindow.resetsAt, now) : null;
-    const title = low ? `${label} · 快用完了` : preferred ? `${label} · 现在用` : label;
+    const shownName = extraHero?.account?.name ?? representative?.name ?? "暂无可用账号";
+    const title = low ? `${label} · 快用完了` : preferred ? `${label} · 现在用` : extraHero ? `${label} · 实时剩余` : label;
     const detail = low
       ? (duration ? `${duration}后恢复` : resetTime(lowWindow?.resetsAt) === null ? "恢复时间未知" : "等待刷新")
-      : week && `本周剩 ${percentLabel(weekRemaining)}`;
+      : week ? `本周剩 ${percentLabel(weekRemaining)}` : extraHero?.window?.budget ?? extraHero?.window?.label ?? null;
     return jsx("div", {
       className: low ? "t3e-limits-tile t3e-limits-low" : "t3e-limits-tile",
       style: low ? undefined : { "--t3e-limits-color": color },
@@ -321,14 +333,14 @@ export function createUsageByAccountRuntime({ jsx, originalLimits, instanceLabel
         remaining !== null && jsx("div", {
           className: "t3e-limits-ring",
           role: "img",
-          "aria-label": `5 小时剩余 ${percentLabel(remaining)}`,
+          "aria-label": `${extraHero ? extraHero.window.label : "5 小时"}剩余 ${percentLabel(remaining)}`,
           style: { "--t3e-limits-fill": `${remaining}%` },
           children: jsx("span", { children: percentLabel(remaining) }),
         }),
         jsx("div", {
           children: [
             jsx("div", { className: "t3e-limits-meta", children: title }),
-            jsx("strong", { children: representative?.name ?? "暂无可用账号" }),
+            jsx("strong", { children: shownName }),
             detail && jsx("div", { className: "t3e-limits-meta", children: detail }),
           ],
         }),
