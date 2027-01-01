@@ -7689,6 +7689,8 @@ const T3_LANDING_CSS = `
 .t3e-scene-status{display:inline-block;margin-left:8px;font-size:11px;color:var(--muted-foreground);font-weight:400}
 .t3e-prefs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px}
 .t3e-prefs-row+.t3e-prefs-row{border-top:1px solid var(--border)}
+.t3e-prefs-row[data-disabled]{opacity:.45}
+.t3e-prefs-row[data-disabled] button{pointer-events:none}
 .t3e-prefs-row>div:first-child{min-width:180px;flex:1}
 .t3e-prefs-row small{display:block;color:var(--muted-foreground);font-size:12px}
 .t3e-prefs-group{display:flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px}
@@ -8215,6 +8217,12 @@ export function t3StartLanding(win = globalThis.window) {
         if (pk && doc.activeElement !== pk && pk.value !== settings.petHex) pk.value = settings.petHex;
       }
     }
+    const rateRow = box.querySelector('button[data-pref^="petTalkRate:"]')?.closest(".t3e-prefs-row");
+    if (rateRow) {
+      const off = !settings.petTalk;
+      rateRow.toggleAttribute("data-disabled", off);
+      for (const b of rateRow.querySelectorAll("button")) { b.disabled = off; b.setAttribute("aria-disabled", String(off)); }
+    }
   };
   const drawPrefs = () => {
     syncSettingsNav();
@@ -8305,6 +8313,7 @@ export function t3StartLanding(win = globalThis.window) {
     if (toolbarEl && toolbarEl.parentElement === host && toolbarEl.nextElementSibling !== nextBox) {
       host.insertBefore(toolbarEl, nextBox);
     }
+    syncPrefsValues(nextBox);
     applySettingsFilter();
     if (spyScroller) spyScroller.scrollTop = prevScroll;
     if (focused) nextBox.querySelector('[data-pref="'+focused+'"]')?.focus();
