@@ -1,14 +1,103 @@
 """Read whole-thread counts on demand without loading earlier messages into the UI."""
 import json
+import os
 import re
 import sqlite3
 import time
+import urllib.error
+import urllib.request
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 HOME = Path.home()
 ORIGINS = {"t3code://app", "http://127.0.0.1:3773", "http://localhost:3773"}
+PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui"
+UPDATE_CACHE_PATH = HOME / ".t3/prism-update-cache.json"
+UPDATE_TTL_S = 6 * 3600
+UPDATE_MANUAL_COOLDOWN_S = 10
+
+
+def _write_json_atomic(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=str(path.parent), delete=False) as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(fh.name, str(path))
+
+
+def _read_update_cache():
+    try:
+        data = json.loads(UPDATE_CACHE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def check_prism_release(force=False):
+    """Query the public GitHub latest release API with 6h TTL and 10s manual cooldown."""
+    now = time.time()
+    cache = _read_update_cache()
+    last_check = float(cache.get("checkedAtEpoch") or 0)
+    last_manual = float(cache.get("manualCheckedAtEpoch") or 0)
+    cached_ok = cache.get("ok") is True and isinstance(cache.get("latestVersion"), str)
+    if not force and cached_ok and now - last_check < UPDATE_TTL_S:
+        return dict(cache, cached=True)
+    if force and last_manual and now - last_manual < UPDATE_MANUAL_COOLDOWN_S and cache:
+        return dict(cache, cached=True, throttled=True)
+    url = f"https://api.github.com/repos/{PRISM_REPO}/releases/latest"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "t3code-prism-ui-updater",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            if resp.status != 200:
+                raise ValueError(f"http_{resp.status}")
+            payload = json.loads(resp.read(262144).decode("utf-8"))
+        if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
+            raise ValueError("no_stable_release")
+        tag = str(payload.get("tag_name") or "").strip()
+        ver = tag[1:] if tag.lower().startswith("v") else tag
+        if not re.fullmatch(r"\d+\.\d+\.\d+", ver):
+            raise ValueError("invalid_release_tag")
+        html_url = str(payload.get("html_url") or "")
+        if not html_url.startswith(f"https://github.com/{PRISM_REPO}/releases/"):
+            html_url = f"https://github.com/{PRISM_REPO}/releases/latest"
+        out = {
+            "ok": True,
+            "latestTag": tag,
+            "latestVersion": ver,
+            "releaseUrl": html_url,
+            "publishedAt": payload.get("published_at"),
+            "checkedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+            "checkedAtEpoch": now,
+            "manualCheckedAtEpoch": now if force else last_manual,
+            "error": None,
+        }
+        try:
+            _write_json_atomic(UPDATE_CACHE_PATH, out)
+        except OSError:
+            pass
+        return out
+    except (OSError, ValueError, TypeError, urllib.error.URLError) as exc:
+        err = str(exc)[:180]
+        if cached_ok:
+            return dict(cache, cached=True, error=err)
+        return {
+            "ok": False,
+            "latestTag": None,
+            "latestVersion": None,
+            "releaseUrl": f"https://github.com/{PRISM_REPO}/releases/latest",
+            "checkedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+            "error": err,
+        }
 
 
 def readonly(db):
@@ -257,6 +346,10 @@ class ActivityHandler(Handler):
                     return cached[1]
             except sqlite3.Error:
                 return None
+        if thread in ("*update-status", "*update-check"):
+            if env not in (local_env, "", "draft", "*"):
+                return None
+            return check_prism_release(force=(thread == "*update-check"))
         if env != local_env:
             return None
         try:

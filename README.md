@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="Tests: 27 passing" />
+  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="Tests: 29 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -265,7 +265,7 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 27 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 29 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
    `--no-companions` only if I explicitly ask for the lightweight install without companion assets.
 5. On macOS the installer registers the loopback-only stats service (127.0.0.1:18482) as a
@@ -345,7 +345,9 @@ node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check
 # If you installed with --no-companions, pass the same flag:
 #   node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check --no-companions
 
-# Update the overlay: pull, re-apply, re-apply the enhancer bundle
+# Update the overlay from the latest GitHub Release (SHA-256 verified)
+node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild
+# Or update from a git checkout:
 git pull
 ./install.sh /path/to/t3code-enhancer
 
@@ -443,7 +445,7 @@ install.sh  one-command installer
 <a id="privacy"></a>
 ## Privacy, compatibility & upgrades
 
-- **Local only.** No telemetry, no analytics, no third-party requests. Settings are stored in the browser/desktop `localStorage`; the stats service listens on `127.0.0.1` only and is read-only.
+- **Local by default.** No telemetry or analytics. An optional GitHub Releases update check (`Settings → Prism → Auto-check updates`) queries only `api.github.com` for new releases and can be turned off at any time. Settings stay in browser/desktop `localStorage`; the stats service listens on `127.0.0.1` only and is read-only.
 - **Your data stays yours.** This repository contains no personal credentials, tokens, provider bridges, or host configuration.
 - **Theme aware.** Panels use the active theme's CSS variables and copy the live theme's panel trim (for example a snow cap) so theme ornaments stay visible and are never replaced. Category colours are derived from the theme.
 - **Graceful degradation.** Missing DOM anchors, an older/newer T3 layout or a disabled stats service only hides the affected piece; T3 Code keeps working.
@@ -471,7 +473,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 27 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 29 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 

@@ -14,6 +14,7 @@
       heroLine2: "现在，一目了然",
       heroSub: "查看上下文、速度与额度，让输入框、桌宠和工具面板跟随你的 T3 主题。",
       ctaGithub: "查看 GitHub",
+      ctaRelease: "最新 Release",
       ctaCompare: "拖动对比效果",
       ctaInstall: "快速安装",
       tabOverview: "总览",
@@ -105,6 +106,7 @@
       heroLine2: "Every token, quota, and detail in sight",
       heroSub: "Track context, speed and quotas while your composer, companions and panels pick up the colors of your T3 theme.",
       ctaGithub: "View on GitHub",
+      ctaRelease: "Latest Release",
       ctaCompare: "Drag to Compare",
       ctaInstall: "Quick Install",
       tabOverview: "Overview",
@@ -348,8 +350,8 @@
       enRight: "Light Usage Page",
       zhTitle: "多配额池用量页深浅对比",
       enTitle: "Multi-Pool Usage Page",
-      zhCap: "按账号分组展示 Codex、Antigravity、Kiro、湛卢与公司 API 的实时配额池、重置倒计时与推荐账号。",
-      enCap: "Grouped by account: live pools, reset countdowns, and best-account hints for Codex, Antigravity, Kiro, Zhanlu, and Company API.",
+      zhCap: "按账号分组展示 Codex、Antigravity、Kiro 与自定义积分池的实时配额、重置倒计时与推荐账号。",
+      enCap: "Grouped by account: live pools, reset countdowns, and best-account hints for Codex, Antigravity, Kiro, and custom credit pools.",
     },
     stage: {
       before: "./assets/pixel-stage-dark.png",
@@ -1067,6 +1069,25 @@
       }
     });
   });
+
+  // Silently keep the release badge pointed at the latest stable GitHub Release.
+  (() => {
+    const verEl = document.getElementById("site-release-ver");
+    const relLink = document.getElementById("cta-release");
+    if (!verEl && !relLink) return;
+    fetch("https://api.github.com/repos/AlexLIAOPOLY/t3code-prism-ui/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+    }).then((r) => (r.ok ? r.json() : null)).then((rel) => {
+      if (!rel || rel.draft || rel.prerelease) return;
+      const tag = String(rel.tag_name || "").trim();
+      if (!/^v\d+\.\d+\.\d+$/.test(tag)) return;
+      if (verEl) verEl.textContent = tag;
+      const url = String(rel.html_url || "");
+      if (relLink && url.startsWith("https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/")) {
+        relLink.href = url;
+      }
+    }).catch(() => {});
+  })();
 
   initCompareCards();
   applyLang(lang);

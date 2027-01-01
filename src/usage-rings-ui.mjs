@@ -6,6 +6,44 @@
 
 // --- Pure Helper Functions ---
 
+export const T3_PRISM_VERSION = "1.0.0";
+export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
+
+function t3ParseSemver(raw) {
+  if (typeof raw !== "string") return null;
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/i.exec(raw.trim());
+  if (!m) return null;
+  const major = Number(m[1]), minor = Number(m[2]), patch = Number(m[3]);
+  if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor) || !Number.isSafeInteger(patch)) return null;
+  const pre = m[4] ? m[4].split(".").filter(Boolean) : [];
+  if (m[4] && !pre.length) return null;
+  return { major, minor, patch, pre };
+}
+
+function t3CmpPreId(a, b) {
+  const an = /^\d+$/.test(a), bn = /^\d+$/.test(b);
+  if (an && bn) { const na = Number(a), nb = Number(b); return na < nb ? -1 : na > nb ? 1 : 0; }
+  if (an !== bn) return an ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+export function t3CompareSemver(a, b) {
+  const pa = t3ParseSemver(a), pb = t3ParseSemver(b);
+  if (!pa || !pb) return 0;
+  for (const k of ["major", "minor", "patch"]) if (pa[k] !== pb[k]) return pa[k] < pb[k] ? -1 : 1;
+  if (!pa.pre.length && !pb.pre.length) return 0;
+  if (!pa.pre.length) return 1;
+  if (!pb.pre.length) return -1;
+  const len = Math.max(pa.pre.length, pb.pre.length);
+  for (let i = 0; i < len; i++) {
+    if (i >= pa.pre.length) return -1;
+    if (i >= pb.pre.length) return 1;
+    const c = t3CmpPreId(pa.pre[i], pb.pre[i]);
+    if (c !== 0) return c;
+  }
+  return 0;
+}
+
 function t3ClassifyWindow(w) {
   const mins = Number.isFinite(w?.windowMinutes)
     ? w.windowMinutes
@@ -7525,17 +7563,17 @@ export function t3ResolveLang(lang, docLang = "", navLang = "") {
   return "en";
 }
 const T3_I18N = {
-  "zh-CN": { greet:["夜深了","早上好","下午好","晚上好"], overview:"概览", models:"模型", restore:"恢复默认", search:"搜索设置…", all:"全部", prism:"Prism", extras:"Prism 扩展", themeStore:"主题商店", catOverview:"概览与伙伴", catTheme:"主题商店", catVisual:"外观与动效", catWall:"壁纸与舞台", catWork:"工作台与侧栏", catCode:"代码与差异", catAi:"AI 辅助", catBackup:"语言与备份", translate:"翻译", original:"原文", annotate:"截图批注", largeViewer:"大文件查看器", resetOrder:"重置排序" },
-  "zh-TW": { greet:["夜深了","早安","午安","晚安"], overview:"概覽", models:"模型", restore:"恢復預設", search:"搜尋設定…", all:"全部", prism:"Prism", extras:"Prism 擴充", themeStore:"主題商店", catOverview:"概覽與夥伴", catTheme:"主題商店", catVisual:"外觀與動效", catWall:"桌布與舞台", catWork:"工作區與側欄", catCode:"程式碼與差異", catAi:"AI 輔助", catBackup:"語言與備份", translate:"翻譯", original:"原文", annotate:"截圖批註", largeViewer:"大檔案檢視器", resetOrder:"重設排序" },
-  en: { greet:["Still up","Good morning","Good afternoon","Good evening"], overview:"Overview", models:"Models", restore:"Restore defaults", search:"Filter settings…", all:"All", prism:"Prism", extras:"Prism extras", themeStore:"Theme store", catOverview:"Overview & Companions", catTheme:"Theme Store", catVisual:"Visual & Motion", catWall:"Wallpaper & Stage", catWork:"Workspace & Sidebar", catCode:"Code & Diff", catAi:"AI Helpers", catBackup:"Language & Backup", translate:"Translate", original:"Original", annotate:"Annotate", largeViewer:"Large viewer", resetOrder:"Reset order" },
-  ja: { greet:["まだ起きていますか","おはようございます","こんにちは","こんばんは"], overview:"概要", models:"モデル", restore:"初期設定に戻す", search:"設定を絞り込む…", all:"すべて", prism:"Prism", extras:"Prism 拡張", themeStore:"テーマストア", catOverview:"概要とコンパニオン", catTheme:"テーマストア", catVisual:"外観とモーション", catWall:"壁紙とステージ", catWork:"ワークスペースとサイドバー", catCode:"コードと差分", catAi:"AI アシスタント", catBackup:"言語とバックアップ", translate:"翻訳", original:"原文", annotate:"注釈", largeViewer:"大容量ビューア", resetOrder:"並び順をリセット" },
-  ko: { greet:["늦은 밤이네요","좋은 아침입니다","안녕하세요","좋은 저녁입니다"], overview:"개요", models:"모델", restore:"기본값 복원", search:"설정 검색…", all:"전체", prism:"Prism", extras:"Prism 확장", themeStore:"테마 스토어", catOverview:"개요 및 컴패니언", catTheme:"테마 스토어", catVisual:"외관 및 모션", catWall:"배경화면 및 무대", catWork:"워크스페이스 및 사이드바", catCode:"코드 및 Diff", catAi:"AI 도우미", catBackup:"언어 및 백업", translate:"번역", original:"원문", annotate:"주석", largeViewer:"대용량 뷰어", resetOrder:"정렬 초기화" },
-  es: { greet:["Aún despierto","Buenos días","Buenas tardes","Buenas noches"], overview:"Resumen", models:"Modelos", restore:"Restaurar", search:"Filtrar ajustes…", all:"Todo", prism:"Prism", extras:"Extras Prism", themeStore:"Tienda de temas", catOverview:"Resumen y compañeros", catTheme:"Tienda de temas", catVisual:"Visual y movimiento", catWall:"Fondo y escenario", catWork:"Espacio y barra lateral", catCode:"Código y diff", catAi:"Asistentes IA", catBackup:"Idioma y copia", translate:"Traducir", original:"Original", annotate:"Anotar", largeViewer:"Visor grande", resetOrder:"Restablecer orden" },
-  fr: { greet:["Encore debout","Bonjour","Bon après-midi","Bonsoir"], overview:"Aperçu", models:"Modèles", restore:"Réinitialiser", search:"Filtrer les réglages…", all:"Tout", prism:"Prism", extras:"Extensions Prism", themeStore:"Boutique de thèmes", catOverview:"Aperçu et compagnons", catTheme:"Boutique de thèmes", catVisual:"Visuel et animations", catWall:"Fond et scène", catWork:"Espace et barre latérale", catCode:"Code et diff", catAi:"Assistants IA", catBackup:"Langue et sauvegarde", translate:"Traduire", original:"Original", annotate:"Annoter", largeViewer:"Grand lecteur", resetOrder:"Réinitialiser l'ordre" },
-  de: { greet:["Noch wach","Guten Morgen","Guten Tag","Guten Abend"], overview:"Übersicht", models:"Modelle", restore:"Zurücksetzen", search:"Einstellungen filtern…", all:"Alle", prism:"Prism", extras:"Prism-Erweiterungen", themeStore:"Theme-Store", catOverview:"Übersicht & Begleiter", catTheme:"Theme-Store", catVisual:"Optik & Bewegung", catWall:"Hintergrund & Bühne", catWork:"Arbeitsbereich & Seitenleiste", catCode:"Code & Diff", catAi:"KI-Helfer", catBackup:"Sprache & Sicherung", translate:"Übersetzen", original:"Original", annotate:"Anmerken", largeViewer:"Großdatei-Viewer", resetOrder:"Reihenfolge zurücksetzen" },
-  tr: { greet:["Hâlâ uyanık","Günaydın","Tünaydın","İyi akşamlar"], overview:"Özet", models:"Modeller", restore:"Varsayılanlar", search:"Ayarlarda filtrele…", all:"Tümü", prism:"Prism", extras:"Prism eklentileri", themeStore:"Tema mağazası", catOverview:"Özet ve eşlikçiler", catTheme:"Tema mağazası", catVisual:"Görünüm ve hareket", catWall:"Duvar kâğıdı ve sahne", catWork:"Çalışma alanı ve kenar çubuğu", catCode:"Kod ve fark", catAi:"YZ yardımcıları", catBackup:"Dil ve yedek", translate:"Çevir", original:"Orijinal", annotate:"İşaretle", largeViewer:"Büyük dosya görüntüleyici", resetOrder:"Sırayı sıfırla" },
-  vi: { greet:["Vẫn còn thức","Chào buổi sáng","Chào buổi chiều","Chào buổi tối"], overview:"Tổng quan", models:"Mô hình", restore:"Khôi phục mặc định", search:"Lọc cài đặt…", all:"Tất cả", prism:"Prism", extras:"Tiện ích Prism", themeStore:"Kho chủ đề", catOverview:"Tổng quan & bạn đồng hành", catTheme:"Kho chủ đề", catVisual:"Giao diện & chuyển động", catWall:"Hình nền & sân khấu", catWork:"Không gian & thanh bên", catCode:"Mã & Diff", catAi:"Trợ lý AI", catBackup:"Ngôn ngữ & sao lưu", translate:"Dịch", original:"Gốc", annotate:"Chú thích", largeViewer:"Trình xem lớn", resetOrder:"Đặt lại thứ tự" },
-  "pt-BR": { greet:["Ainda acordado","Bom dia","Boa tarde","Boa noite"], overview:"Visão geral", models:"Modelos", restore:"Restaurar padrões", search:"Filtrar ajustes…", all:"Tudo", prism:"Prism", extras:"Extras Prism", themeStore:"Loja de temas", catOverview:"Visão geral e mascotes", catTheme:"Loja de temas", catVisual:"Visual e movimento", catWall:"Papel de parede e palco", catWork:"Workspace e barra lateral", catCode:"Código e diff", catAi:"Assistentes IA", catBackup:"Idioma e backup", translate:"Traduzir", original:"Original", annotate:"Anotar", largeViewer:"Visualizador grande", resetOrder:"Redefinir ordem" },
+  "zh-CN": { greet:["夜深了","早上好","下午好","晚上好"], overview:"概览", models:"模型", restore:"恢复默认", search:"搜索设置…", all:"全部", prism:"Prism", extras:"Prism 扩展", themeStore:"主题商店", catOverview:"概览与伙伴", catTheme:"主题商店", catVisual:"外观与动效", catWall:"壁纸与舞台", catWork:"工作台与侧栏", catCode:"代码与差异", catAi:"AI 辅助", catBackup:"语言与备份", translate:"翻译", original:"原文", annotate:"截图批注", largeViewer:"大文件查看器", resetOrder:"重置排序", updLabel:"版本与更新", updAuto:"自动检查更新", updCheck:"检查更新", updChecking:"检查中…", updLatest:"已是最新", updNew:"发现新版本", updReady:"已就绪 · 重启安装", updPreparing:"准备中…", updRestart:"重启并安装", updCopyCmd:"复制更新命令", updCopied:"已复制", updRelease:"查看发布" },
+  "zh-TW": { greet:["夜深了","早安","午安","晚安"], overview:"概覽", models:"模型", restore:"恢復預設", search:"搜尋設定…", all:"全部", prism:"Prism", extras:"Prism 擴充", themeStore:"主題商店", catOverview:"概覽與夥伴", catTheme:"主題商店", catVisual:"外觀與動效", catWall:"桌布與舞台", catWork:"工作區與側欄", catCode:"程式碼與差異", catAi:"AI 輔助", catBackup:"語言與備份", translate:"翻譯", original:"原文", annotate:"截圖批註", largeViewer:"大檔案檢視器", resetOrder:"重設排序", updLabel:"版本與更新", updAuto:"自動檢查更新", updCheck:"檢查更新", updChecking:"檢查中…", updLatest:"已是最新", updNew:"發現新版本", updReady:"已就緒 · 重新啟動安裝", updPreparing:"準備中…", updRestart:"重新啟動並安裝", updCopyCmd:"複製更新指令", updCopied:"已複製", updRelease:"查看發布" },
+  en: { greet:["Still up","Good morning","Good afternoon","Good evening"], overview:"Overview", models:"Models", restore:"Restore defaults", search:"Filter settings…", all:"All", prism:"Prism", extras:"Prism extras", themeStore:"Theme store", catOverview:"Overview & Companions", catTheme:"Theme Store", catVisual:"Visual & Motion", catWall:"Wallpaper & Stage", catWork:"Workspace & Sidebar", catCode:"Code & Diff", catAi:"AI Helpers", catBackup:"Language & Backup", translate:"Translate", original:"Original", annotate:"Annotate", largeViewer:"Large viewer", resetOrder:"Reset order", updLabel:"Prism updates", updAuto:"Auto-check updates", updCheck:"Check now", updChecking:"Checking…", updLatest:"Up to date", updNew:"New version", updReady:"Ready · installs on restart", updPreparing:"Preparing…", updRestart:"Restart & install", updCopyCmd:"Copy update cmd", updCopied:"Copied", updRelease:"Release" },
+  ja: { greet:["まだ起きていますか","おはようございます","こんにちは","こんばんは"], overview:"概要", models:"モデル", restore:"初期設定に戻す", search:"設定を絞り込む…", all:"すべて", prism:"Prism", extras:"Prism 拡張", themeStore:"テーマストア", catOverview:"概要とコンパニオン", catTheme:"テーマストア", catVisual:"外観とモーション", catWall:"壁紙とステージ", catWork:"ワークスペースとサイドバー", catCode:"コードと差分", catAi:"AI アシスタント", catBackup:"言語とバックアップ", translate:"翻訳", original:"原文", annotate:"注釈", largeViewer:"大容量ビューア", resetOrder:"並び順をリセット", updLabel:"アップデート", updAuto:"更新を自動確認", updCheck:"今すぐ確認", updChecking:"確認中…", updLatest:"最新です", updNew:"新しいバージョン", updReady:"準備完了 · 再起動で適用", updPreparing:"準備中…", updRestart:"再起動して適用", updCopyCmd:"更新コマンドをコピー", updCopied:"コピーしました", updRelease:"リリース" },
+  ko: { greet:["늦은 밤이네요","좋은 아침입니다","안녕하세요","좋은 저녁입니다"], overview:"개요", models:"모델", restore:"기본값 복원", search:"설정 검색…", all:"전체", prism:"Prism", extras:"Prism 확장", themeStore:"테마 스토어", catOverview:"개요 및 컴패니언", catTheme:"테마 스토어", catVisual:"외관 및 모션", catWall:"배경화면 및 무대", catWork:"워크스페이스 및 사이드바", catCode:"코드 및 Diff", catAi:"AI 도우미", catBackup:"언어 및 백업", translate:"번역", original:"원문", annotate:"주석", largeViewer:"대용량 뷰어", resetOrder:"정렬 초기화", updLabel:"업데이트", updAuto:"자동 업데이트 확인", updCheck:"지금 확인", updChecking:"확인 중…", updLatest:"최신 버전", updNew:"새 버전", updReady:"준비됨 · 재시작 시 설치", updPreparing:"준비 중…", updRestart:"재시작 및 설치", updCopyCmd:"업데이트 명령 복사", updCopied:"복사됨", updRelease:"릴리스" },
+  es: { greet:["Aún despierto","Buenos días","Buenas tardes","Buenas noches"], overview:"Resumen", models:"Modelos", restore:"Restaurar", search:"Filtrar ajustes…", all:"Todo", prism:"Prism", extras:"Extras Prism", themeStore:"Tienda de temas", catOverview:"Resumen y compañeros", catTheme:"Tienda de temas", catVisual:"Visual y movimiento", catWall:"Fondo y escenario", catWork:"Espacio y barra lateral", catCode:"Código y diff", catAi:"Asistentes IA", catBackup:"Idioma y copia", translate:"Traducir", original:"Original", annotate:"Anotar", largeViewer:"Visor grande", resetOrder:"Restablecer orden", updLabel:"Actualizaciones", updAuto:"Buscar automáticamente", updCheck:"Buscar ahora", updChecking:"Comprobando…", updLatest:"Al día", updNew:"Nueva versión", updReady:"Listo · al reiniciar", updPreparing:"Preparando…", updRestart:"Reiniciar e instalar", updCopyCmd:"Copiar comando", updCopied:"Copiado", updRelease:"Versión" },
+  fr: { greet:["Encore debout","Bonjour","Bon après-midi","Bonsoir"], overview:"Aperçu", models:"Modèles", restore:"Réinitialiser", search:"Filtrer les réglages…", all:"Tout", prism:"Prism", extras:"Extensions Prism", themeStore:"Boutique de thèmes", catOverview:"Aperçu et compagnons", catTheme:"Boutique de thèmes", catVisual:"Visuel et animations", catWall:"Fond et scène", catWork:"Espace et barre latérale", catCode:"Code et diff", catAi:"Assistants IA", catBackup:"Langue et sauvegarde", translate:"Traduire", original:"Original", annotate:"Annoter", largeViewer:"Grand lecteur", resetOrder:"Réinitialiser l'ordre", updLabel:"Mises à jour", updAuto:"Vérifier automatiquement", updCheck:"Vérifier", updChecking:"Vérification…", updLatest:"À jour", updNew:"Nouvelle version", updReady:"Prêt · au redémarrage", updPreparing:"Préparation…", updRestart:"Redémarrer", updCopyCmd:"Copier la commande", updCopied:"Copié", updRelease:"Version" },
+  de: { greet:["Noch wach","Guten Morgen","Guten Tag","Guten Abend"], overview:"Übersicht", models:"Modelle", restore:"Zurücksetzen", search:"Einstellungen filtern…", all:"Alle", prism:"Prism", extras:"Prism-Erweiterungen", themeStore:"Theme-Store", catOverview:"Übersicht & Begleiter", catTheme:"Theme-Store", catVisual:"Optik & Bewegung", catWall:"Hintergrund & Bühne", catWork:"Arbeitsbereich & Seitenleiste", catCode:"Code & Diff", catAi:"KI-Helfer", catBackup:"Sprache & Sicherung", translate:"Übersetzen", original:"Original", annotate:"Anmerken", largeViewer:"Großdatei-Viewer", resetOrder:"Reihenfolge zurücksetzen", updLabel:"Updates", updAuto:"Automatisch prüfen", updCheck:"Jetzt prüfen", updChecking:"Prüfe…", updLatest:"Aktuell", updNew:"Neue Version", updReady:"Bereit · beim Neustart", updPreparing:"Vorbereitung…", updRestart:"Neu starten", updCopyCmd:"Befehl kopieren", updCopied:"Kopiert", updRelease:"Release" },
+  tr: { greet:["Hâlâ uyanık","Günaydın","Tünaydın","İyi akşamlar"], overview:"Özet", models:"Modeller", restore:"Varsayılanlar", search:"Ayarlarda filtrele…", all:"Tümü", prism:"Prism", extras:"Prism eklentileri", themeStore:"Tema mağazası", catOverview:"Özet ve eşlikçiler", catTheme:"Tema mağazası", catVisual:"Görünüm ve hareket", catWall:"Duvar kâğıdı ve sahne", catWork:"Çalışma alanı ve kenar çubuğu", catCode:"Kod ve fark", catAi:"YZ yardımcıları", catBackup:"Dil ve yedek", translate:"Çevir", original:"Orijinal", annotate:"İşaretle", largeViewer:"Büyük dosya görüntüleyici", resetOrder:"Sırayı sıfırla", updLabel:"Güncellemeler", updAuto:"Otomatik denetle", updCheck:"Şimdi denetle", updChecking:"Denetleniyor…", updLatest:"Güncel", updNew:"Yeni sürüm", updReady:"Hazır · yeniden başlatınca", updPreparing:"Hazırlanıyor…", updRestart:"Yeniden başlat", updCopyCmd:"Komutu kopyala", updCopied:"Kopyalandı", updRelease:"Sürüm" },
+  vi: { greet:["Vẫn còn thức","Chào buổi sáng","Chào buổi chiều","Chào buổi tối"], overview:"Tổng quan", models:"Mô hình", restore:"Khôi phục mặc định", search:"Lọc cài đặt…", all:"Tất cả", prism:"Prism", extras:"Tiện ích Prism", themeStore:"Kho chủ đề", catOverview:"Tổng quan & bạn đồng hành", catTheme:"Kho chủ đề", catVisual:"Giao diện & chuyển động", catWall:"Hình nền & sân khấu", catWork:"Không gian & thanh bên", catCode:"Mã & Diff", catAi:"Trợ lý AI", catBackup:"Ngôn ngữ & sao lưu", translate:"Dịch", original:"Gốc", annotate:"Chú thích", largeViewer:"Trình xem lớn", resetOrder:"Đặt lại thứ tự", updLabel:"Cập nhật", updAuto:"Tự động kiểm tra", updCheck:"Kiểm tra", updChecking:"Đang kiểm tra…", updLatest:"Mới nhất", updNew:"Phiên bản mới", updReady:"Sẵn sàng · khi khởi động lại", updPreparing:"Đang chuẩn bị…", updRestart:"Khởi động lại", updCopyCmd:"Chép lệnh cập nhật", updCopied:"Đã chép", updRelease:"Phát hành" },
+  "pt-BR": { greet:["Ainda acordado","Bom dia","Boa tarde","Boa noite"], overview:"Visão geral", models:"Modelos", restore:"Restaurar padrões", search:"Filtrar ajustes…", all:"Tudo", prism:"Prism", extras:"Extras Prism", themeStore:"Loja de temas", catOverview:"Visão geral e mascotes", catTheme:"Loja de temas", catVisual:"Visual e movimento", catWall:"Papel de parede e palco", catWork:"Workspace e barra lateral", catCode:"Código e diff", catAi:"Assistentes IA", catBackup:"Idioma e backup", translate:"Traduzir", original:"Original", annotate:"Anotar", largeViewer:"Visualizador grande", resetOrder:"Redefinir ordem", updLabel:"Atualizações", updAuto:"Verificar automaticamente", updCheck:"Verificar", updChecking:"Verificando…", updLatest:"Atualizado", updNew:"Nova versão", updReady:"Pronto · ao reiniciar", updPreparing:"Preparando…", updRestart:"Reiniciar", updCopyCmd:"Copiar comando", updCopied:"Copiado", updRelease:"Versão" },
 };
 export function t3Tr(lang, key, fallback = "") {
   return T3_I18N[lang]?.[key] ?? T3_I18N.en[key] ?? fallback ?? key;
@@ -7784,6 +7822,13 @@ html.dark .t3e-search-wrap{background:rgba(255,255,255,.08);border:1px solid rgb
 [data-t3e-prism-nav="1"] button[data-active="true"]{background:var(--sidebar-row-active,color-mix(in srgb,var(--primary) 15%,transparent))!important;color:var(--sidebar-foreground,var(--foreground))!important;font-weight:600}
 [data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn]){background:transparent!important;background-image:none!important;font-weight:400!important;box-shadow:none!important}
 [data-t3e-prism-sidebar-active] button:is([aria-current="page"],[data-active="true"]):not([data-t3e-prism-nav-btn])::before{opacity:0!important}
+[data-t3e-prism-nav-btn]{position:relative}
+[data-t3e-prism-nav-btn][data-t3e-update-dot="1"]::after{content:"";position:absolute;top:50%;right:10px;width:6px;height:6px;border-radius:999px;background:var(--app-theme-accent,var(--primary,#3b82f6));transform:translateY(-50%);box-shadow:0 0 0 2px color-mix(in srgb,var(--app-theme-accent,var(--primary,#3b82f6)) 24%,transparent)}
+.t3e-upd-meta{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground)}
+.t3e-upd-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--foreground)}
+.t3e-upd-pill[data-kind="ready"],.t3e-upd-pill[data-kind="new"]{background:color-mix(in srgb,var(--app-theme-accent,var(--primary,#3b82f6)) 18%,transparent);color:var(--app-theme-accent,var(--primary,#3b82f6))}
+.t3e-upd-link{display:inline-flex;align-items:center;padding:4px 9px;border-radius:calc(var(--radius,.5rem) - 2px);border:1px solid var(--border);font-size:12px;color:var(--foreground);text-decoration:none}
+.t3e-upd-link:hover{background:color-mix(in srgb,var(--foreground) 8%,transparent)}
 .t3e-prefs-row[hidden],.t3e-cat-block[hidden],.t3e-store-wrap[hidden],.t3e-prefs-toolbar[hidden]{display:none!important}
 `;
 
@@ -8533,6 +8578,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise", singleTildeGuard:false,
   uiFontCustom:"", chatFontCustom:"", codeFontCustom:"", terminalFontCustom:"",
   vialMode:false, annotationBasket:false, homePlaque:false, compactThreshold:80, perfMode:"balanced",
+  updateCheck:true,
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","kaiti","mono","system"],
@@ -9392,6 +9438,168 @@ export function t3StartExtras(win = globalThis.window) {
     vialMode:"visual", annotationBasket:"work", homePlaque:"wall", compactThreshold:"work", perfMode:"backup",
   };
   const t = (en,cn) => zh() ? cn : en;
+  const UPD_CACHE_KEY = "t3e-prism-update-cache";
+  const UPD_TTL_MS = 6 * 3600 * 1000;
+  let updState = {
+    checking: false, ok: false, currentVersion: T3_PRISM_VERSION, latestVersion: null, latestTag: null,
+    hasUpdate: false, releaseUrl: `https://github.com/${T3_PRISM_REPO}/releases/latest`, checkedAt: null,
+    stagedReady: null, officialLatest: null, hasOfficialUpdate: false, enhancerLatest: null,
+    hasPluginUpdate: false, canRestart: false, restarting: false, error: null, copiedCmd: false,
+  };
+  try {
+    const cachedUpd = JSON.parse(win.localStorage.getItem(UPD_CACHE_KEY) || "null");
+    if (cachedUpd && typeof cachedUpd === "object" && cachedUpd.latestVersion) {
+      updState.latestVersion = cachedUpd.latestVersion;
+      updState.latestTag = cachedUpd.latestTag || ("v" + cachedUpd.latestVersion);
+      updState.hasUpdate = t3CompareSemver(cachedUpd.latestVersion, T3_PRISM_VERSION) > 0;
+      updState.releaseUrl = cachedUpd.releaseUrl || updState.releaseUrl;
+      updState.checkedAt = cachedUpd.checkedAt || null;
+      updState.ok = Boolean(cachedUpd.ok);
+    }
+  } catch {}
+  let updTimers = [];
+  const syncUpdateDot = () => {
+    const show = Boolean(updState.stagedReady || updState.hasUpdate);
+    for (const btn of doc.querySelectorAll("[data-t3e-prism-nav-btn]")) {
+      if (show) btn.setAttribute("data-t3e-update-dot", "1");
+      else btn.removeAttribute("data-t3e-update-dot");
+    }
+  };
+  const applyUpdatePayload = (data, fromLoopback = false) => {
+    if (!data || typeof data !== "object") return false;
+    const rawVer = String(data.latestVersion || data.tag_name || "").trim().replace(/^v/i, "");
+    if (/^\d+\.\d+\.\d+$/.test(rawVer)) {
+      updState.latestVersion = rawVer;
+      updState.latestTag = data.latestTag || data.tag_name || ("v" + rawVer);
+      updState.hasUpdate = t3CompareSemver(rawVer, T3_PRISM_VERSION) > 0;
+      updState.ok = data.ok !== false;
+      const url = String(data.releaseUrl || data.html_url || "");
+      if (url.startsWith(`https://github.com/${T3_PRISM_REPO}/releases/`)) updState.releaseUrl = url;
+      updState.checkedAt = data.checkedAt || new Date().toISOString();
+      try {
+        win.localStorage.setItem(UPD_CACHE_KEY, JSON.stringify({
+          ok: updState.ok, latestVersion: updState.latestVersion, latestTag: updState.latestTag,
+          releaseUrl: updState.releaseUrl, checkedAt: updState.checkedAt,
+        }));
+      } catch {}
+    }
+    if (fromLoopback) {
+      updState.stagedReady = data.stagedReady && typeof data.stagedReady === "object" ? data.stagedReady : null;
+      updState.officialLatest = typeof data.officialLatest === "string" ? data.officialLatest : null;
+      updState.hasOfficialUpdate = Boolean(data.hasOfficialUpdate);
+      updState.enhancerLatest = typeof data.enhancerLatest === "string" ? data.enhancerLatest : null;
+      updState.hasPluginUpdate = Boolean(data.hasPluginUpdate);
+      updState.canRestart = Boolean(data.canRestart);
+    }
+    if (data.error) updState.error = String(data.error);
+    else if (updState.ok) updState.error = null;
+    syncUpdateDot();
+    for (const rowEl of doc.querySelectorAll('[data-t3e-update-row="1"]')) renderUpdateRow(rowEl);
+    return true;
+  };
+  const postActivityJson = async (body, ms = 4000) => {
+    if (typeof win.fetch !== "function") return null;
+    const ac = typeof win.AbortController === "function" ? new win.AbortController() : null;
+    const tid = ac ? win.setTimeout(() => { try { ac.abort(); } catch {} }, ms) : 0;
+    try {
+      const r = await win.fetch("http://127.0.0.1:18482/activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        ...(ac ? { signal: ac.signal } : {}),
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; }
+    finally { if (tid) win.clearTimeout(tid); }
+  };
+  const fetchUpdateInfo = async (manual = false, loopbackOnly = false) => {
+    if (updState.checking && !manual) return;
+    if (manual) {
+      updState.checking = true;
+      updState.error = null;
+      for (const rowEl of doc.querySelectorAll('[data-t3e-update-row="1"]')) renderUpdateRow(rowEl);
+    }
+    try {
+      const local = await postActivityJson(["*", manual ? "*update-check" : "*update-status"], manual ? 9000 : 4000);
+      if (local && typeof local === "object") {
+        applyUpdatePayload(local, true);
+        if (local.ok === true && local.latestVersion) return;
+      }
+      if (loopbackOnly || (!manual && !s.updateCheck) || typeof win.fetch !== "function") return;
+      if (!manual && updState.checkedAt && Date.now() - Date.parse(updState.checkedAt) < UPD_TTL_MS) return;
+      const ac = typeof win.AbortController === "function" ? new win.AbortController() : null;
+      const tid = ac ? win.setTimeout(() => { try { ac.abort(); } catch {} }, 8000) : 0;
+      try {
+        const r = await win.fetch(`https://api.github.com/repos/${T3_PRISM_REPO}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" },
+          ...(ac ? { signal: ac.signal } : {}),
+        });
+        if (!r.ok) { updState.error = "http_" + r.status; return; }
+        const rel = await r.json();
+        if (rel && !rel.draft && !rel.prerelease) applyUpdatePayload(rel, false);
+      } catch (e) {
+        updState.error = String(e?.message || "check_failed").slice(0, 120);
+      } finally { if (tid) win.clearTimeout(tid); }
+    } finally {
+      if (manual) {
+        updState.checking = false;
+        for (const rowEl of doc.querySelectorAll('[data-t3e-update-row="1"]')) renderUpdateRow(rowEl);
+      }
+    }
+  };
+  const renderUpdateRow = rowEl => {
+    const sig = JSON.stringify([curLang(), updState.checking, updState.latestVersion, updState.hasUpdate, updState.stagedReady, updState.officialLatest, updState.hasOfficialUpdate, updState.canRestart, updState.restarting, updState.copiedCmd]);
+    if (rowEl.dataset.sig === sig) return;
+    rowEl.dataset.sig = sig;
+    const grp = rowEl.querySelector(".t3e-prefs-group") || el("div","t3e-prefs-group");
+    const children = [];
+    const meta = el("span","t3e-upd-meta");
+    meta.append(doc.createTextNode("v" + T3_PRISM_VERSION));
+    const pill = el("span","t3e-upd-pill");
+    if (updState.stagedReady?.t3Version) {
+      pill.dataset.kind = "ready";
+      pill.textContent = `${tr("updReady","Ready · installs on restart")} (T3 ${updState.stagedReady.t3Version})`;
+    } else if (updState.hasUpdate && updState.latestVersion) {
+      pill.dataset.kind = "new";
+      pill.textContent = `${tr("updNew","New version")} v${updState.latestVersion}`;
+    } else if (updState.checking) {
+      pill.textContent = tr("updChecking","Checking…");
+    } else if (updState.hasOfficialUpdate && updState.officialLatest) {
+      pill.textContent = `T3 ${updState.officialLatest} · ${tr("updPreparing","Preparing…")}`;
+    } else {
+      pill.textContent = tr("updLatest","Up to date");
+    }
+    meta.append(pill);
+    children.push(meta);
+    if (updState.stagedReady && updState.canRestart) {
+      const rb = button(tr("updRestart","Restart & install"), false, async () => {
+        if (updState.restarting) return;
+        updState.restarting = true;
+        renderUpdateRow(rowEl);
+        await postActivityJson(["*", "*update-restart"], 5000);
+        win.setTimeout(() => { updState.restarting = false; renderUpdateRow(rowEl); }, 8000);
+      });
+      rb.disabled = updState.restarting;
+      children.push(rb);
+    } else if (updState.hasUpdate && updState.latestVersion) {
+      const link = el("a","t3e-upd-link",tr("updRelease","Release"));
+      link.href = updState.releaseUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+      const copyCmd = button(updState.copiedCmd ? tr("updCopied","Copied") : tr("updCopyCmd","Copy update cmd"), false, async () => {
+        const cmd = "node scripts/update-overlay.mjs --apply --enhancer-dir <path-to-t3code-enhancer> --rebuild";
+        try { await win.navigator?.clipboard?.writeText?.(cmd); } catch {}
+        updState.copiedCmd = true;
+        renderUpdateRow(rowEl);
+        win.setTimeout(() => { updState.copiedCmd = false; renderUpdateRow(rowEl); }, 2000);
+      });
+      children.push(link, copyCmd);
+    }
+    const chk = button(updState.checking ? tr("updChecking","Checking…") : tr("updCheck","Check now"), false, () => { fetchUpdateInfo(true, false); });
+    chk.disabled = updState.checking;
+    children.push(chk);
+    grp.replaceChildren(...children);
+    if (!grp.parentElement) rowEl.append(grp);
+  };
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const base = el("style"); base.textContent = T3_EXTRA_STYLE;
   const custom = el("style"); doc.head.append(base,custom);
@@ -11166,6 +11374,13 @@ export function t3StartExtras(win = globalThis.window) {
     }
     const area = own.querySelector('textarea[data-pref="css"]');
     if (area && doc.activeElement !== area && area.value !== s.css) area.value = s.css;
+    for (const value of [true, false]) {
+      const ub = own.querySelector(`button[data-pref="updateCheck:${value}"]`);
+      if (ub) ub.setAttribute("aria-pressed", String(s.updateCheck === value));
+    }
+    const updRow = own.querySelector('[data-t3e-update-row="1"]');
+    if (updRow) renderUpdateRow(updRow);
+    syncUpdateDot();
   };
   const drawPrefs = () => {
     const prism = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
@@ -11297,6 +11512,18 @@ export function t3StartExtras(win = globalThis.window) {
     const area = el("textarea"); area.value = s.css; area.maxLength = 8000; area.spellcheck = false; area.dataset.pref = "css"; area.setAttribute("aria-label",t("Custom CSS","自定义 CSS"));
     area.addEventListener("change",() => save("css",area.value));
     cssRow.append(area);
+    const autoUpdRow = row("backup", tr("updAuto","Auto-check updates"), tr("updAuto","自动检查更新"));
+    const autoUpdGrp = el("div","t3e-prefs-group");
+    autoUpdGrp.setAttribute("role","group"); autoUpdGrp.setAttribute("aria-label", tr("updAuto","Auto-check updates"));
+    for (const [value, a, b] of [[true,"On","开"],[false,"Off","关"]]) {
+      const ub = button(t(a,b), s.updateCheck === value, () => save("updateCheck", value));
+      ub.dataset.pref = "updateCheck:" + value;
+      autoUpdGrp.append(ub);
+    }
+    autoUpdRow.append(autoUpdGrp);
+    const updRow = row("backup", tr("updLabel","Prism updates"), tr("updLabel","版本与更新"));
+    updRow.setAttribute("data-t3e-update-row","1");
+    renderUpdateRow(updRow);
     const share = row("backup","Settings file","设置文件");
     const io = el("div","t3e-prefs-group");
     const load2 = el("input"); load2.type = "file"; load2.accept = "application/json"; load2.hidden = true;
@@ -11759,8 +11986,12 @@ export function t3StartExtras(win = globalThis.window) {
   win.addEventListener("storage",onStorage);
   win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
+  if (typeof win.fetch === "function") {
+    updTimers.push(win.setTimeout(() => { if (!doc.hidden) fetchUpdateInfo(false, !s.updateCheck); }, 10000));
+    updTimers.push(win.setInterval(() => { if (!doc.hidden) fetchUpdateInfo(false, true); }, 60000));
+  }
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); for (const ut of updTimers) { win.clearTimeout?.(ut); win.clearInterval?.(ut); } updTimers = []; win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
     restoreToolVerbs();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     doc.querySelectorAll(".t3e-thought-orig-hidden").forEach(n => n.classList.remove("t3e-thought-orig-hidden"));

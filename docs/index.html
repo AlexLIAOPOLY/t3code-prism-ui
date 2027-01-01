@@ -16,7 +16,7 @@
       <img src="./assets/logo.svg" alt="Prism UI logo" class="brand-mark" />
       <span>t3code</span>
       <span class="brand-badge">PRISM UI</span>
-      <span class="brand-ver">0.1.18</span>
+      <span id="site-release-ver" class="brand-ver">v1.0.0</span>
     </a>
     <div class="float-nav-links">
       <a href="#compare" data-i18n="navCompare">对比演示</a>
@@ -450,12 +450,15 @@ and keep all optional extras disabled by default.</code></pre>
           </div>
           <pre id="cmd-cli" class="term-body" data-raw="git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
 cd t3code-prism-ui
-./install.sh"><code><span class="prompt">$</span> git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
-<span class="prompt">$</span> cd t3code-prism-ui
-<span class="prompt">$</span> ./install.sh
+./install.sh /path/to/t3code-enhancer
 
-<span class="comment"># Verify unit tests anytime</span>
-<span class="prompt">$</span> node --test test/prism.test.mjs</code></pre>
+# Check & apply new releases anytime
+node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild"><code><span class="prompt">$</span> git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
+<span class="prompt">$</span> cd t3code-prism-ui
+<span class="prompt">$</span> ./install.sh /path/to/t3code-enhancer
+
+<span class="comment"># Check &amp; apply new releases anytime</span>
+<span class="prompt">$</span> node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild</code></pre>
           <div class="term-foot">
             <span data-i18n="term2Foot">依赖 Node.js ≥ 18 与 Python ≥ 3.9，支持 macOS、Linux 与 Windows。</span>
             <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui#maintenance" target="_blank" rel="noopener noreferrer" data-i18n="term2Link">查看源码与回滚命令 →</a>
@@ -470,6 +473,7 @@ cd t3code-prism-ui
       <p data-i18n="botSub">基于 GPL-3.0-only 协议开放源码（与 Obsidian Prism 一致）。欢迎提交 Issue、主题预设或功能 PR，一起把 T3 Code 打磨得更顺手。</p>
       <div class="cta-row">
         <a class="pill-white" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">查看 GitHub</a>
+        <a id="cta-release" class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="ctaRelease">最新 Release</a>
         <a class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md" target="_blank" rel="noopener noreferrer" data-i18n="botDocs">安装文档</a>
         <a class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/issues" target="_blank" rel="noopener noreferrer" data-i18n="botIssues">提交反馈</a>
         <a class="pill-ghost" href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="botLicense">开源协议</a>

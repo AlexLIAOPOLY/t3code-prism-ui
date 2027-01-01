@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="테스트: 27개 통과" />
+  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="테스트: 29개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
@@ -210,7 +210,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 27개 테스트가 모두 통과하는지 확인해 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 29개 테스트가 모두 통과하는지 확인해 주세요.
 4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. 컴패니언 자산 없이 가볍게 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
@@ -281,7 +281,9 @@ node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check
 # --no-companions로 설치했다면 같은 인자를 붙임:
 #   node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check --no-companions
 
-# 업데이트: 최신 받기 → 다시 설치 → enhancer 번들 재적용
+# 최신 GitHub Release에서 안전하게 업데이트(SHA-256 검증)
+node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild
+# 또는 git 저장소에서 업데이트:
 git pull
 ./install.sh /path/to/t3code-enhancer
 
@@ -367,7 +369,7 @@ install.sh  원 커맨드 설치 스크립트
 <a id="privacy"></a>
 ## 개인정보, 호환성, 업그레이드
 
-- **완전 로컬.** 텔레메트리, 분석, 제3자 요청이 없습니다. 설정은 브라우저/데스크톱 `localStorage`에 저장되고, 통계 서비스는 `127.0.0.1`만 수신하며 읽기 전용입니다.
+- **기본 로컬 전용.** 텔레메트리나 분석이 없습니다. 선택 사항인 GitHub Releases 업데이트 확인(**설정 → Prism → 자동 업데이트 확인**에서 끌 수 있음)은 `api.github.com`만 조회합니다. 설정은 `localStorage`에 저장되며 통계 서비스는 `127.0.0.1`만 수신하는 읽기 전용입니다.
 - **데이터는 내 것.** 이 저장소에는 개인 자격 증명, 토큰, 공급자 브리지, 호스트 설정이 포함되지 않습니다.
 - **테마 대응.** 패널은 현재 테마의 CSS 변수를 사용하고, 현재 테마 패널 상단의 장식(예: 눈 덮인 지붕)을 그대로 복제하므로 테마 장식이 숨거나 대체되지 않습니다. 카테고리 색상도 테마에서 파생됩니다.
 - **단계적 비활성화.** DOM 앵커가 없거나, T3 레이아웃이 바뀌거나, 통계 서비스가 꺼져 있어도 영향받는 부분만 숨겨지고 T3 Code는 계속 동작합니다.
@@ -391,7 +393,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 27개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 29개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 

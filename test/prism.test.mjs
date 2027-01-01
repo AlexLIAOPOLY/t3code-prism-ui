@@ -786,3 +786,53 @@ test("desk pet chat stays fresh, bilingual and covers every moment", () => {
   assert.equal(ui.t3PetPick([], ["a"]), "");
   assert.equal(ui.t3PetPick(null), "");
 });
+
+test("release version, SemVer 2.0 comparison, updateCheck default and update UI markers", async () => {
+  const fs = await import("node:fs");
+  const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(ui.T3_PRISM_VERSION, pkg.version);
+  assert.equal(ui.T3_PRISM_REPO, "AlexLIAOPOLY/t3code-prism-ui");
+  assert.equal(ui.t3CompareSemver("1.0.1", "1.0.0"), 1);
+  assert.equal(ui.t3CompareSemver("1.0.0", "1.0.0-beta.2"), 1);
+  assert.equal(ui.t3CompareSemver("1.0.0-beta.10", "1.0.0-beta.2"), 1);
+  assert.equal(ui.t3CompareSemver("v1.0.0", "1.0.0"), 0);
+  assert.equal(ui.t3CompareSemver("0.9.9", "1.0.0"), -1);
+  assert.equal(ui.t3CompareSemver("invalid", "1.0.0"), 0);
+  assert.equal(ui.T3_EXTRA_DEFAULTS.updateCheck, true);
+  assert.equal(ui.t3ExtraSettings("{}").updateCheck, true);
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ updateCheck: false })).updateCheck, false);
+  assert.equal(ui.t3ExtraSettings(JSON.stringify({ updateCheck: "yes" })).updateCheck, true);
+  assert.equal(ui.t3ExtraCss(ui.T3_EXTRA_DEFAULTS), "");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  for (const marker of ["data-t3e-update-row", "data-t3e-update-dot", "*update-status", "*update-check", "*update-restart", "updateCheck:"]) {
+    assert.ok(src.includes(marker), "missing update UI marker: " + marker);
+  }
+  const server = fs.readFileSync(new URL("../server/prism_stats.py", import.meta.url), "utf8");
+  assert.ok(server.includes('"*update-status"') && server.includes('"*update-check"'));
+});
+
+test("update-overlay enforces trusted HTTPS GitHub release URLs and SHA256SUMS parsing", async () => {
+  const upd = await import("../scripts/update-overlay.mjs");
+  assert.equal(upd.REPO, "AlexLIAOPOLY/t3code-prism-ui");
+  assert.equal(upd.isTrustedReleaseUrl("https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/download/v1.0.0/t3code-prism-ui-v1.0.0.tar.gz"), true);
+  assert.equal(upd.isTrustedReleaseUrl("https://release-assets.githubusercontent.com/abc/file.tar.gz"), true);
+  assert.equal(upd.isTrustedReleaseUrl("https://objects.githubusercontent.com/abc/file.tar.gz"), true);
+  assert.equal(upd.isTrustedReleaseUrl("http://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/download/v1.0.0/a.tar.gz"), false);
+  assert.equal(upd.isTrustedReleaseUrl("https://github.com/other/repo/releases/download/v1.0.0/a.tar.gz"), false);
+  assert.equal(upd.isTrustedReleaseUrl("https://evil.example/a.tar.gz"), false);
+  assert.equal(upd.compareSemver("1.1.0", "1.0.0"), 1);
+  assert.equal(upd.compareSemver("1.0.0-alpha.1", "1.0.0"), -1);
+  const sums = upd.parseSha256Sums("AB".repeat(32) + "  ./t3code-prism-ui-v1.0.0.tar.gz\n" + "cd".repeat(32) + " *t3code-prism-ui-v1.0.0.zip\n");
+  assert.equal(sums.get("t3code-prism-ui-v1.0.0.tar.gz"), "ab".repeat(32));
+  assert.equal(sums.get("t3code-prism-ui-v1.0.0.zip"), "cd".repeat(32));
+  const rel = {
+    assets: [
+      { name: "t3code-prism-ui-v1.0.0.tar.gz", browser_download_url: "https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/download/v1.0.0/t3code-prism-ui-v1.0.0.tar.gz", digest: "sha256:" + "EF".repeat(32) },
+      { name: "t3code-prism-ui-v1.0.0.zip", browser_download_url: "https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/download/v1.0.0/t3code-prism-ui-v1.0.0.zip" },
+      { name: "SHA256SUMS.txt", browser_download_url: "https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/download/v1.0.0/SHA256SUMS.txt" },
+    ],
+  };
+  assert.equal(upd.selectReleaseAsset(rel, "darwin").asset.name, "t3code-prism-ui-v1.0.0.tar.gz");
+  assert.equal(upd.selectReleaseAsset(rel, "win32").asset.name, "t3code-prism-ui-v1.0.0.zip");
+  assert.equal(await upd.resolveExpectedSha256(rel, async () => { throw new Error("should not fetch"); }, "darwin"), "ef".repeat(32));
+});

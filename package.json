@@ -1,0 +1,21 @@
+{
+  "name": "t3code-prism-ui",
+  "version": "1.0.0",
+  "description": "Claude Desktop-style context meter, multi-pool quota rings, live throughput, Liquid Glass settings and companions overlay for T3 Code.",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "homepage": "https://alexliaopoly.github.io/t3code-prism-ui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlexLIAOPOLY/t3code-prism-ui.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/prism.test.mjs",
+    "pack-release": "node scripts/release-pack.mjs",
+    "publish-release": "node scripts/publish-release.mjs",
+    "update-overlay": "node scripts/update-overlay.mjs"
+  }
+}

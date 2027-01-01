@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="平台：macOS、Linux、Windows" />
-  <img src="https://img.shields.io/badge/tests-27%20passing-2ea44f?style=flat-square" alt="測試：27 項通過" />
+  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="測試：29 項通過" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="官方網站" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="最近提交" />
@@ -210,7 +210,7 @@ Context 浮層頂部是 Claude Desktop 風格的橫向分段條，下方依序�
 
 1. 先閱讀本儲存庫的 README 和 install.sh。
 2. 檢查前置條件：Node.js 18+、Python 3.9+、T3 Code 桌面應用程式，以及本機已有 t3code-enhancer 原始碼目錄（https://github.com/Barometer-2002/t3code-enhancer ，版本需與已安裝的 T3 Code 相符）。如果還沒安裝 enhancer，先依它的 README 裝好，再回到這裡繼續。
-3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 27 項測試通過。
+3. 在本儲存庫執行 `node --test test/prism.test.mjs`，確認全部 29 項測試通過。
 4. 在儲存庫根目錄執行 `./install.sh <t3code-enhancer 原始碼目錄路徑>`。只有我明確要求不安裝夥伴資源、使用輕量模式時才加 `--no-companions`。
 5. macOS 上安裝腳本會把只監聽回環位址的統計服務（127.0.0.1:18482）註冊為 LaunchAgent；其他系統請在背景執行 `python3 server/prism_stats.py` 或把它加入開機自啟。
 6. 套用覆蓋層前，先確保 T3 Code 已完全結束（包括系統匣圖示），然後在 enhancer 原始碼目錄執行 `node cli.cjs install`（已有安裝則執行 `node cli.cjs repair`），再重新開啟 T3 Code。
@@ -281,7 +281,9 @@ node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check
 # 若安裝時用了 --no-companions，驗證也要帶上：
 #   node scripts/install-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --check --no-companions
 
-# 更新覆蓋層：拉取最新程式碼 → 重新安裝 → 重新套用 enhancer 補丁
+# 從最新 GitHub Release 安全更新（強制 SHA-256 驗證）
+node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild
+# 或從 git 儲存庫更新：
 git pull
 ./install.sh /path/to/t3code-enhancer
 
@@ -367,7 +369,7 @@ install.sh  一行命令安裝腳本
 <a id="privacy"></a>
 ## 隱私、相容性與升級
 
-- **純本機。** 沒有遙測、統計上報或第三方請求。設定儲存在瀏覽器／桌面端的 `localStorage`；統計服務只監聽 `127.0.0.1` 且為唯讀。
+- **預設純本機。** 沒有遙測或統計上報。可選的 GitHub Releases 版本檢查（可在 **設定 → Prism → 自動檢查更新** 中關閉）僅存取 `api.github.com` 查詢最新版本。設定儲存在瀏覽器／桌面端的 `localStorage`；統計服務只監聽 `127.0.0.1` 且為唯讀。
 - **你的資料只屬於你。** 本儲存庫不包含任何個人憑證、權杖、供應商橋接或本機設定。
 - **佈景主題自適應。** 面板全部使用目前主題的 CSS 變數，並複製目前主題的面板頂部裝飾（例如雪頂），讓主題裝飾保持可見、絕不被替換；分類顏色同樣由主題推導。
 - **優雅降級。** DOM 錨點缺失、T3 版面變動或統計服務未執行時，只會隱藏受影響的部分，T3 Code 照常可用。
@@ -391,7 +393,7 @@ install.sh  一行命令安裝腳本
 ## 開發
 
 ```bash
-node --test test/prism.test.mjs                  # 27 項測試，無需安裝 T3 Code
+node --test test/prism.test.mjs                  # 29 項測試，無需安裝 T3 Code
 node scripts/install-overlay.mjs --help          # 查看安裝腳本選項
 ```
 
