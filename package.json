@@ -1,6 +1,6 @@
 {
   "name": "t3code-prism-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude Desktop-style context meter, multi-pool quota rings, live throughput, Liquid Glass settings and companions overlay for T3 Code.",
   "license": "GPL-3.0-only",
   "private": true,
