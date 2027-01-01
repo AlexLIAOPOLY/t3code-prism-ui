@@ -2,6 +2,7 @@
   const I18N = {
     zh: {
       navThemes: "主题", themeTitle: "同一个工作台，十一种 T3 主题",
+      themePlay: "自动轮播", themePause: "暂停轮播",
       navCompare: "对比演示",
       navFeatures: "核心特性",
       navGallery: "完整界面",
@@ -92,6 +93,7 @@
     },
     en: {
       navThemes: "Themes", themeTitle: "One workspace, eleven T3 themes",
+      themePlay: "Auto-play", themePause: "Pause",
       navCompare: "Compare",
       navFeatures: "Features",
       navGallery: "Full UI",
@@ -668,12 +670,40 @@
       entries.forEach(({target,isIntersecting})=>{
         if (!isIntersecting) return;
         reveal.unobserve(target);
-        if (!reduced.matches) target.animate([{opacity:0.2,translate:"0 24px"},{opacity:1,translate:"0 0"}],
-          {duration:620,easing:"cubic-bezier(.16,1,.3,1)"});
+        const delay = Number(target.dataset.stagger || 0);
+        if (!reduced.matches) target.animate([{opacity:0.15,translate:"0 22px",scale:"0.985"},{opacity:1,translate:"0 0",scale:"1"}],
+          {duration:640,delay,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"});
       });
     },{threshold:0.06});
-    document.querySelectorAll(".section-head,.theme-player,.cmp-card,.bento-card,.ui-shot,.gif-frame").forEach(el=>reveal.observe(el));
+    document.querySelectorAll(".section-head,.compare-shell,.theme-player,.cmp-card,.bento-card,.mini-card,.ui-shot,.gif-card,.term-card").forEach((el,i)=>{
+      el.dataset.stagger = String((i % 3) * 70);
+      reveal.observe(el);
+    });
   }
+
+  // Theme player auto-cycle play/pause
+  const themePlayBtn = document.getElementById("theme-play");
+  let themeTimer = 0;
+  const syncThemePlayLabel = () => {
+    if (!themePlayBtn) return;
+    const on = Boolean(themeTimer);
+    themePlayBtn.setAttribute("aria-pressed", String(on));
+    const dict = I18N[lang] || I18N.zh;
+    themePlayBtn.textContent = on ? dict.themePause : dict.themePlay;
+  };
+  const stopThemeCycle = () => {
+    if (themeTimer) { clearInterval(themeTimer); themeTimer = 0; }
+    syncThemePlayLabel();
+  };
+  themePlayBtn?.addEventListener("click", () => {
+    if (themeTimer) { stopThemeCycle(); return; }
+    themeTimer = setInterval(() => {
+      if (!document.hidden) selectTheme(themeIndex + 1, false);
+    }, 3400);
+    syncThemePlayLabel();
+  });
+  document.querySelectorAll("[data-theme-step]").forEach(b => b.addEventListener("click", stopThemeCycle));
+  themeRail?.addEventListener("click", (e) => { if (e.target.closest?.("button")) stopThemeCycle(); });
 
   const applyLang = (next) => {
     lang = next === "en" ? "en" : "zh";
@@ -691,6 +721,7 @@
       b.setAttribute("aria-label",Number(b.dataset.themeStep)>0 ? (lang==="zh"?"下一个主题":"Next theme") : (lang==="zh"?"上一个主题":"Previous theme"));
     });
     document.querySelectorAll(".cmp-knob").forEach(k=>k.setAttribute("aria-label",lang==="zh"?"对比分割线":"Comparison divider"));
+    syncThemePlayLabel();
     renderGalleryCaps();
     renderShowcase();
     renderCompare();
@@ -816,14 +847,185 @@
     if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
 
-  // Floating capsule navbar on scroll
+  // Floating capsule navbar, scroll progress bar & active section indicator
   const floatNav = document.getElementById("float-nav");
+  const scrollBar = document.getElementById("scroll-progress");
+  const navLinks = [...document.querySelectorAll(".float-nav-links a[href^='#']")];
+  const navTargets = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const syncFloatNav = () => {
-    if (!floatNav) return;
-    floatNav.classList.toggle("is-visible", window.scrollY > 360);
+    const y = window.scrollY;
+    if (floatNav) floatNav.classList.toggle("is-visible", y > 360);
+    if (scrollBar) {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollBar.style.transform = `scaleX(${Math.max(0, Math.min(1, y / max)).toFixed(4)})`;
+    }
+    if (navTargets.length) {
+      let activeId = navTargets[0].id;
+      const mark = y + Math.min(260, window.innerHeight * 0.32);
+      for (const sec of navTargets) {
+        if (sec.offsetTop <= mark) activeId = sec.id;
+      }
+      navLinks.forEach(a => {
+        const isOn = a.getAttribute("href") === "#" + activeId;
+        if (isOn) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
   };
   window.addEventListener("scroll", syncFloatNav, { passive: true });
+  window.addEventListener("resize", syncFloatNav, { passive: true });
   syncFloatNav();
+
+  // One-shot hero compare intro sweep (cancels on first user gesture)
+  if (cmpStage && !reduced.matches && "IntersectionObserver" in window) {
+    let sweepRaf = 0, swept = false, userTouched = false;
+    const cancelSweep = () => { userTouched = true; if (sweepRaf) { cancelAnimationFrame(sweepRaf); sweepRaf = 0; } };
+    cmpStage.addEventListener("pointerdown", cancelSweep, { once: true });
+    cmpKnob?.addEventListener("keydown", cancelSweep, { once: true });
+    const sweepObs = new IntersectionObserver(entries => {
+      if (swept || userTouched || !entries.some(e => e.isIntersecting)) return;
+      swept = true;
+      sweepObs.disconnect();
+      const t0 = performance.now(), dur = 1350;
+      const ease = p => 0.5 - 0.5 * Math.cos(Math.PI * p);
+      const step = now => {
+        if (userTouched || reduced.matches) return;
+        const p = Math.min(1, (now - t0) / dur);
+        const pct = p < 0.33 ? 50 - 15 * ease(p / 0.33)
+          : p < 0.68 ? 35 + 28 * ease((p - 0.33) / 0.35)
+          : 63 - 13 * ease((p - 0.68) / 0.32);
+        setSplit(pct);
+        if (p < 1) sweepRaf = requestAnimationFrame(step);
+        else sweepRaf = 0;
+      };
+      sweepRaf = requestAnimationFrame(step);
+    }, { threshold: 0.45 });
+    sweepObs.observe(cmpStage);
+  }
+
+  // Pointer-tracking prismatic spotlight & gentle 3D tilt (fine pointers only)
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const spotCards = document.querySelectorAll(".bento-card,.mini-card,.cmp-card,.ui-shot,.gif-card,.term-card,.theme-player,.showcase");
+    spotCards.forEach(card => {
+      const tiltOk = !reduced.matches && card.matches(".bento-card,.mini-card,.gif-card,.term-card");
+      let raf = 0, lastE = null;
+      card.addEventListener("pointermove", e => {
+        lastE = e;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (!lastE) return;
+          const r = card.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const lx = lastE.clientX - r.left, ly = lastE.clientY - r.top;
+          card.style.setProperty("--mx", Math.round(lx) + "px");
+          card.style.setProperty("--my", Math.round(ly) + "px");
+          card.style.setProperty("--spot", "1");
+          if (tiltOk) {
+            const nx = (lx / r.width) - 0.5, ny = (ly / r.height) - 0.5;
+            card.style.setProperty("--ry", (nx * 4.2).toFixed(2) + "deg");
+            card.style.setProperty("--rx", (-ny * 4.2).toFixed(2) + "deg");
+          }
+        });
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        card.style.setProperty("--spot", "0");
+        if (tiltOk) {
+          card.style.setProperty("--rx", "0deg");
+          card.style.setProperty("--ry", "0deg");
+        }
+      }, { passive: true });
+    });
+  }
+
+  // Interactive Hero Optical Prism Ribbon & Stardust Canvas
+  const heroCv = document.getElementById("hero-prism-canvas");
+  const heroWrap = document.querySelector(".hero-wrap");
+  if (heroCv && heroWrap) {
+    const ctx = heroCv.getContext("2d");
+    const dust = Array.from({ length: 32 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      r: 0.9 + (i % 4) * 0.55,
+      s: 0.008 + (i % 5) * 0.004,
+      p: i * 0.618 * Math.PI * 2,
+      hue: [212, 198, 258, 326][i % 4],
+    }));
+    let ptrX = 0.5, ptrY = 0.35, inView = true, raf = 0, frames = 0, cw = 0, ch = 0;
+    const resize = () => {
+      const r = heroWrap.getBoundingClientRect();
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      cw = Math.max(320, Math.round(r.width));
+      ch = Math.max(260, Math.round(r.height));
+      heroCv.width = Math.round(cw * dpr);
+      heroCv.height = Math.round(ch * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const draw = now => {
+      raf = 0;
+      if (!ctx || !inView || document.hidden) return;
+      const t = now * 0.00045;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.globalCompositeOperation = "lighter";
+      const ribbons = [
+        [214, 0.085, 0.28, 0.14, 0.9],
+        [195, 0.075, 0.52, 0.16, 1.25],
+        [262, 0.07, 0.72, 0.13, 0.75],
+      ];
+      for (let i = 0; i < ribbons.length; i++) {
+        const [hue, alpha, baseY, amp, freq] = ribbons[i];
+        const pxShift = (ptrX - 0.5) * 64 * (i % 2 === 0 ? 1 : -0.7);
+        const pyShift = (ptrY - 0.35) * 34;
+        const grad = ctx.createLinearGradient(0, 0, cw, ch * 0.75);
+        grad.addColorStop(0, `hsla(${hue}, 88%, 68%, 0)`);
+        grad.addColorStop(0.35, `hsla(${hue}, 92%, 70%, ${alpha})`);
+        grad.addColorStop(0.68, `hsla(${(hue + 28) % 360}, 86%, 72%, ${alpha * 0.85})`);
+        grad.addColorStop(1, `hsla(${hue}, 88%, 68%, 0)`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = Math.max(46, ch * 0.11);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let x = -80; x <= cw + 80; x += 48) {
+          const u = x / cw;
+          const y = ch * baseY + pyShift + Math.sin(u * Math.PI * 2 * freq + t * (1 + i * 0.25) + i) * ch * amp + Math.cos(u * 3 - t) * 18;
+          if (x === -80) ctx.moveTo(x + pxShift, y);
+          else ctx.lineTo(x + pxShift, y);
+        }
+        ctx.stroke();
+      }
+      for (const d of dust) {
+        const x = ((d.x + Math.sin(t * 1.1 + d.p) * 0.025 + (ptrX - 0.5) * 0.03 + 1) % 1) * cw;
+        const y = ((d.y - t * d.s + 10) % 1) * ch;
+        const a = 0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3 + d.p));
+        ctx.fillStyle = `hsla(${d.hue}, 90%, 82%, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      heroCv.dataset.frames = String(++frames);
+      if (!reduced.matches) raf = requestAnimationFrame(draw);
+    };
+    resize();
+    heroWrap.addEventListener("pointermove", e => {
+      const r = heroWrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      ptrX = (e.clientX - r.left) / r.width;
+      ptrY = (e.clientY - r.top) / r.height;
+    }, { passive: true });
+    window.addEventListener("resize", () => { resize(); if (!raf && inView) raf = requestAnimationFrame(draw); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && inView && !raf && !reduced.matches) raf = requestAnimationFrame(draw); });
+    if ("IntersectionObserver" in window) {
+      const ho = new IntersectionObserver(entries => {
+        inView = entries.some(e => e.isIntersecting);
+        if (inView && !raf && !reduced.matches) raf = requestAnimationFrame(draw);
+        else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }, { threshold: 0.02 });
+      ho.observe(heroWrap);
+    }
+    raf = requestAnimationFrame(draw);
+  }
 
   // Copy buttons for terminal cards
   const fallbackCopy = (text) => {

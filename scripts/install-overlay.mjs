@@ -37,6 +37,8 @@ const VENDOR = [
   ["t3PrismScroll", "middle-autoscroll.js"],
   ["t3PrismFocus", "strict-input-focus.js"],
   ["t3PrismOpticsColor", "optics-color.js"],
+  ["t3PrismOpticsDna", "optics-dna.js"],
+  ["t3PrismHomePlaque", "home-plaque.js"],
   ["t3PrismRim", "prism-rim-canvas.js"],
   ["t3PrismMotion", "motion-engine.js"],
   ["t3PrismConvAura", "conv-aura.js"],
@@ -50,6 +52,8 @@ const VENDOR = [
   ["t3PrismTildeGuard", "markdown-single-tilde-guard.js"],
   ["t3PrismBatteryGuard", "battery-power-guard.js"],
   ["t3PrismWpAdmire", "wallpaper-admire.js"],
+  ["t3PrismVialCore", "vial-core.js"],
+  ["t3PrismAnnotationBasket", "annotation-basket.js"],
 ];
 const BEGIN = "// ---- vendor:obsidian-prism begin (GPL-3.0, see vendor/obsidian-prism) ----\n";
 const END = "// ---- vendor:obsidian-prism end ----\n";
@@ -64,7 +68,8 @@ function content(srcRel, companions) {
     const ret = name === "t3PrismConvAura"
       ? "return (module.exports && Object.keys(module.exports).length) ? module.exports : (globalThis.__agPrismConvAura || module.exports);"
       : "return module.exports;";
-    return "var " + name + " = (function () {\nconst module = { exports: {} };\n" +
+    const req = name === "t3PrismVialCore" ? "const require = () => null;\n" : "";
+    return "var " + name + " = (function () {\nconst module = { exports: {} };\n" + req +
       fs.readFileSync(path.join(ROOT, "vendor", "obsidian-prism", file), "utf8").replace(/^\uFEFF/, "") +
       "\n" + ret + "\n})();\n";
   }).join("");

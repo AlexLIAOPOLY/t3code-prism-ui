@@ -2671,7 +2671,7 @@ export function t3ContextBreakdownFrom(input = {}) {
     if (reading && !composition?.contextBreakdown && !reading.lastInputTokens && !reading.inputTokens) {
       const split = [usage,...turnReports].find(r => r && matches(r) && fresh(r) &&
         r.usedTokens === realUsed && (!r.maxTokens || r.maxTokens === maxTokens) &&
-        (r.lastInputTokens || r.inputTokens) && t3ParseTimestamp(r.updatedAt) === t3ParseTimestamp(reading.updatedAt));
+        (r.lastInputTokens || r.inputTokens) && Math.abs((t3ParseTimestamp(r.updatedAt) || 0) - (t3ParseTimestamp(reading.updatedAt) || 0)) <= 600_000);
       if (split) composition = split;
     }
     const { slices,deferred } = t3MeasuredSlices(composition,usedTokens,maxTokens,reserveTokens,remainingTokens);
@@ -7660,7 +7660,7 @@ const T3_LANDING_CSS = `
 .t3e-landing-model{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:3px 4px}
 .t3e-landing-model span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t3e-landing-model em{font-style:normal;color:var(--muted-foreground)}
-.t3e-pet{position:fixed;z-index:6;background:none;border:0;padding:0;cursor:pointer;line-height:0;image-rendering:pixelated;transition:transform 1.6s linear}
+.t3e-pet{position:fixed;z-index:14;background:none;border:0;padding:0;cursor:pointer;line-height:0;image-rendering:pixelated;transition:transform 1.6s linear}
 .t3e-pet svg{width:100%;height:100%;overflow:visible}
 .t3e-pet[data-motion] svg{animation:t3e-pet-breathe 3s steps(2) infinite}
 .t3e-pet[data-motion] .t3e-pet-eyes{animation:t3e-pet-blink 5s steps(1) infinite}
@@ -7689,13 +7689,13 @@ const T3_LANDING_CSS = `
 .t3e-nc-hero-title[data-t3e-greet]{font-size:0!important}
 .t3e-nc-hero-title[data-t3e-greet]::after{content:attr(data-t3e-greet);font-size:var(--t3e-greet-size)}
 .t3e-pet{touch-action:none}
-.t3e-rig{position:fixed;z-index:6;height:84px;pointer-events:none}
+.t3e-rig{position:fixed;z-index:14;height:84px;pointer-events:none}
 .t3e-rig[hidden]{display:none}
 .t3e-rig *{box-sizing:border-box}
 .t3e-rig .ag-v2-mascot-actor{position:absolute;inset:auto auto 0 0;width:96px;height:84px;pointer-events:auto;cursor:grab;touch-action:none;outline:0}
 .t3e-rig .ag-v2-mascot-canvas{position:relative;z-index:1;width:96px;height:84px;display:block;image-rendering:pixelated;pointer-events:none}
 .t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:none}
-.t3e-pet-say{position:fixed;z-index:7;max-width:220px;padding:5px 10px;border-radius:calc(var(--radius,.5rem) + 2px);border:1px solid var(--app-theme-border,var(--border));font-size:12px;line-height:1.4;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent);backdrop-filter:blur(10px)}
+.t3e-pet-say{position:fixed;z-index:16;max-width:220px;padding:5px 10px;border-radius:calc(var(--radius,.5rem) + 2px);border:1px solid var(--app-theme-border,var(--border));font-size:12px;line-height:1.4;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent);backdrop-filter:blur(10px)}
 .t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
 .t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
 .t3e-prefs-reset{margin-top:8px;text-align:right}
@@ -8426,6 +8426,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   sidebarRestyle:false, sidebarNavFold:false, sidePanelVerticalTabs:false, ignoreReducedMotion:false,
   contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise", singleTildeGuard:false,
   uiFontCustom:"", chatFontCustom:"", codeFontCustom:"", terminalFontCustom:"",
+  vialMode:false, annotationBasket:false, homePlaque:false, compactThreshold:80, perfMode:"balanced",
 });
 const T3_EXTRA_CHOICES = {
   glow:["off","running","always"], chatFont:["default","serif","rounded","kaiti","mono","system"],
@@ -8442,6 +8443,7 @@ const T3_EXTRA_CHOICES = {
   convRipple:["off","subtle","medium","full"], thoughtView:["immersive","bilingual"],
   permissionIconTone:["off","duotone"], placeholderStyle:["default","studio"],
   aiEnhancePreset:["concise","architecture","debug","elaborate"],
+  compactThreshold:[60,70,80,90], perfMode:["balanced","quality","eco"],
 };
 const T3_THREAD_ORDER_KEY = "t3e-prism-thread-order";
 export function t3ProjectHue(name) {
@@ -8570,12 +8572,12 @@ export function t3ExtraCss(s) {
   if (size) css.push(`${msg},${msg} p,${msg} li,[data-chat-composer-form] [contenteditable]{font-size:${size}!important}`);
   if (s.ligatures) css.push(`pre,code{font-variant-ligatures:contextual common-ligatures!important}`);
   if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
-  if (s.rim) css.push(`[data-slot="composer-shell"],.t3e-card[data-ag-cs-prism-box]{position:relative}`);
+  if (s.rim) css.push(`[data-slot="composer-shell"],[data-chat-composer-main-surface][data-ag-cs-prism-box],.t3e-card[data-ag-cs-prism-box]{position:relative}`);
   if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
   // With contained long code the header already sits above the scrolling box.
   if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
-  if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
+  if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key],[data-diff],[data-diff-type]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
   if (s.codexFlow) css.push(`[data-timeline-row-kind="work"] .border,[data-timeline-row-kind="working"] .border{border-color:color-mix(in srgb,var(--border) 35%,transparent)!important;background:transparent!important}[data-timeline-row-kind="work"]{padding-top:2px!important;padding-bottom:2px!important}`);
   if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .4s cubic-bezier(.2,.7,.2,1)}@keyframes t3e-fade{from{opacity:.16;translate:0 5px}to{opacity:1;translate:0 0}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
@@ -8590,19 +8592,19 @@ export function t3ExtraCss(s) {
   const termF = t3CleanFont(s.terminalFontCustom) || T3_CODE_FONTS[s.terminalFont] || "";
   if (termF) css.push(`.xterm,.xterm-rows,.xterm-screen,.xterm span{font-family:${termF}!important}`);
   const radius = { sharp:"0.125rem", soft:"0.75rem", round:"1.1rem" }[s.corners];
-  if (radius) css.push(`:root{--radius:${radius}!important;--radius-sm:calc(${radius} * .6)!important;--radius-md:calc(${radius} * .85)!important;--radius-lg:${radius}!important;--radius-xl:calc(${radius} * 1.25)!important;--radius-2xl:calc(${radius} * 1.5)!important}[data-slot="composer-shell"],[data-user-message-bubble],.t3e-landing,.t3e-prefs-box,.t3e-card{border-radius:${radius}!important}`);
+  if (radius) css.push(`:root{--radius:${radius}!important;--radius-sm:calc(${radius} * .6)!important;--radius-md:calc(${radius} * .85)!important;--radius-lg:${radius}!important;--radius-xl:calc(${radius} * 1.25)!important;--radius-2xl:calc(${radius} * 1.5)!important}[data-slot="composer-shell"],[data-slot="composer-host"],[data-chat-composer-main-surface],[data-chat-composer-surface],[data-user-message-bubble],.t3e-landing,.t3e-prefs-box,.t3e-card{border-radius:${radius}!important}`);
   const bubble = '[data-message-role="user"] [data-user-message-bubble],[data-message-role="user"] .rounded-2xl';
   if (s.bubble === "prism") css.push(`${bubble}{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 16%,var(--card,var(--background))),color-mix(in srgb,var(--app-theme-accent,var(--primary)) 8%,var(--card,var(--background))))!important;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 20px color-mix(in srgb,var(--primary) 12%,transparent)!important;backdrop-filter:blur(14px)}`);
   if (s.bubble === "aura") css.push(`${bubble}{background:color-mix(in srgb,var(--card,var(--background)) 90%,var(--primary) 10%)!important;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 14%,transparent),0 8px 26px color-mix(in srgb,var(--primary) 18%,transparent)!important}`);
   if (s.bubble === "outline") css.push(`${bubble}{background:transparent!important;border:1px solid var(--border)!important}`);
   if (s.bubble === "tint") css.push(`${bubble}{background:color-mix(in srgb,var(--primary) 16%,var(--background))!important}`);
   if (s.bubble === "plain") css.push(`${bubble}{background:transparent!important;border-color:transparent!important;box-shadow:none!important}`);
-  if (s.composerRestyle) css.push(`[data-slot="composer-shell"]{background:color-mix(in srgb,var(--card,var(--background)) 82%,transparent)!important;backdrop-filter:blur(22px) saturate(165%)!important;border:1px solid color-mix(in srgb,var(--foreground) 14%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.16)!important}`);
+  if (s.composerRestyle) css.push(`[data-slot="composer-shell"],[data-chat-composer-main-surface]{background:color-mix(in srgb,var(--card,var(--background)) 82%,transparent)!important;backdrop-filter:blur(22px) saturate(165%)!important;border:1px solid color-mix(in srgb,var(--foreground) 14%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 36px rgba(0,0,0,.16)!important}[data-chat-composer-surface]{background:transparent!important}`);
   if (s.sidebarRestyle) css.push(`[data-sidebar="sidebar"],aside[data-slot="sidebar"]{background:color-mix(in srgb,var(--sidebar,var(--card,var(--background))) 84%,transparent)!important;backdrop-filter:blur(20px) saturate(150%)!important;border-right:1px solid color-mix(in srgb,var(--border) 78%,transparent)!important}`);
   if (s.sidebarNavFold) css.push(`[data-sidebar="content"] [data-thread-item]{margin-top:0!important;margin-bottom:0!important}[data-sidebar="header"]{padding-top:6px!important;padding-bottom:6px!important}`);
   if (s.sidePanelVerticalTabs) css.push(`[data-right-panel-tab-list]{flex-direction:column!important;align-items:stretch!important;width:auto!important;height:auto!important;overflow:visible!important}[data-right-panel-tab-list] > div{flex-direction:column!important;align-items:stretch!important;width:auto!important;height:auto!important}[data-right-panel-tab-list] [data-active-tab]{max-width:none!important;width:auto!important;justify-content:flex-start!important}[data-right-panel-tab-list] .t3e-new-tab-add{position:static!important;flex:none!important}`);
-  if (s.permissionIconTone === "duotone") css.push(`.t3e-perm-btn svg,[data-chat-composer-form] button[aria-label*="access" i] svg{color:var(--primary)!important;fill:color-mix(in srgb,var(--primary) 22%,transparent)!important}`);
-  if (s.placeholderStyle === "studio") css.push(`[data-chat-composer-form] [contenteditable][data-empty="true"]::before,[data-chat-composer-form] [data-placeholder]::before{font-style:italic!important;letter-spacing:.015em!important;opacity:.7!important}`);
+  if (s.permissionIconTone === "duotone") css.push(`.t3e-perm-btn svg,[data-composer-permissions-trigger] svg,[data-composer-permissions] svg,[data-chat-composer-form] button[aria-label*="access" i] svg{color:var(--primary)!important;fill:color-mix(in srgb,var(--primary) 22%,transparent)!important}`);
+  if (s.placeholderStyle === "studio") css.push(`[data-chat-composer-form] [contenteditable][data-empty="true"]::before,[data-chat-composer-form] [data-placeholder]::before,[data-chat-composer-form] .pointer-events-none.select-none{font-style:italic!important;letter-spacing:.015em!important;opacity:.7!important}`);
   const amb = Math.max(0, Math.min(100, Number.isFinite(s.ambientIntensity) ? s.ambientIntensity : 100)) / 100;
   if (amb !== 1 || s.auroraOrb === "on" || s.glow !== "off" || s.darkAura !== "off") {
     css.push(`:root{--t3e-amb:${amb}}.t3e-aurora-orb{opacity:${(0.64 * amb).toFixed(3)}!important}`);
@@ -8709,7 +8711,8 @@ html:not(.dark){
  --ag-prism-shadow-popover:0 20px 48px rgba(15,23,42,.16);
  --ag-borealis-island-shadow:0 20px 48px rgba(15,23,42,.14);
 }
-.t3e-glow,.t3e-glow-edge{position:fixed;pointer-events:none;z-index:5}
+.t3e-glow,.t3e-glow-edge{position:fixed;pointer-events:none;z-index:11}
+.t3e-glow-edge{z-index:12}
 .t3e-glow{mask-image:radial-gradient(51% 72% at 50% 70%,#000 58%,transparent),linear-gradient(transparent,#000 24%,#000 94%,transparent);mask-composite:intersect}
 html.dark .t3e-glow{mix-blend-mode:screen}
 .t3e-glow-edge[data-live][data-flow]::before{content:"";position:absolute;inset:-2px;padding:2px;border-radius:inherit;background:linear-gradient(110deg,transparent 18%,var(--halo) 36%,#51d5ff 48%,#bd8aff 58%,transparent 76%) 100% 0/240% 100%;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:t3e-orbit 2.8s linear infinite}
@@ -8720,7 +8723,7 @@ html[data-ag-cs-motion="ultra"] .t3e-ctx-speed-dot{animation:t3e-live-beat 1.7s 
 .t3e-glow-edge{--halo:color-mix(in oklab,var(--app-theme-accent,var(--primary,#5986ef)) 65%,#7584ff);
 box-shadow:0 0 0 1px color-mix(in srgb,var(--halo) 72%,transparent),0 0 14px 2px color-mix(in srgb,var(--halo) 46%,transparent),0 5px 35px 5px color-mix(in srgb,var(--halo) 26%,transparent)}
 @media(prefers-reduced-motion:no-preference){.t3e-glow-edge[data-flow]{transition:opacity .22s ease}}
-.t3e-crystal-bar{position:fixed;pointer-events:none;z-index:8;border-radius:999px;opacity:.96;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.t3e-crystal-bar{position:fixed;pointer-events:none;z-index:13;border-radius:999px;opacity:.96;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .t3e-crystal-bar[hidden]{display:none}
 .t3e-shader-world,.t3e-shader-atmo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147482990}
 html.dark .t3e-shader-world{mix-blend-mode:screen}
@@ -8733,7 +8736,7 @@ html[data-ag-wp-admire="1"] :is(.t3e-shader-world,.t3e-shader-atmo,.t3e-wall,.t3
 ::highlight(t3e-ink-2){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 58%,transparent)}
 ::highlight(t3e-ink-3){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 78%,transparent)}
 ::highlight(t3e-ink-4){color:color-mix(in srgb,var(--app-theme-text,var(--foreground)) 92%,transparent)}
-.t3e-tavern-wrap{position:fixed;z-index:8;display:flex;flex-direction:column;gap:6px;padding:7px;border-radius:15px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 76%,rgba(255,255,255,.32));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 80%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 18px 46px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);color:var(--app-theme-text,var(--card-foreground,var(--foreground)))}
+.t3e-tavern-wrap{position:fixed;z-index:13;display:flex;flex-direction:column;gap:6px;padding:7px;border-radius:15px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 76%,rgba(255,255,255,.32));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 80%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 18px 46px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);color:var(--app-theme-text,var(--card-foreground,var(--foreground)))}
 .t3e-tavern-wrap[hidden]{display:none}
 .t3e-tavern-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 80%,transparent);background:#0c1020;line-height:0}
 html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-surface,#e8eef6) 85%,#1e293b 15%)}
@@ -8743,7 +8746,7 @@ html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-s
 .t3e-tavern-slots button,.t3e-tavern-bar>.t3e-tv-act{flex:1;min-width:0;font:600 10.5px var(--font-sans,inherit);padding:3px 5px;border-radius:7px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--background) 42%,transparent);color:var(--muted-foreground);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t3e-tavern-slots button[aria-pressed="true"]{color:var(--foreground);border-color:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 72%,transparent);background:color-mix(in srgb,var(--t3e-tv-c,var(--primary)) 22%,transparent)}
 .t3e-tavern-bar>.t3e-tv-act{flex:none;padding:3px 7px}
-.ag-cs-prism-rim-cv{filter:saturate(1.45) drop-shadow(0 0 3px var(--ag-wp-prism-2,var(--primary)));position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;margin:0!important;padding:0!important;border:0!important}
+.ag-cs-prism-rim-cv{filter:saturate(1.45) drop-shadow(0 0 3px var(--ag-wp-prism-2,var(--primary)));position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;margin:0!important;padding:0!important;border:0!important}
 .ag-cs-smooth-caret{position:absolute;inset:0 auto auto 0;width:2px;height:20px;border-radius:1px;contain:layout style;will-change:transform,opacity;background:var(--primary);box-shadow:0 0 6px color-mix(in srgb,var(--primary) 55%,#0000);pointer-events:none;z-index:12;opacity:0;visibility:hidden;transition:transform 55ms ease,opacity 70ms ease}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"]{opacity:1;visibility:visible;animation:t3e-caret 1.05s step-end infinite}
 .ag-cs-smooth-caret[data-ag-cs-caret-visible="1"][data-ag-cs-caret-typing="1"]{animation:none}
@@ -8754,7 +8757,7 @@ html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-s
 .t3e-ripple{position:fixed;z-index:9;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;border:1px solid var(--primary);animation:t3e-ripple .7s ease-out forwards}
 @keyframes t3e-ripple{to{transform:scale(14);opacity:0}}
 .t3e-snow{position:fixed;inset:0;z-index:9;pointer-events:none}
-.t3e-outline{position:fixed;left:auto;right:12px;top:45%;z-index:6;max-width:200px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:6px;border:1px solid var(--app-theme-border,var(--border));border-radius:10px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--popover,var(--background))) 88%,transparent);color:var(--app-theme-text,var(--foreground));font-size:11px;backdrop-filter:blur(12px)}
+.t3e-outline{position:fixed;left:auto;right:12px;top:45%;z-index:14;max-width:200px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:1px;padding:6px;border:1px solid var(--app-theme-border,var(--border));border-radius:10px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--popover,var(--background))) 88%,transparent);color:var(--app-theme-text,var(--foreground));font-size:11px;backdrop-filter:blur(12px)}
 .t3e-outline[hidden],.t3e-stage[hidden]{display:none}
 .t3e-outline button{font:inherit;text-align:start;color:var(--muted-foreground);background:none;border:0;border-radius:5px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .t3e-outline button:hover{background:color-mix(in srgb,var(--foreground) 9%,transparent);color:var(--foreground)}
@@ -8793,8 +8796,8 @@ html:not(.dark) .t3e-tavern-frame{background:color-mix(in srgb,var(--app-theme-s
 @keyframes t3e-pp-in{0%{opacity:0;transform:translateY(5px) scale(.95)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes t3e-pp-sheen{0%{opacity:0;transform:translateX(-110%) skewX(-24deg)}35%{opacity:.95}100%{opacity:0;transform:translateX(135%) skewX(-24deg)}}
 @keyframes t3e-pp-ripple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(6)}}
-.t3e-keys-open{position:fixed;z-index:7;width:30px;height:30px;border-radius:9px;border:1px solid var(--app-theme-border,var(--border));background:var(--app-theme-surface-raised,var(--popover,var(--background)));color:var(--app-theme-text,var(--foreground));cursor:pointer}
-.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:7;writing-mode:vertical-rl;padding:11px 5px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 80%,rgba(255,255,255,.35));border-right:0;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);box-shadow:-4px 6px 20px rgba(0,0,0,.14),inset 1px 1px 0 rgba(255,255,255,.35);cursor:pointer}
+.t3e-keys-open{position:fixed;z-index:14;width:30px;height:30px;border-radius:9px;border:1px solid var(--app-theme-border,var(--border));background:var(--app-theme-surface-raised,var(--popover,var(--background)));color:var(--app-theme-text,var(--foreground));cursor:pointer}
+.t3e-dock-tab{position:fixed;right:0;top:28%;z-index:14;writing-mode:vertical-rl;padding:11px 5px;font:600 11px var(--font-sans,inherit);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 80%,rgba(255,255,255,.35));border-right:0;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);box-shadow:-4px 6px 20px rgba(0,0,0,.14),inset 1px 1px 0 rgba(255,255,255,.35);cursor:pointer}
 .t3e-dock{position:fixed;top:8px;right:8px;bottom:8px;z-index:2147481000;width:min(var(--t3e-dock-w,440px),calc(100vw - 16px));display:flex;flex-direction:column;border-radius:calc(var(--radius,.75rem) + 8px);border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 72%,rgba(255,255,255,.45));background:linear-gradient(180deg,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 84%,rgba(255,255,255,.16)) 0%,color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent) 100%);color:var(--app-theme-text,var(--card-foreground,var(--foreground)));backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),-18px 8px 48px rgba(0,0,0,.28);overflow:hidden}
 html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,color-mix(in srgb,var(--card,var(--popover,var(--background))) 80%,transparent) 100%);border-color:color-mix(in srgb,var(--border) 70%,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),-18px 8px 54px rgba(0,0,0,.55)}
 .t3e-dock-resize{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5;-webkit-app-region:no-drag}
@@ -8813,7 +8816,7 @@ html.dark .t3e-dock{background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,c
 .t3e-rim-canvas[hidden]{display:none}
 .t3e-ripple-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 .t3e-ripple-canvas[hidden]{display:none}
-.t3e-ctx-guard{position:fixed;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--font-sans,inherit);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 88%,#f59e0b 12%);color:var(--foreground);backdrop-filter:blur(12px);pointer-events:auto;cursor:pointer;font-family:inherit;line-height:1.35}
+.t3e-ctx-guard{position:fixed;z-index:14;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 11.5px var(--font-sans,inherit);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 88%,#f59e0b 12%);color:var(--foreground);backdrop-filter:blur(12px);pointer-events:auto;cursor:pointer;font-family:inherit;line-height:1.35}
 .t3e-ctx-guard:hover{filter:brightness(1.06)}
 .t3e-ctx-guard[data-high="1"]{border-color:color-mix(in srgb,#ef4444 65%,transparent);background:color-mix(in srgb,var(--card,var(--background)) 86%,#ef4444 14%)}
 .t3e-ctx-guard[hidden]{display:none}
@@ -8890,7 +8893,21 @@ html.dark .t3e-aurora-orb{mix-blend-mode:screen}
 .t3e-ctx-menu[hidden]{display:none}
 .t3e-ctx-menu button{font:inherit;font-size:12.5px;text-align:left;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
 .t3e-ctx-menu button:hover{background:color-mix(in srgb,var(--primary) 14%,transparent)}
-.t3e-scroll-btns{position:fixed;right:18px;bottom:118px;z-index:7;display:flex;flex-direction:column;gap:6px}
+.t3e-scroll-btns{position:fixed;right:18px;bottom:118px;z-index:14;display:flex;flex-direction:column;gap:6px}
+.t3e-vial-wrap{position:fixed;z-index:13;bottom:16px;right:16px;width:58px;height:118px;padding:4px 4px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 74%,rgba(255,255,255,.32));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.26);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--app-theme-text,var(--foreground))}
+.t3e-vial-wrap[hidden]{display:none}
+.t3e-vial-canvas{width:46px;height:96px;display:block}
+.t3e-vial-pct{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:600 10px/1 var(--font-mono,ui-monospace,monospace);color:var(--app-theme-text,var(--foreground));opacity:.88;pointer-events:none}
+.ag-prism-wp-plaque{position:fixed!important;left:var(--t3e-plaque-left,274px);bottom:18px;z-index:14!important;display:flex;flex-direction:column;gap:7px;min-width:196px;max-width:260px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 72%,rgba(255,255,255,.32));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 78%,transparent);color:var(--app-theme-text,var(--foreground));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);font-size:12px}
+.ag-prism-wp-plaque[hidden]{display:none!important}
+.ag-wp-plq-head{display:flex;flex-direction:column;gap:2px}
+.ag-wp-plq-title{font-weight:600;color:var(--app-theme-text,var(--foreground))}
+.ag-wp-plq-badge{font-size:10.5px;color:var(--muted-foreground)}
+.ag-wp-plq-row{display:flex;align-items:center;gap:6px}
+.ag-wp-plq-swatches{display:flex;gap:5px}
+.ag-wp-plq-dot{width:14px;height:14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);padding:0;cursor:pointer}
+.ag-wp-plq-actions{display:flex;gap:6px}
+.ag-wp-plq-btn{font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--app-theme-border,var(--border));background:color-mix(in srgb,var(--app-theme-surface,var(--background)) 45%,transparent);color:var(--app-theme-text,var(--foreground));cursor:pointer}
 .t3e-scroll-btns[hidden]{display:none}
 .t3e-scroll-btns button{width:30px;height:30px;border-radius:999px;border:1px solid var(--app-theme-border,var(--border));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 90%,transparent);color:var(--app-theme-text,var(--foreground));cursor:pointer;backdrop-filter:blur(8px)}
 .t3e-thought-cfg{margin-left:8px;font:inherit;font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer}
@@ -8961,6 +8978,11 @@ const T3_EXTRA_ROWS = [
   ["prismDockPinned","Pin Prism dock","固定侧边面板","","",[[true,"On","开"],[false,"Off","关"]]],
   ["aiEnhancePreset","Prompt preset","优化预设","","",[["concise","Concise","精简"],["architecture","Arch","架构"],["debug","Debug","排错"],["elaborate","Detail","详尽"]]],
   ["singleTildeGuard","Single-tilde guard","单波浪号保护","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["vialMode","Liquid water vial","液态水瓶刻度","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["annotationBasket","Annotation basket","共享批注篮","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["homePlaque","Gallery plaque","主页画册铭牌","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["compactThreshold","Guard threshold","警戒阈值","","",[[60,"60%","60%"],[70,"70%","70%"],[80,"80%","80%"],[90,"90%","90%"]]],
+  ["perfMode","Performance mode","性能模式","","",[["balanced","Balanced","均衡"],["quality","Quality","高画质"],["eco","Eco","省电"]]],
 ];
 
 // Wallpaper Engine projects are data only. No filesystem paths, scripts, web
@@ -9208,6 +9230,10 @@ export function t3StartExtras(win = globalThis.window) {
   if (typeof t3PrismMascotHop !== "undefined") { globalThis.__agPrismMascotHop = t3PrismMascotHop; win.__agPrismMascotHop = t3PrismMascotHop; }
   if (typeof t3PrismCtxMenuI18n !== "undefined") { globalThis.__agPrismContextMenuI18n = t3PrismCtxMenuI18n; win.__agPrismContextMenuI18n = t3PrismCtxMenuI18n; }
   if (typeof t3PrismOpticsColor !== "undefined") { globalThis.__agPrismWpOpticsColor = t3PrismOpticsColor; win.__agPrismWpOpticsColor = t3PrismOpticsColor; }
+  if (typeof t3PrismOpticsDna !== "undefined") { globalThis.__agPrismWpOpticsDna = t3PrismOpticsDna; win.__agPrismWpOpticsDna = t3PrismOpticsDna; }
+  if (typeof t3PrismHomePlaque !== "undefined") { globalThis.__agPrismWpHomePlaque = t3PrismHomePlaque; win.__agPrismWpHomePlaque = t3PrismHomePlaque; }
+  if (typeof t3PrismVialCore !== "undefined") { globalThis.__agPrismVialCore = t3PrismVialCore; win.__agPrismVialCore = t3PrismVialCore; }
+  if (typeof t3PrismAnnotationBasket !== "undefined") { globalThis.__agPrismAnnotationBasketFactory = t3PrismAnnotationBasket.createAnnotationBasket; win.__agPrismAnnotationBasketFactory = t3PrismAnnotationBasket.createAnnotationBasket; }
   let accentRgbCache = { at: 0, rgb: [91, 137, 214] }, accentSampleCv = null, accentThemeMo = null;
   const readThemeAccentRgb = () => {
     const now = Date.now();
@@ -9257,6 +9283,7 @@ export function t3StartExtras(win = globalThis.window) {
     convRipple:"visual", thoughtView:"ai", permissionIconTone:"visual", placeholderStyle:"visual",
     composerRestyle:"visual", sidebarRestyle:"work", sidebarNavFold:"work", sidePanelVerticalTabs:"work",
     ignoreReducedMotion:"visual", contextGuard:"work", prismDockPinned:"work", aiEnhancePreset:"ai", singleTildeGuard:"code",
+    vialMode:"visual", annotationBasket:"work", homePlaque:"wall", compactThreshold:"work", perfMode:"backup",
   };
   const t = (en,cn) => zh() ? cn : en;
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -9336,9 +9363,13 @@ export function t3StartExtras(win = globalThis.window) {
     }
     frame = win.requestAnimationFrame(paint);
   };
+  const composerSurfaceOf = shell => shell?.querySelector?.('[data-chat-composer-main-surface],[data-slot="composer-host"]') || shell;
   const showGlow = (shell, rect, working) => {
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     if (!core?.mountBrandHorizonGlow) return;
+    const surf = composerSurfaceOf(shell);
+    const sr = surf?.getBoundingClientRect?.();
+    if (sr && sr.width > 0 && sr.height > 0) rect = sr;
     const now = win.performance?.now?.() || Date.now();
     if (working && !auraWasWorking) { auraPhase = "start"; auraPhaseAt = now; }
     else if (working && auraPhase === "start" && now - auraPhaseAt > 1150) { auraPhase = "running"; auraPhaseAt = now; }
@@ -9352,7 +9383,7 @@ export function t3StartExtras(win = globalThis.window) {
     const pad = Math.min(144,Math.round(rect.width * 0.23));
     const width = Math.round(rect.width) + 2*pad, height = Math.round(Math.max(180,Math.min(360,win.innerHeight*0.32)));
     const bottom = Math.min(24,Math.max(0,win.innerHeight - rect.bottom));
-    const radius = Math.min(rect.height/2,rect.width/2,parseFloat(win.getComputedStyle(shell,"::before").borderTopLeftRadius) || parseFloat(win.getComputedStyle(shell).borderTopLeftRadius) || 0);
+    const radius = Math.min(rect.height/2,rect.width/2,parseFloat(win.getComputedStyle(surf).borderTopLeftRadius) || parseFloat(win.getComputedStyle(shell,"::before").borderTopLeftRadius) || parseFloat(win.getComputedStyle(shell).borderTopLeftRadius) || 16);
     if (!canvas) {
       edge = el("div","t3e-glow-edge"); edge.setAttribute("aria-hidden","true"); doc.body.append(edge);
       canvas = el("canvas","t3e-glow"); canvas.setAttribute("aria-hidden","true"); doc.body.append(canvas);
@@ -9570,6 +9601,7 @@ export function t3StartExtras(win = globalThis.window) {
     setIf("data-ag-cs-accent", s.accentTone || "follow");
     setIf("data-ag-cs-palette", s.palette === "warm" || s.palette === "terracotta" ? "warm" : "obsidian");
     setIf("data-ag-cs-light-preset", s.palette === "alabaster" || s.palette === "terracottaDay" ? "alabaster" : "crystal");
+    setIf("data-ag-cs-perf-mode", s.perfMode === "eco" ? "eco" : (s.perfMode === "quality" ? "quality" : "balanced"));
     if (typeof t3PrismReducedMotionGuard !== "undefined") t3PrismReducedMotionGuard.applyIgnoreReducedMotion(s.ignoreReducedMotion,doc,win);
     else setIf("data-ag-cs-ignore-rm", s.ignoreReducedMotion ? "1" : "0");
     if (s.rim && s.accentTone === "follow") {
@@ -9687,7 +9719,7 @@ export function t3StartExtras(win = globalThis.window) {
       if (node.getAttribute("data-ag-cs-prism-box") !== "1") node.setAttribute("data-ag-cs-prism-box", "1");
       if (mirror && node.getAttribute("data-ag-cs-prism-mirror") !== "1") node.setAttribute("data-ag-cs-prism-mirror", "1");
     };
-    tag(shell, false);
+    tag(composerSurfaceOf(shell), false);
     for (const panel of doc.querySelectorAll(".t3e-card,.t3e-prefs-toolbar,.t3e-ctx-menu:not([hidden])")) tag(panel);
     tag(doc.querySelector(".t3e-landing"), true);
     if (!dock.hidden) tag(dock, false);
@@ -9753,7 +9785,7 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const rippleEnabledHere = () => {
     if (still() || doc.hidden || !s.ambientIntensity) return false;
-    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
+    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title,[data-t3e-new-chat-hero]") || /^\/(?:draft\/|$)/.test(t3RoutePath(win)));
     return isHome ? s.ripple : s.convRipple !== "off";
   };
   const getRipplePal = now => {
@@ -9785,7 +9817,7 @@ export function t3StartExtras(win = globalThis.window) {
     ripRaf = 0;
     if (!ripField || !ripWaves || !rippleEnabledHere()) { dropGlyphRipple(); return; }
     const active = Boolean(ripWaves.active() || ripField.busy());
-    const minGap = active ? 16 : 33;
+    const minGap = s.perfMode === "eco" ? 80 : (active ? 16 : 33);
     if (ripFrames === 0 || now - ripLastDraw >= minGap) {
       const dt = ripLastDraw ? Math.min(0.066,(now-ripLastDraw)/1000) : 0.016;
       ripLastDraw = now;
@@ -9916,7 +9948,8 @@ export function t3StartExtras(win = globalThis.window) {
     const items = nodes.map(n => (n.querySelector("[data-user-message-bubble]") ?? n).innerText.trim().replace(/\s+/g," ").slice(0,40));
     outline.hidden = items.length < 1 || win.innerWidth < 860;
     const mm = doc.querySelector('[data-testid="timeline-minimap"]')?.getBoundingClientRect();
-    outline.style.right = mm && mm.width > 0 ? Math.round(win.innerWidth - mm.left + 10) + "px" : "12px";
+    const mmRight = mm && mm.width > 0 && mm.left > win.innerWidth * 0.5;
+    outline.style.right = mmRight ? Math.round(win.innerWidth - mm.left + 10) + "px" : (dockTab.hidden ? "12px" : "44px");
     const sig = items.join("|");
     if (sig === outlineSig) return;
     outlineSig = sig;
@@ -9964,7 +9997,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (!shaderStart) shaderStart = now;
     const rm = still();
     const dt = shaderLast ? Math.min(0.1, Math.max(0.008, (now - shaderLast) / 1000)) : 0.016;
-    if (!rm && now - shaderLast < 30) { shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0; return; }
+    if (!rm && now - shaderLast < (s.perfMode === "eco" ? 80 : 30)) { shaderRaf = win.requestAnimationFrame?.(stepShaderWorld) ?? 0; return; }
     shaderLast = now;
     const dark = doc.documentElement.classList.contains("dark");
     const op = (1 - s.wallDim / 100) * (dark ? 0.76 : 0.47);
@@ -10108,6 +10141,7 @@ export function t3StartExtras(win = globalThis.window) {
       const ctx = tavernCv.getContext?.("2d");
       if (ctx) { t3PixelIsland(ctx, angle + Math.sin(now / 1000 * 0.45) * 0.16, now / 1000, dark, wasWorking); tavernCv.dataset.frames = String(++tavernFrames); }
     }
+    if (s.perfMode === "eco" && now - tavernLast < 70) { tavernRaf = win.requestAnimationFrame?.(stepTavern) ?? 0; return; }
     if (!rm && (!s.batterySaver || doc.hasFocus())) tavernRaf = win.requestAnimationFrame?.(stepTavern) ?? 0;
   };
   const dropScene=()=>{
@@ -10368,7 +10402,7 @@ export function t3StartExtras(win = globalThis.window) {
 
   // Prism dock: theme-native Liquid Glass drawer with resize handle, Pin toggle, category filter & keyboard 1-8.
   const DOCK_W_KEY = "t3e-prism-dock-w";
-  const dock = el("aside","t3e-dock"); dock.hidden = true;
+  const dock = el("div","t3e-dock"); dock.setAttribute("role","complementary"); dock.hidden = true;
   try { const sw = Number(win.localStorage.getItem(DOCK_W_KEY)); if (sw >= 360 && sw <= 580) dock.style.setProperty("--t3e-dock-w", sw + "px"); } catch {}
   doc.body.append(dock);
   const dockResize = el("div","t3e-dock-resize");
@@ -10680,6 +10714,10 @@ export function t3StartExtras(win = globalThis.window) {
       button(t("Open image","选图"), false, () => fileIn.click()), fileIn,
       button(t("Undo","撤销"), false, () => { annoHistory.pop(); renderAnno(); }),
       button(t("Clear","清空"), false, () => { annoHistory = []; renderAnno(); }),
+      ...(s.annotationBasket ? [button(t("Add to basket","加入批注篮"), false, () => {
+        const b = ensureBasket();
+        if (b?.add) b.add({ kind:"visual", note:t("Screenshot annotation","截图批注") + " (" + annoHistory.length + ")", source:"annotate" });
+      })] : []),
       button(t("Insert","插入输入框"), false, () => {
         annoCanvas.toBlob(blob => {
           if (!blob) return;
@@ -10921,12 +10959,12 @@ export function t3StartExtras(win = globalThis.window) {
       doc.querySelectorAll("[data-t3e-diff-compact]").forEach(n => n.removeAttribute("data-t3e-diff-compact"));
     } else {
       const seen = new Set();
-      for (const line of doc.querySelectorAll("[data-diff-line-type],[data-line-type],[data-diff-file-key]")) {
+      for (const line of doc.querySelectorAll("[data-diff-line-type],[data-line-type],[data-diff-file-key],[data-diff],[data-diff-type]")) {
         const box = line.closest("pre,table,.chat-markdown-codeblock,[data-slot='diff'],.rounded-md") || line.parentElement?.parentElement;
         if (!box || seen.has(box) || box.previousElementSibling?.classList?.contains("t3e-diff-bar")) continue;
         seen.add(box);
         const types = [...box.querySelectorAll("[data-diff-line-type],[data-line-type]")].map(x => x.getAttribute("data-diff-line-type") || x.getAttribute("data-line-type"));
-        if (!types.length && !box.querySelector?.("[data-diff-file-key]") && !line.hasAttribute?.("data-diff-file-key")) continue;
+        if (!types.length && !box.querySelector?.("[data-diff-file-key],[data-diff],[data-diff-type]") && !line.hasAttribute?.("data-diff-file-key") && !line.hasAttribute?.("data-diff") && !line.hasAttribute?.("data-diff-type")) continue;
         const { add, del } = t3ComputeDiffStats(types);
         const bar = el("div","t3e-diff-bar");
         const addEl = el("span","t3e-diff-add",`+${add}`), delEl = el("span","t3e-diff-del",`-${del}`);
@@ -10936,7 +10974,13 @@ export function t3StartExtras(win = globalThis.window) {
           cmp.setAttribute("aria-pressed", String(next));
         });
         const cp = button(t("Copy","复制"), false, () => win.navigator.clipboard?.writeText(box.innerText || "").catch(() => {}));
-        bar.append(addEl, delEl, cmp, cp);
+        if (s.annotationBasket) {
+          const nt = button(t("+ Note","+ 批注"), false, () => {
+            const note = win.prompt?.(t("Diff note","代码批注"), "");
+            if (note && note.trim()) ensureBasket()?.add?.({ kind:"diff", note:note.trim().slice(0,500), target:(box.getAttribute?.("data-diff-file-key") || line.getAttribute?.("data-diff-file-key") || "diff") });
+          });
+          bar.append(addEl, delEl, cmp, cp, nt);
+        } else bar.append(addEl, delEl, cmp, cp);
         box.before(bar);
       }
     }
@@ -11274,9 +11318,10 @@ export function t3StartExtras(win = globalThis.window) {
     const btn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
     const m = btn?.getAttribute("aria-label")?.match(/([\d.]+)%/);
     const pct = m ? Number(m[1]) : 0;
-    if (pct < 80) { guardPill.hidden = true; return; }
+    const thr = Number.isInteger(s.compactThreshold) ? s.compactThreshold : 80;
+    if (pct < thr) { guardPill.hidden = true; return; }
     guardPill.textContent = t(`Context ${pct}% — click to compact`, `上下文已用 ${pct}% · 点击压缩`);
-    guardPill.setAttribute("data-high", pct >= 90 ? "1" : "0");
+    guardPill.setAttribute("data-high", pct >= Math.min(95, thr + 10) ? "1" : "0");
     Object.assign(guardPill.style, { left:Math.round(rect.left + 8)+"px", top:Math.max(8, Math.round(rect.top - 30))+"px" });
     guardPill.hidden = false;
   };
@@ -11357,9 +11402,9 @@ export function t3StartExtras(win = globalThis.window) {
     let saved = "";
     try { saved = JSON.parse(win.localStorage.getItem(EFFORT_MEM_KEY) || "{}")[model] || ""; } catch {}
     if (!saved) { restoredEffortFor = model; return; }
-    const btns = [...doc.querySelectorAll('[data-model-picker-effort] button, button[data-effort]')];
+    const btns = [...doc.querySelectorAll('[data-model-picker-effort] button, [data-effort-row] button, button[data-effort-level], [data-effort-level], button[data-effort]')];
     if (!btns.length) return;
-    const target = btns.find(b => (b.innerText || b.getAttribute("data-effort") || "").trim().slice(0, 32) === saved);
+    const target = btns.find(b => (b.getAttribute("data-effort-level") || b.getAttribute("data-effort") || b.innerText || "").trim().slice(0, 32) === saved);
     if (!target) return;
     const active = target.getAttribute("aria-pressed") === "true" || target.getAttribute("aria-checked") === "true" || target.getAttribute("data-state") === "active";
     restoredEffortFor = model;
@@ -11367,9 +11412,9 @@ export function t3StartExtras(win = globalThis.window) {
   };
   const onEffortClick = e => {
     if (!s.effortMemory) return;
-    const btn = e.target.closest?.('[data-model-picker-effort] button, button[data-effort]');
+    const btn = e.target.closest?.('[data-model-picker-effort] button, [data-effort-row] button, button[data-effort-level], [data-effort-level], button[data-effort]');
     if (!btn) return;
-    const lbl = (btn.innerText || btn.getAttribute("data-effort") || "").trim();
+    const lbl = (btn.getAttribute("data-effort-level") || btn.getAttribute("data-effort") || btn.innerText || "").trim();
     const model = (doc.querySelector("[data-chat-provider-model-picker-label]")?.innerText || "").trim().slice(0, 80);
     if (!model || !lbl) return;
     lastEffortModel = model; restoredEffortFor = model;
@@ -11478,11 +11523,117 @@ export function t3StartExtras(win = globalThis.window) {
       batteryCtl = null;
     }
   };
+  let vialWrap = null, vialCv = null, vialPctEl = null, vialCtl = null, vialRaf = 0, vialLast = 0, vialFrames = 0;
+  let basketInst = null, plaqueCtl = null;
+  const readContextPct = () => {
+    const btn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
+    const m = btn?.getAttribute("aria-label")?.match(/([\d.]+)%/);
+    return m ? Number(m[1]) : null;
+  };
+  const dropVial = () => {
+    win.cancelAnimationFrame?.(vialRaf); vialRaf = 0;
+    try { vialCtl?.dispose?.(); } catch {}
+    vialCtl = null; vialWrap?.remove(); vialWrap = vialCv = vialPctEl = null; vialFrames = 0;
+  };
+  const stepVial = now => {
+    vialRaf = 0;
+    if (!vialCtl || !vialWrap || vialWrap.hidden || doc.hidden) return;
+    const minGap = s.perfMode === "eco" ? 80 : 30;
+    if (vialFrames === 0 || now - vialLast >= minGap) {
+      const dt = vialLast ? Math.min(0.08, Math.max(0.008, (now - vialLast) / 1000)) : 0.016;
+      vialLast = now;
+      try { vialCtl.step(dt); if (vialCv) vialCv.dataset.frames = String(++vialFrames); } catch {}
+    }
+    if (!still() && (!s.batterySaver || doc.hasFocus())) vialRaf = win.requestAnimationFrame?.(stepVial) ?? 0;
+  };
+  const syncVial = blocked => {
+    const vm = typeof t3PrismVialCore !== "undefined" ? t3PrismVialCore : globalThis.__agPrismVialCore;
+    if (!s.vialMode || blocked || !vm?.mountPhysicalWaterVial) { if (vialWrap) dropVial(); return; }
+    if (!vialWrap) {
+      vialWrap = el("div","t3e-vial-wrap");
+      vialWrap.setAttribute("role","status");
+      vialWrap.setAttribute("aria-label", t("Context vial","上下文液态水瓶"));
+      vialCv = el("canvas","t3e-vial-canvas"); vialCv.width = 96; vialCv.height = 220;
+      vialPctEl = el("span","t3e-vial-pct","—");
+      vialWrap.append(vialCv, vialPctEl);
+      vialWrap.addEventListener("click", () => { try { vialCtl?.agitate?.(1.8); if (!vialRaf) vialRaf = win.requestAnimationFrame?.(stepVial) ?? 0; } catch {} });
+      doc.body.append(vialWrap);
+      try {
+        vialCtl = vm.mountPhysicalWaterVial(vialCv, {
+          doc, win, reduceMotion: still(),
+          getState: () => {
+            const pct = readContextPct();
+            return { fill: pct === null ? 0.08 : Math.max(0.06, Math.min(0.95, pct / 100)), isDark: doc.documentElement.classList.contains("dark"), streaming: wasWorking, reduceMotion: still() };
+          },
+        });
+      } catch { vialCtl = null; }
+      vialCv.dataset.frames = "0";
+      vialCv.dataset.backend = vialCtl?.getDebugState?.().rendererMode || "2d";
+    }
+    const pctNow = readContextPct();
+    if (vialPctEl) vialPctEl.textContent = pctNow === null ? "—" : Math.round(pctNow) + "%";
+    const tvVis = tavernWrap && !tavernWrap.hidden;
+    const tvW = tvVis ? Math.round(tavernWrap.getBoundingClientRect().width || 320) : 0;
+    vialWrap.style.right = tvVis ? (tvW + 24) + "px" : "16px";
+    vialWrap.style.bottom = "16px";
+    vialWrap.hidden = false;
+    if (!vialRaf && vialCtl) vialRaf = win.requestAnimationFrame?.(stepVial) ?? 0;
+  };
+  const ensureBasket = () => {
+    const fac = (typeof t3PrismAnnotationBasket !== "undefined" ? t3PrismAnnotationBasket?.createAnnotationBasket : null) || globalThis.__agPrismAnnotationBasketFactory;
+    if (!basketInst && typeof fac === "function") {
+      try { basketInst = win.__agPrismAnnotationBasket || fac({ win, doc }); basketInst.acquire("t3-prism"); } catch { basketInst = null; }
+    }
+    const form = doc.querySelector("[data-chat-composer-form]");
+    if (form && form.getAttribute("data-testid") !== "agent-input-box") form.setAttribute("data-testid","agent-input-box");
+    return basketInst;
+  };
+  const syncBasket = () => {
+    if (!s.annotationBasket) {
+      if (basketInst) { try { basketInst.release("t3-prism"); } catch {} basketInst = null; }
+      return;
+    }
+    ensureBasket();
+  };
+  const dropPlaque = () => {
+    try { plaqueCtl?.unmount?.(); } catch {}
+    plaqueCtl = null;
+  };
+  const syncPlaque = blocked => {
+    const pm = typeof t3PrismHomePlaque !== "undefined" ? t3PrismHomePlaque : globalThis.__agPrismWpHomePlaque;
+    const dnaMod = typeof t3PrismOpticsDna !== "undefined" ? t3PrismOpticsDna : globalThis.__agPrismWpOpticsDna;
+    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title,[data-t3e-new-chat-hero]") || /^\/(?:draft\/|$)/.test(t3RoutePath(win)));
+    if (!s.homePlaque || !hasAnyWall() || blocked || !isHome || !pm?.createHomePlaqueController) { if (plaqueCtl) dropPlaque(); return; }
+    const sbW = Math.round(doc.querySelector("[data-app-sidebar]")?.getBoundingClientRect?.().width || 256);
+    doc.documentElement.style?.setProperty?.("--t3e-plaque-left", (sbW + 18) + "px");
+    if (!plaqueCtl) {
+      try {
+        plaqueCtl = pm.createHomePlaqueController({
+          win, doc, markNoTrOwned: n => n, isDestroyed: () => false,
+          isEnabled: () => Boolean(s.homePlaque && hasAnyWall()),
+          isBrowserHoleActive: () => false,
+          getStateRef: () => ({ enabled: true, language: curLang(), admireActive: admireRt.admireActive, syncLightDarkSlot: false, slots: {}, library: { recent: [] } }),
+          getActiveSlotKey: () => "home",
+          getActiveSlot: () => ({ source: s.shaderWorld !== "off" ? { kind: "builtin", presetId: s.shaderWorld } : { kind: "local", path: s.wallVideo ? "video-wallpaper" : s.workshop ? (sceneInfo || "workshop") : "custom-wallpaper" }, advanced: { homePlaque: true } }),
+          getThemeProfile: () => ({ accentRgb: readThemeAccentRgb(), isLight: !doc.documentElement.classList.contains("dark") }),
+          getDnaData: () => { try { return dnaMod?.buildFallbackDna?.(readThemeAccentRgb(), !doc.documentElement.classList.contains("dark")) || null; } catch { return null; } },
+          getLayoutMetrics: () => ({ scene: "home", plaqueLeft: sbW + 18 }),
+          onSelectSwatch: () => {},
+          onSetPeek: on => { admireRt.state.enabled = hasAnyWall(); admireCtl?.setAdmire?.(Boolean(on)); },
+          onDismissPersist: () => save("homePlaque", false),
+        });
+      } catch { plaqueCtl = null; }
+    }
+    try { plaqueCtl?.sync?.(); } catch {}
+  };
   const syncParityExtras = blocked => {
     syncBatteryGuard();
     syncTildeGuard();
     syncInkFade();
     syncEffortMemory();
+    syncVial(blocked);
+    syncBasket();
+    syncPlaque(blocked);
     admireRt.state.enabled = hasAnyWall();
     if (!hasAnyWall() && admireRt.admireActive) admireCtl?.setAdmire?.(false);
     const idleSaver = s.batterySaver && (doc.hidden || !doc.hasFocus() || Date.now() - lastActivityAt > 20000 || Boolean(batteryCtl?.getState?.().saving));
@@ -11490,6 +11641,10 @@ export function t3StartExtras(win = globalThis.window) {
     orb.setAttribute("data-paused", idleSaver || still() ? "1" : "0");
     const sc = doc.querySelector(".messages-timeline-scroll");
     scrollBox.hidden = !(s.scrollButtons && !blocked && sc && sc.scrollHeight > sc.clientHeight + 240);
+    if (!scrollBox.hidden) {
+      const tvVis = tavernWrap && !tavernWrap.hidden;
+      scrollBox.style.bottom = tvVis ? Math.round((tavernWrap.getBoundingClientRect().height || 220) + 34) + "px" : "118px";
+    }
     if (s.batterySaver && idleSaver && snowCanvas) dropSnow();
   };
 
@@ -11511,6 +11666,7 @@ export function t3StartExtras(win = globalThis.window) {
     if (tildeActive) { const tg = typeof t3PrismTildeGuard !== "undefined" ? t3PrismTildeGuard : globalThis.__agPrismStGuard; try { tg?.destroy?.(doc); } catch {} tildeActive = false; }
     try { batteryCtl?.destroy?.(); } catch {} batteryCtl = null;
     try { admireCtl?.cleanup?.(); } catch {} admireCtl = null;
+    dropVial(); dropPlaque(); if (basketInst) { try { basketInst.release("t3-prism"); } catch {} basketInst = null; }
     win.removeEventListener("t3e-prism-open-codex", onOpenCodex);
     doc.removeEventListener("keydown", onAdmKey, true); doc.removeEventListener("keyup", onAdmUp, true); doc.removeEventListener("dblclick", onAdmDbl, true); win.removeEventListener("blur", onAdmBlur);
     doc.removeEventListener("pointermove",parallax); doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);

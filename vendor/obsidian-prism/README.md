@@ -1,6 +1,6 @@
 # Vendored from Obsidian Prism
 
-The following 27 modules are copied unmodified from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) (`v1.1.6`) by @RMvdesi, licensed under GPL-3.0-only (see `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`):
+The following 31 modules are copied unmodified from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) (`v1.1.6`) by @RMvdesi, licensed under GPL-3.0-only (see `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`):
 
 - `mascot-winter-decor.js` — winter knit hats, red-and-gold scarves, claw snow caps & shoulder snow dust for pixel companions
 - `mascot-bond-i18n.js` — localized copy for the Companion Bond & Codex modal
@@ -29,5 +29,9 @@ The following 27 modules are copied unmodified from [RMvdesi/obsidian-prism](htt
 - `tool-step-verbs.js` — localized tool step verbs
 - `inline-diff-syntax.js` — source syntax highlighting
 - `reduced-motion-guard.js` — reduced motion preference integration
+- `optics-dna.js` — (`vendor/wallpaper/optics-dna.js`) wallpaper visual DNA palette & fallback analyzer
+- `home-plaque.js` — (`vendor/wallpaper/home-plaque.js`) Home minimalist wallpaper gallery plaque controller
+- `vial-core.js` — (`vial-core.js`) physical liquid water-vial context gauge renderer & physics
+- `annotation-basket.js` — (`src/runtime/annotation-basket.js`) shared multi-item visual & diff annotation basket dock
 
 2027-01-01: at install time each file is wrapped in a function scope and bundled into the T3 overlay module. The host layout, local T3 theme fusion, and controls around it are written separately. The whole repository (overlay + vendored engines) is distributed under GPL-3.0-only, matching Obsidian Prism. This project is not an official Obsidian Prism release.

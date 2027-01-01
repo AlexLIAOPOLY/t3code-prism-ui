@@ -615,7 +615,7 @@ test("14 vendored real Obsidian Prism engines wired with shaderWorld, neon aura,
   assert.ok(installer.includes("t3PrismTavernAtlas"));
 });
 
-test("27 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
+test("31 vendored Obsidian Prism engines and deep local T3 theme fusion", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const d = ui.t3ExtraSettings("{}");
@@ -632,6 +632,7 @@ test("27 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
     "octopath-stage-webgl.js", "master-shaders.js", "wallpaper-procedural.js",
     "context-menu-i18n.js", "context-menu-share-card.js",
     "markdown-single-tilde-guard.js", "battery-power-guard.js", "wallpaper-admire.js",
+    "optics-dna.js", "home-plaque.js", "vial-core.js", "annotation-basket.js",
   ];
   for (const f of expectedFiles) {
     assert.ok(fs.existsSync(path.join(vendorDir, f)), `missing vendored module: ${f}`);
@@ -645,9 +646,26 @@ test("27 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
     "--ag-prism-bg-canvas", "--ag-wp-prism-0", "ag-prism-wp-vars-updated",
     "t3e-keys-veil", "t3e-prism-landing-sync", "t3e-thought-orig-hidden", "restoredEffortFor",
     "data-ag-wp-admire", "t3e-ink-0", "t3e-prism-open-codex",
+    "t3PrismOpticsDna", "t3PrismHomePlaque", "t3PrismVialCore", "t3PrismAnnotationBasket",
+    "data-chat-composer-main-surface", "data-composer-permissions-trigger", "pointer-events-none.select-none",
   ]) {
     assert.ok(src.includes(sym), `missing parity/fusion marker: ${sym}`);
   }
+  const bad = ui.t3ExtraSettings(JSON.stringify({ compactThreshold: 999, perfMode: "invalid" }));
+  assert.equal(bad.compactThreshold, 80);
+  assert.equal(bad.perfMode, "balanced");
+  const ok = ui.t3ExtraSettings(JSON.stringify({ vialMode: true, annotationBasket: true, homePlaque: true, compactThreshold: 70, perfMode: "eco" }));
+  assert.deepEqual([ok.vialMode, ok.annotationBasket, ok.homePlaque, ok.compactThreshold, ok.perfMode], [true, true, true, 70, "eco"]);
+  const composerCss = ui.t3ExtraCss({ ...d, corners: "round", composerRestyle: true, placeholderStyle: "studio", permissionIconTone: "duotone" });
+  assert.match(composerCss, /\[data-chat-composer-main-surface\]/);
+  assert.match(composerCss, /\[data-composer-permissions-trigger\]/);
+  assert.match(composerCss, /\.pointer-events-none\.select-none/);
+  const tsNow = Date.now();
+  const splitRes = ui.t3ContextBreakdownFrom({
+    usage: { threadId: "t1", providerThreadId: "pt1", usedTokens: 10000, maxTokens: 100000, updatedAt: tsNow },
+    stats: { activeProviderThreadId: "pt1", providerTurns: [{ id: "u1", providerThreadId: "pt1", tokenUsage: { usedTokens: 10000, maxTokens: 100000, lastInputTokens: 10000, lastCachedInputTokens: 8000, updatedAt: tsNow - 5000 } }] },
+  });
+  assert.deepEqual(splitRes.slices.map(s => s.key), ["new", "cached", "free"]);
   const installer = fs.readFileSync(new URL("../scripts/install-overlay.mjs", import.meta.url), "utf8");
   for (const f of expectedFiles) {
     assert.ok(installer.includes(f), `missing installer vendor entry: ${f}`);
@@ -656,6 +674,8 @@ test("27 vendored Obsidian Prism engines and deep local T3 theme fusion", async 
   assert.ok(installer.indexOf("mascot-bond-core.js") < installer.indexOf("dual-mascot-rig.js"));
   assert.ok(installer.indexOf("mascot-hop-transition.js") < installer.indexOf("dual-mascot-rig.js"));
   assert.ok(installer.indexOf("optics-color.js") < installer.indexOf("prism-rim-canvas.js"));
+  assert.ok(installer.indexOf("optics-color.js") < installer.indexOf("optics-dna.js"));
+  assert.ok(installer.indexOf("optics-dna.js") < installer.indexOf("home-plaque.js"));
   assert.ok(installer.indexOf("context-menu-i18n.js") < installer.indexOf("context-menu-share-card.js"));
   // Runtime TDZ boot/stop smoke check for t3StartExtras
   const mkEl = (tag) => {
@@ -704,4 +724,14 @@ test("site ships every selectable theme, thumbnail and comparison asset", async 
   assert.equal(assets.length,18);
   for (const [,path] of assets) assert.ok(read(path).length > 0);
   assert.doesNotMatch(read("index.html").toString(), /class="cmp-line" aria-hidden="true"/);
+});
+
+test("site ships optical motion elements and valid script", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+  for (const id of ["scroll-progress", "hero-prism-canvas", "theme-play", "cmp-gallery", "themes"]) {
+    assert.ok(html.includes(`id="${id}"`), `missing site element: ${id}`);
+  }
+  execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });

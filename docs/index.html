@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <!-- Floating frosted-glass capsule navbar on scroll -->
   <nav id="float-nav" class="float-nav" aria-label="Floating navigation">
     <a href="#top" class="brand">
@@ -32,6 +33,7 @@
 
   <!-- Hero with DeepSeek Harness midnight sapphire sky & diagonal beams -->
   <header id="top" class="hero-wrap">
+    <canvas id="hero-prism-canvas" class="hero-prism-canvas" aria-hidden="true"></canvas>
     <div class="hero-beams" aria-hidden="true"></div>
     <div class="topbar">
       <a href="#top" class="brand">
@@ -183,6 +185,7 @@
         <div class="theme-header">
           <span id="theme-count"></span>
           <strong id="theme-name" aria-live="polite"></strong>
+          <button type="button" id="theme-play" class="theme-play-btn" aria-pressed="false" data-i18n="themePlay">自动轮播</button>
           <button type="button" data-theme-step="-1" aria-label="Previous theme">←</button>
           <button type="button" data-theme-step="1" aria-label="Next theme">→</button>
         </div>

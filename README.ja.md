@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f?style=flat-square" alt="テスト: 24 件成功" />
+  <img src="https://img.shields.io/badge/tests-25%20passing-2ea44f?style=flat-square" alt="テスト: 25 件成功" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="公式サイト" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
@@ -29,9 +29,9 @@
 
 ---
 
-> **クレジット：** 本オーバーレイの主要な光学エフェクト、WebGL2 シェーダー、HD-2D 3D 酒場ステージ、コンパニオン絆／図鑑、共有カード工房、スプリング物理は **[Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0、27 個の無改変エンジンを同梱）を参照・移植し、ローカル T3 Code テーマ（`--app-theme-*` と装飾）に深く融合させています。
+> **クレジット：** 本オーバーレイの主要な光学エフェクト、WebGL2 シェーダー、HD-2D 3D 酒場ステージ、コンパニオン絆／図鑑、共有カード工房、スプリング物理は **[Obsidian Prism（`RMvdesi/obsidian-prism`）](https://github.com/RMvdesi/obsidian-prism)**（GPL-3.0、31 個の無改変エンジンを同梱）を参照・移植し、ローカル T3 Code テーマ（`--app-theme-*` と装飾）に深く融合させています。
 
-**27 個の Obsidian Prism 原版エンジン同梱、独立メニュー「設定 → Prism」、11 言語対応**
+**31 個の Obsidian Prism 原版エンジン同梱、独立メニュー「設定 → Prism」、11 言語対応**
 
 「設定」左サイドバーの **Prism**（「外観」の直下）は、不要な説明文を省いたすっきりした UI と、**スクロール連動の追従ナビゲーション**・**ちらつきなし＆先頭に戻らないインプレース更新**を備え、**11 言語 + 自動**に対応します。デスクトップ（`t3code://app`）・ローカル・LAN・Tailscale・モバイル表示でも動作し、新規チャット統計カードはテーマ固有の `--card` 色と装飾を自動継承。ネイティブのコンテキスト上限（`nativeMaxTokens`）を固定して `512K` / `1M` の往復を防ぎます。
 
@@ -210,7 +210,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 
 1. まずこのリポジトリの README と install.sh を読んでください。
 2. 前提条件を確認：Node.js 18+、Python 3.9+、T3 Code デスクトップアプリ、ローカルの t3code-enhancer ソースディレクトリ（https://github.com/Barometer-2002/t3code-enhancer 、インストール済みの T3 Code と一致するリリース）。enhancer が未導入なら、その README に従って先にインストールし、その後ここへ戻ってください。
-3. このリポジトリで `node --test test/prism.test.mjs` を実行し、24 件のテストがすべて成功することを確認してください。
+3. このリポジトリで `node --test test/prism.test.mjs` を実行し、25 件のテストがすべて成功することを確認してください。
 4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。コンパニオン資産なしの軽量構成を私が明示した場合に限り `--no-companions` を付けてください。
 5. macOS ではインストーラーがループバック限定の統計サービス（127.0.0.1:18482）を LaunchAgent として登録します。それ以外の OS では `python3 server/prism_stats.py` をバックグラウンドで起動するか、自動起動に追加してください。
 6. オーバーレイを適用するには、T3 Code が完全に終了していること（トレイアイコンを含む）を確認し、enhancer ソースディレクトリで `node cli.cjs install`（既存インストールなら `node cli.cjs repair`）を実行してから T3 Code を起動し直してください。
@@ -390,7 +390,7 @@ install.sh  ワンコマンドインストーラー
 ## 開発
 
 ```bash
-node --test test/prism.test.mjs                  # 24 件のテスト、T3 Code 不要
+node --test test/prism.test.mjs                  # 25 件のテスト、T3 Code 不要
 node scripts/install-overlay.mjs --help          # インストーラーのオプション
 ```
 
