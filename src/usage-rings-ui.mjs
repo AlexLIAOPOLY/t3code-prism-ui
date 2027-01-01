@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.4";
+export const T3_PRISM_VERSION = "1.0.5";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -3610,19 +3610,6 @@ export function createUsageRingsRuntime(host) {
               children: paired.map(renderPool),
             })
           : jsx("div", { className: "px-1 text-muted-foreground", children: tFn("Unavailable") }),
-        jsx("div", {
-          className: "t3e-card-section",
-          children: jsxs(Link, {
-            to: "/usage",
-            onClick: onClose,
-            className:
-              "t3e-row t3e-card-row t3e-text-115 flex w-full cursor-pointer items-center justify-between font-medium text-muted-foreground hover:text-foreground",
-            children: [
-              jsx("span", { children: isZh ? "查看完整用量" : "View full usage" }),
-              jsx(T3Glyph, { name: "arrow-right", className: "t3e-arrow" }),
-            ],
-          }),
-        }),
       ],
     });
   }
@@ -7793,6 +7780,8 @@ const T3_LANDING_CSS = `
 .t3e-prefs-row[data-disabled] button{pointer-events:none}
 .t3e-prefs-row>div:first-child{min-width:180px;flex:1}
 .t3e-prefs-row small{display:block;color:var(--muted-foreground);font-size:12px}
+.t3e-range-wrap{display:inline-flex;align-items:center;gap:8px}
+.t3e-range-val{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted-foreground)}
 .t3e-prefs-group{display:flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px}
 .t3e-nc-hero-title[data-t3e-greet]{font-size:0!important}
 .t3e-nc-hero-title[data-t3e-greet]::after{content:attr(data-t3e-greet);font-size:var(--t3e-greet-size)}
@@ -8585,7 +8574,7 @@ export const T3_EXTRA_DEFAULTS = Object.freeze({
   uiFont:"default", foldCode:false, aiUrl:"", aiKey:"", aiModel:"", aiTranslate:false, aiEnhance:false, aiSuggest:false,
   thoughtTranslate:"off", annotate:false, convReorder:false, projectPartitions:false, inlineDiffEnhance:false, largeFileViewer:false,
   auroraOrb:"off", codexFlow:false, effortMemory:false, contextMenu:false, scrollButtons:false, batterySaver:false, terminalFont:"default",
-  accentTone:"follow", ambientIntensity:100, darkAura:"off", darkAuraStyle:"prism", convRipple:"off",
+  accentTone:"follow", ambientIntensity:100, convRippleIntensity:25, darkAura:"off", darkAuraStyle:"prism", convRipple:"off",
   thoughtView:"immersive", permissionIconTone:"off", placeholderStyle:"default", composerRestyle:false,
   sidebarRestyle:false, sidebarNavFold:false, sidePanelVerticalTabs:false, ignoreReducedMotion:false,
   contextGuard:false, prismDockPinned:false, aiEnhancePreset:"concise", singleTildeGuard:false,
@@ -8668,7 +8657,7 @@ export function t3ExtraSettings(raw) {
   for (const [k,v] of Object.entries(data ?? {})) {
     if (!(k in out)) continue;
     const ok = T3_EXTRA_CHOICES[k] ? T3_EXTRA_CHOICES[k].includes(v)
-      : (k === "wallDim" || k === "ambientIntensity") ? Number.isInteger(v) && v >= 0 && v <= (k === "wallDim" ? 95 : 100)
+      : (k === "wallDim" || k === "ambientIntensity" || k === "convRippleIntensity") ? Number.isInteger(v) && v >= 0 && v <= (k === "wallDim" ? 95 : 100)
       : T3_CUSTOM_FONT_KEYS.has(k) ? typeof v === "string" && v.trim() === t3CleanFont(v)
       : k === "wallpaper" ? typeof v === "string" && (v === "" || /^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)) && v.length < 4_000_000
       : k === "css" ? typeof v === "string" && v.length <= 8000
@@ -9445,7 +9434,7 @@ export function t3StartExtras(win = globalThis.window) {
     glow:"visual", caret:"visual", quote:"visual", chatFont:"visual", codeFont:"visual", corners:"visual", bubble:"visual",
     auroraOrb:"visual", batterySaver:"backup",
     accentTone:"theme", ambientIntensity:"visual", darkAura:"visual", darkAuraStyle:"visual",
-    convRipple:"visual", thoughtView:"ai", permissionIconTone:"visual", placeholderStyle:"visual",
+    convRipple:"visual", convRippleIntensity:"visual", thoughtView:"ai", permissionIconTone:"visual", placeholderStyle:"visual",
     composerRestyle:"visual", sidebarRestyle:"work", sidebarNavFold:"work", sidePanelVerticalTabs:"work",
     ignoreReducedMotion:"visual", contextGuard:"work", prismDockPinned:"work", aiEnhancePreset:"ai", singleTildeGuard:"code",
     vialMode:"visual", annotationBasket:"work", homePlaque:"wall", compactThreshold:"work", perfMode:"backup",
@@ -10110,33 +10099,90 @@ export function t3StartExtras(win = globalThis.window) {
     rippleCv.dataset.frames = "0";
     return Boolean(ripField && ripField.mode !== "none");
   };
+  const CONV_READ_SEL = "[data-message-role],pre,code,table,diffs-container,[data-diff],[data-diff-panel],[data-file-preview],[data-right-panel],[data-slot='resizable-panel'],[data-slot='sidebar'],aside,.t3e-diff,.t3e-lfv,.shiki,[class*='diff'],[class*='code-block']";
+  const CONV_CLEAR_SEL = "pre,diffs-container,[data-diff],[data-diff-panel],[data-file-preview],[data-right-panel],[data-slot='resizable-panel'],.t3e-diff,.t3e-lfv,.shiki,table";
+  let ripOverReading = false, ripScrollTimer = 0;
+  const isRippleHome = () => Boolean(doc.querySelector(".t3e-nc-hero-title,[data-t3e-new-chat-hero]") || /^\/(?:draft\/|$)/.test(t3RoutePath(win)));
+  const convRipplePct = () => Math.max(0, Math.min(100, Number.isFinite(s.convRippleIntensity) ? s.convRippleIntensity : 25)) / 100;
+  const collectRippleCalmZones = composerRect => {
+    const zones = [];
+    const q = v => Math.round(v / 4) * 4;
+    if (composerRect?.width > 0) {
+      zones.push({ x: q(composerRect.left - 6), y: q(composerRect.top - 6), w: q(composerRect.width + 12), h: q(composerRect.height + 12), alpha: 0, feather: 24 });
+    }
+    if (!isRippleHome()) {
+      const vw = win.innerWidth || 0, vh = win.innerHeight || 0;
+      const pushVisible = (sel, alpha, feather, minW, minH, padX, padY, limit) => {
+        let nodes;
+        try { nodes = doc.querySelectorAll(sel); } catch { return; }
+        let added = 0;
+        for (const node of nodes) {
+          if (added >= limit) break;
+          const r = node.getBoundingClientRect?.();
+          if (!r || r.width < minW || r.height < minH) continue;
+          if (vw > 0 && vh > 0 && (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh)) continue;
+          const x = Math.max(0, r.left - padX), y = Math.max(0, r.top - padY);
+          const rx = vw > 0 ? Math.min(vw, r.right + padX) : r.right + padX;
+          const ry = vh > 0 ? Math.min(vh, r.bottom + padY) : r.bottom + padY;
+          const w = rx - x, h = ry - y;
+          if (w < minW || h < minH) continue;
+          zones.push({ x: q(x), y: q(y), w: q(w), h: q(h), alpha, feather });
+          added++;
+        }
+      };
+      pushVisible(CONV_CLEAR_SEL, 0, 18, 36, 18, 8, 6, 24);
+      pushVisible("[data-message-role]", 0.12, 18, 80, 20, 8, 6, 12);
+      pushVisible('[data-slot="sidebar"]', 0.15, 16, 80, 80, 4, 4, 2);
+    }
+    return zones;
+  };
   const rippleEnabledHere = () => {
     if (still() || doc.hidden || !s.ambientIntensity) return false;
-    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title,[data-t3e-new-chat-hero]") || /^\/(?:draft\/|$)/.test(t3RoutePath(win)));
-    return isHome ? s.ripple : s.convRipple !== "off";
+    return isRippleHome() ? s.ripple : (s.convRipple !== "off" && convRipplePct() > 0);
   };
   const getRipplePal = now => {
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     const dark = doc.documentElement.classList.contains("dark");
     const amb = Math.max(0, Math.min(100, s.ambientIntensity)) / 100;
-    const isHome = Boolean(doc.querySelector(".t3e-nc-hero-title"));
-    const lvMul = isHome ? 1 : ({ subtle:0.62, medium:0.86, full:1.1 }[s.convRipple] || 0);
-    const intensity = Math.min(1, amb * lvMul);
+    const isHome = isRippleHome();
     const neb = core?.computeNebulaLobes ? core.computeNebulaLobes(now / 1000, win.innerWidth, win.innerHeight, false, nebulaBuf) : undefined;
     const tRgb = s.accentTone === "follow" ? readThemeAccentRgb() : null;
+    if (isHome) {
+      const intensity = Math.min(1, amb);
+      return {
+        dark,
+        ink: tRgb ? tRgb : (dark ? [168, 178, 200] : [85, 102, 130]),
+        wave: tRgb ? tRgb : (dark ? [124, 166, 255] : [37, 99, 235]),
+        conv: false,
+        ambientIntensity: intensity,
+        prismStrength: 1,
+        alphaScale: Math.sqrt(intensity),
+        nebulaLiftScale: 1,
+        auraLiftScale: 1,
+        spectrum: s.accentTone === "follow" ? undefined : s.accentTone,
+        nebula: neb,
+        aura: { x: rimPtr.x, y: rimPtr.y, radius: 270, strength: rimPtr.inside ? 1 : 0, active: rimPtr.inside },
+        auraPhase: now * 0.0006,
+      };
+    }
+    const pct = convRipplePct();
+    const lvMul = ({ subtle: 0.45, medium: 0.72, full: 1.0 }[s.convRipple] || 0);
+    const intensity = Math.min(1, amb * lvMul * pct);
+    const alphaScale = Math.min(0.55, intensity * (dark ? 0.72 : 0.52));
+    const auraOn = rimPtr.inside && !ripOverReading && pct > 0;
     return {
       dark,
       ink: tRgb ? tRgb : (dark ? [168, 178, 200] : [85, 102, 130]),
       wave: tRgb ? tRgb : (dark ? [124, 166, 255] : [37, 99, 235]),
-      conv: !isHome,
+      conv: true,
       ambientIntensity: intensity,
-      prismStrength: 1,
-      alphaScale: Math.sqrt(intensity),
-      nebulaLiftScale: isHome ? 1 : 0.92,
-      auraLiftScale: 1,
+      prismStrength: Math.min(0.65, 0.55 * pct),
+      alphaScale,
+      nebulaLiftScale: Math.min(0.5, 0.42 * pct),
+      auraLiftScale: Math.min(0.4, 0.32 * pct),
       spectrum: s.accentTone === "follow" ? undefined : s.accentTone,
       nebula: neb,
-      aura: { x: rimPtr.x, y: rimPtr.y, radius: 270, strength: rimPtr.inside ? 1 : 0, active: rimPtr.inside },
+      aura: { x: rimPtr.x, y: rimPtr.y, radius: 150, strength: auraOn ? Math.min(0.45, 0.4 * pct) : 0, active: auraOn },
       auraPhase: now * 0.0006,
     };
   };
@@ -10173,38 +10219,59 @@ export function t3StartExtras(win = globalThis.window) {
         tavernStage.setPointer?.(nx, ny, true);
       }
     }
+    ripOverReading = !isRippleHome() && Boolean(e.target?.closest?.(CONV_READ_SEL));
     if (!rippleEnabledHere() || Date.now() - ripLastMove < 32) return;
     ripLastMove = Date.now();
     if (ripField && ripWaves) {
       const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
       const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
       // In a conversation the hover wave must not get in the way of reading: none over
-      // message text, and a much fainter one over the empty background.
-      const conv = !doc.querySelector(".t3e-nc-hero-title");
-      if (conv && e.target.closest?.("[data-message-role],pre,table")) return;
+      // message text, code, diffs, or panels, and scaled gently over the empty margin.
+      const conv = !isRippleHome();
+      if (conv && ripOverReading) return;
+      const pct = convRipplePct();
       ripWaves.disturb(Math.round(e.clientX / cw), Math.round(e.clientY / ch), conv
-        ? { wake:true, speedNorm:0.3, amplitudeScale:0.13, radiusScale:0.5, duration:0.12 }
+        ? { wake:true, speedNorm:0.3, amplitudeScale:Math.max(0.02, 0.13 * pct), radiusScale:0.5, duration:0.12 }
         : { wake:true, speedNorm:0.6, amplitudeScale:0.42, radiusScale:0.75, duration:0.18 });
       wakeGlyphRipple();
     }
   };
   const onRipple = e => {
+    const isHome = isRippleHome();
     if (!rippleEnabledHere() || e.target.closest?.("button,a,input,textarea,[contenteditable],[role='alertdialog'],[role='dialog'][aria-modal='true'],.t3e-prefs,.t3e-prefs-toolbar,.t3e-ctx-menu,.t3e-dock,.t3e-tavern-wrap")) return;
+    if (!isHome && e.target.closest?.(CONV_READ_SEL)) return;
     if (!ensureGlyphRipple()) return;
     const core = typeof t3PrismRipple !== "undefined" ? t3PrismRipple : null;
     const cw = core?.RIPPLE?.cellWidth || 7, ch = core?.RIPPLE?.cellHeight || 15;
     const col = Math.max(0, Math.min(ripCols - 1, Math.round(e.clientX / cw)));
     const row = Math.max(0, Math.min(ripRows - 1, Math.round(e.clientY / ch)));
-    ripWaves.disturb(col, row, { amplitudeScale:1.5, radiusScale:1.4, duration:0.55, frequency:5.4 });
-    ripField.triggerLiftoffBurst?.(e.clientX / Math.max(1, win.innerWidth), e.clientY / Math.max(1, win.innerHeight));
+    const pct = convRipplePct();
+    ripWaves.disturb(col, row, isHome
+      ? { amplitudeScale:1.5, radiusScale:1.4, duration:0.55, frequency:5.4 }
+      : { amplitudeScale:Math.max(0.18, 0.9 * pct), radiusScale:1.0, duration:0.42, frequency:5.0 });
+    if (isHome || pct >= 0.35) {
+      ripField.triggerLiftoffBurst?.(e.clientX / Math.max(1, win.innerWidth), e.clientY / Math.max(1, win.innerHeight));
+    }
     ripField.invalidate?.();
     wakeGlyphRipple();
+  };
+  const onRipScroll = () => {
+    if (isRippleHome() || !ripField || ripScrollTimer) return;
+    ripScrollTimer = win.setTimeout?.(() => {
+      ripScrollTimer = 0;
+      if (!ripField || isRippleHome()) return;
+      const f = doc.querySelector("[data-chat-composer-form]");
+      const sh = f?.closest('[data-slot="composer-shell"]') ?? f?.querySelector('[data-slot="composer-shell"]') ?? f;
+      ripField.setCalmZones?.(collectRippleCalmZones(sh?.getBoundingClientRect()));
+      wakeGlyphRipple();
+    }, 120) || 0;
   };
   let mx=0,my=0;
   const parallax=e=>{mx=e.clientX/Math.max(1,win.innerWidth)-.5; my=e.clientY/Math.max(1,win.innerHeight)-.5;};
   doc.addEventListener("pointermove", parallax, { passive:true });
   doc.addEventListener("pointermove", onMove, { passive:true });
   doc.addEventListener("pointerdown", onRipple, true);
+  doc.addEventListener("scroll", onRipScroll, { capture:true, passive:true });
 
   let snowCanvas = null, snowFrame = 0, flakes = [];
   const dropSnow = () => { win.cancelAnimationFrame?.(snowFrame); snowFrame = 0; snowCanvas?.remove(); snowCanvas = null; };
@@ -11385,8 +11452,12 @@ export function t3StartExtras(win = globalThis.window) {
       const inp = own.querySelector(`input[data-pref="${k}"]`);
       if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
     }
-    const ambIn = own.querySelector('input[data-pref="ambientIntensity"]');
-    if (ambIn && doc.activeElement !== ambIn) ambIn.value = String(s.ambientIntensity);
+    for (const rk of ["ambientIntensity","convRippleIntensity"]) {
+      const rIn = own.querySelector(`input[data-pref="${rk}"]`);
+      if (rIn && doc.activeElement !== rIn) rIn.value = String(s[rk]);
+      const rVal = own.querySelector(`[data-pref-val="${rk}"]`);
+      if (rVal) rVal.textContent = `${s[rk]}%`;
+    }
     for (const k of ["uiFontCustom","chatFontCustom","codeFontCustom","terminalFontCustom"]) {
       const inp = own.querySelector(`input[data-pref="${k}"]`);
       if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
@@ -11513,10 +11584,21 @@ export function t3StartExtras(win = globalThis.window) {
       const aiRow = row("ai",en,cn); aiRow.append(input);
     }
     const ambRow = row("visual","Ambient intensity","氛围强度");
+    const ambWrap = el("div","t3e-range-wrap");
     const ambRange = el("input"); ambRange.type = "range"; ambRange.min = 0; ambRange.max = 100; ambRange.value = s.ambientIntensity; ambRange.dataset.pref = "ambientIntensity";
     ambRange.setAttribute("aria-label",t("Ambient intensity","氛围强度"));
-    ambRange.addEventListener("input",() => save("ambientIntensity",Number(ambRange.value)));
-    ambRow.append(ambRange);
+    const ambVal = el("span","t3e-range-val",`${s.ambientIntensity}%`); ambVal.dataset.prefVal = "ambientIntensity";
+    ambRange.addEventListener("input",() => { const v = Number(ambRange.value); ambVal.textContent = `${v}%`; save("ambientIntensity",v); });
+    ambWrap.append(ambRange, ambVal);
+    ambRow.append(ambWrap);
+    const crRow = row("visual","Chat ripple intensity","对话水波纹强度");
+    const crWrap = el("div","t3e-range-wrap");
+    const crRange = el("input"); crRange.type = "range"; crRange.min = 0; crRange.max = 100; crRange.value = s.convRippleIntensity; crRange.dataset.pref = "convRippleIntensity";
+    crRange.setAttribute("aria-label",t("Chat ripple intensity","对话水波纹强度"));
+    const crVal = el("span","t3e-range-val",`${s.convRippleIntensity}%`); crVal.dataset.prefVal = "convRippleIntensity";
+    crRange.addEventListener("input",() => { const v = Number(crRange.value); crVal.textContent = `${v}%`; save("convRippleIntensity",v); ripField?.invalidate?.(); });
+    crWrap.append(crRange, crVal);
+    crRow.append(crWrap);
     for (const [k,en,cn,cat,ph] of [
       ["uiFontCustom","Custom UI font","自定义界面字体","visual","e.g. PingFang SC"],
       ["chatFontCustom","Custom chat font","自定义对话字体","visual","e.g. Songti SC"],
@@ -11596,7 +11678,7 @@ export function t3StartExtras(win = globalThis.window) {
       syncCrystal(rect, blocked);
       try { syncShaderWorld(blocked); } catch { dropShaderWorld(); }
       if (!blocked && rippleEnabledHere() && ensureGlyphRipple()) {
-        ripField.setCalmZones?.(rect ? [{ x:rect.left-6, y:rect.top-6, w:rect.width+12, h:rect.height+12, alpha:0, feather:24 }] : []);
+        ripField.setCalmZones?.(collectRippleCalmZones(rect));
         wakeGlyphRipple();
       }
       else if (ripField) dropGlyphRipple();
@@ -11641,7 +11723,7 @@ export function t3StartExtras(win = globalThis.window) {
       drawOutline(blocked);
       if (wasWorking && !working && workPath === t3RoutePath(win)) {
         if (s.chime) chime();
-        if (ripField) { try { ripField.triggerTideSwell?.(); ripField.invalidate?.(); wakeGlyphRipple(); } catch {} }
+        if (ripField && (isRippleHome() || s.convRippleIntensity >= 20)) { try { ripField.triggerTideSwell?.(); ripField.invalidate?.(); wakeGlyphRipple(); } catch {} }
         if (shaderCv && !shaderCv.hidden) shaderRippleAt = win.performance?.now?.() || Date.now();
       }
       wasWorking = working; workPath = t3RoutePath(win);
@@ -12025,7 +12107,7 @@ export function t3StartExtras(win = globalThis.window) {
     dropVial(); dropPlaque(); if (basketInst) { try { basketInst.release("t3-prism"); } catch {} basketInst = null; }
     win.removeEventListener("t3e-prism-open-codex", onOpenCodex);
     doc.removeEventListener("keydown", onAdmKey, true); doc.removeEventListener("keyup", onAdmUp, true); doc.removeEventListener("dblclick", onAdmDbl, true); win.removeEventListener("blur", onAdmBlur);
-    doc.removeEventListener("pointermove",parallax); doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);
+    doc.removeEventListener("pointermove",parallax); doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); doc.removeEventListener("scroll",onRipScroll,true); if (ripScrollTimer) { win.clearTimeout?.(ripScrollTimer); ripScrollTimer = 0; } for (const type of TYPING) doc.removeEventListener(type,onType,true);
     doc.removeEventListener("click",onPick,true); doc.removeEventListener("keydown",onEsc,true); doc.querySelector(".t3e-prefs-extra")?.remove(); win.__t3ePrismExtras = false; } };
 }
 

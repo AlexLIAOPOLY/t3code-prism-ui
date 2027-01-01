@@ -876,3 +876,23 @@ print(json.dumps({"counts": ps.counts(db, "t"), "report": ps.context_report(db, 
   assert.deepEqual(parsed.counts, { turns: 1, steps: 2 });
   assert.deepEqual(parsed.report.counts, [{ type: "mcp_tool_call", toolName: "keep", count: 1 }]);
 });
+
+test("quota popover removes full-usage footer and chat ripple has separate percentage control and calm zones", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /查看完整用量|View full usage/);
+  const fnMatch = src.match(/function T3QuotaPopoverCard[\s\S]*?\n  \}/);
+  assert.ok(fnMatch, "T3QuotaPopoverCard missing");
+  assert.match(fnMatch[0], /to:\s*"\/usage"/);
+  assert.equal(ui.T3_EXTRA_DEFAULTS.convRippleIntensity, 25);
+  assert.equal(ui.t3ExtraCss(ui.T3_EXTRA_DEFAULTS), "");
+  assert.equal(ui.t3ExtraSettings('{"convRippleIntensity":0}').convRippleIntensity, 0);
+  assert.equal(ui.t3ExtraSettings('{"convRippleIntensity":100}').convRippleIntensity, 100);
+  assert.equal(ui.t3ExtraSettings('{"convRippleIntensity":42}').convRippleIntensity, 42);
+  for (const bad of [-1, 101, 25.5, "50", null]) {
+    assert.equal(ui.t3ExtraSettings(JSON.stringify({ convRippleIntensity: bad })).convRippleIntensity, 25);
+  }
+  for (const marker of ["convRippleIntensity", "collectRippleCalmZones", "ripOverReading", "data-pref-val"]) {
+    assert.ok(src.includes(marker), "missing ripple readability marker: " + marker);
+  }
+});
