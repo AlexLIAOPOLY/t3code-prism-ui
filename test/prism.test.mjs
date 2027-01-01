@@ -836,3 +836,43 @@ test("update-overlay enforces trusted HTTPS GitHub release URLs and SHA256SUMS p
   assert.equal(upd.selectReleaseAsset(rel, "win32").asset.name, "t3code-prism-ui-v1.0.0.zip");
   assert.equal(await upd.resolveExpectedSha256(rel, async () => { throw new Error("should not fetch"); }, "darwin"), "ef".repeat(32));
 });
+
+test("live TTFT wakeup, earlierRate fallback, live throughput deps, and fast prism_stats parity", async () => {
+  const fs = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.match(src, /atomTtftState/);
+  assert.match(src, /liveTtftMs/);
+  assert.match(src, /const earlierRate = useMemo\(/);
+  assert.match(src, /const displayRate = isLive \? liveRate : \(lastTurnRate \?\? earlierRate\);/);
+  assert.match(src, /\[open, turns, items, activeId, rate, isLive\]/);
+  const pyOut = execFileSync("/usr/bin/python3", ["-c", `
+import sqlite3, json, sys
+sys.path.insert(0, "server")
+import prism_stats as ps
+db = sqlite3.connect(":memory:")
+db.executescript("""
+  CREATE TABLE orchestration_v2_projection_threads(thread_id,active_provider_thread_id,deleted_at);
+  INSERT INTO orchestration_v2_projection_threads VALUES ('t','p',NULL);
+  CREATE TABLE orchestration_v2_projection_provider_threads(thread_id,provider_thread_id,payload_json);
+  INSERT INTO orchestration_v2_projection_provider_threads VALUES ('t','p','{"contextUsage":{"usedTokens":70,"maxTokens":100}}');
+  CREATE TABLE orchestration_v2_projection_runs(thread_id,run_id,status,payload_json);
+  INSERT INTO orchestration_v2_projection_runs VALUES ('t','a','completed','{}'),('t','bad','rolled_back','{}');
+  CREATE TABLE orchestration_v2_projection_messages(thread_id,run_id,role,message_id,payload_json);
+  INSERT INTO orchestration_v2_projection_messages VALUES ('t','a','user',1,'{}'),('t','bad','user',2,'{}');
+  CREATE TABLE orchestration_v2_projection_provider_turns(thread_id,provider_thread_id,provider_turn_id,ordinal,status,completed_at,payload_json);
+  INSERT INTO orchestration_v2_projection_provider_turns VALUES ('t','p','old',1,'completed','1','{"promptDropped":true}');
+  CREATE TABLE orchestration_v2_projection_turn_items(thread_id,provider_thread_id,run_id,provider_turn_id,turn_item_id,ordinal,type,status,updated_at,payload_json);
+  INSERT INTO orchestration_v2_projection_turn_items VALUES
+    ('t','p','a',NULL,1,1,'command_execution','completed','1','{}'),
+    ('t','p','a',NULL,2,2,'compaction','completed','2','{}'),
+    ('t','p','a','old',3,3,'mcp_tool_call','completed','3','{"toolName":"drop"}'),
+    ('t','p','bad',NULL,4,4,'compaction','completed','4','{}'),
+    ('t','p','a',NULL,5,5,'mcp_tool_call','completed','5','{"toolName":"keep"}');
+""")
+print(json.dumps({"counts": ps.counts(db, "t"), "report": ps.context_report(db, "t")}))
+`], { cwd: new URL("..", import.meta.url).pathname }).toString();
+  const parsed = JSON.parse(pyOut);
+  assert.deepEqual(parsed.counts, { turns: 1, steps: 2 });
+  assert.deepEqual(parsed.report.counts, [{ type: "mcp_tool_call", toolName: "keep", count: 1 }]);
+});

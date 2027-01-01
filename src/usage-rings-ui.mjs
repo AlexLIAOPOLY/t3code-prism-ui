@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.3";
+export const T3_PRISM_VERSION = "1.0.4";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -3069,6 +3069,7 @@ export function createUsageRingsRuntime(host) {
       throttleTimer: null,
     }));
     const [atomSpeedState, setAtomSpeedState] = useState(null);
+    const [atomTtftState, setAtomTtftState] = useState(null);
     const getLiveProjection = useCallback(() => {
       if (!hasLiveAtom || typeof atomRegistry.get !== "function") return null;
       try {
@@ -3077,9 +3078,10 @@ export function createUsageRingsRuntime(host) {
         return null;
       }
     }, [hasLiveAtom, threadEnvId, threadId]);
+    const liveTtftMs = hasLiveAtom && atomTtftState && atomTtftState.key === threadKey ? atomTtftState.ttftMs : null;
     const threadStats = useMemo(
-      () => ({ runs, messages, turnItems, providerTurns, activeProviderThreadId, hasLiveAtom, getLiveProjection }),
-      [runs, messages, turnItems, providerTurns, activeProviderThreadId, hasLiveAtom, getLiveProjection]
+      () => ({ runs, messages, turnItems, providerTurns, activeProviderThreadId, hasLiveAtom, getLiveProjection, liveTtftMs }),
+      [runs, messages, turnItems, providerTurns, activeProviderThreadId, hasLiveAtom, getLiveProjection, liveTtftMs]
     );
     const fallbackSnapshot = useMemo(
       () => (hasLiveAtom ? null : t3CollectLiveTurnOutput(providerTurns, activeProviderThreadId, turnItems)),
@@ -3157,7 +3159,11 @@ export function createUsageRingsRuntime(host) {
             )
           : null;
         if (snapshot?.turn?.id && snapshot.turn.startedAt && Array.isArray(snapshot.items)) {
-          t3EstimateTtftMs([snapshot.turn], snapshot.turn.providerThreadId ?? null, snapshot.items);
+          const ttft = t3EstimateTtftMs([snapshot.turn], snapshot.turn.providerThreadId ?? null, snapshot.items);
+          if (Number.isFinite(ttft) && ttft > 0) {
+            const turnId = snapshot.turn.id;
+            setAtomTtftState((prev) => (prev && prev.key === threadKey && prev.turnId === turnId && prev.ttftMs === ttft ? prev : { key: threadKey, turnId, ttftMs: ttft }));
+          }
         }
         speedCtrl.lastSnapshot = snapshot;
         const nowMs = Date.now();
@@ -3758,10 +3764,10 @@ export function createUsageRingsRuntime(host) {
     detail.scrollIntoView({ block:"nearest" });
   }
 
-  function T3ThroughputPopover({ rate, isLive, liveDot, breakdown, turns, items, activeId, zh, loc }) {
+  function T3ThroughputPopover({ rate, isLive, liveDot, breakdown, liveTtftMs, turns, items, activeId, zh, loc }) {
     const [open, setOpen] = useState(false);
-    const rates = useMemo(() => open ? t3Throughput(turns, items, activeId) : null, [open, turns, items, activeId]);
-    const ms = breakdown?.ttftMs;
+    const rates = useMemo(() => open ? t3Throughput(turns, items, activeId) : null, [open, turns, items, activeId, rate, isLive]);
+    const ms = breakdown?.ttftMs > 0 ? breakdown.ttftMs : liveTtftMs;
     const ttft = Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(2) + "s" : null;
     const cache = breakdown?.cache;
     const title = zh ? "吞吐速率" : "Throughput";
@@ -3805,7 +3811,7 @@ export function createUsageRingsRuntime(host) {
     const projection = stats?.getLiveProjection?.();
     const breakdown = useMemo(
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: compactPct, includeActivity:true }),
-      [usage, stats, ringsCtx, compactPct, projection?.turnItems, projection?.providerTurns, projection?.thread?.activeProviderThreadId]
+      [usage, stats, ringsCtx, compactPct, projection?.runs, projection?.turnItems, projection?.providerTurns, projection?.thread?.activeProviderThreadId]
     );
     const [nowTick, setNowTick] = useState(() => Date.now());
     const turnRunning = Boolean(breakdown?.turnRunning && breakdown?.turnStartedAt);
@@ -5574,19 +5580,23 @@ export function createUsageRingsRuntime(host) {
       () => (isLive ? null : t3LastTurnOutputRate(effectiveProviderTurns, effectiveActiveThreadId, effectiveTurnItems)),
       [isLive, effectiveProviderTurns, effectiveActiveThreadId, effectiveTurnItems]
     );
-    const displayRate = isLive ? liveRate : lastTurnRate;
+    const earlierRate = useMemo(
+      () => (isLive || lastTurnRate !== null ? null : t3Throughput(effectiveProviderTurns, effectiveTurnItems, effectiveActiveThreadId).recent),
+      [isLive, lastTurnRate, effectiveProviderTurns, effectiveTurnItems, effectiveActiveThreadId]
+    );
+    const displayRate = isLive ? liveRate : (lastTurnRate ?? earlierRate);
     const speedText = displayRate !== null && Number.isFinite(displayRate) ? t3FormatSpeedValue(displayRate, loc, isLive) : null;
     // pct/hasRealTotal do not depend on the autocompact buffer, so the base breakdown can feed
     // useT3Compaction and the popover breakdown can then add the buffer for the chosen threshold.
     const baseBreakdown = useMemo(
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx }),
-      [usage, stats, ringsCtx, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
+      [usage, stats, ringsCtx, liveProj?.runs, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
     );
     const control = useT3Compaction(ringsCtx?.compactBridge,
       baseBreakdown?.hasRealTotal ? baseBreakdown : null, stats);
     const breakdown = useMemo(
       () => t3ContextBreakdownFrom({ usage, stats, ringsCtx, autoCompactPct: control?.threshold ?? null }),
-      [usage, stats, ringsCtx, control?.threshold, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
+      [usage, stats, ringsCtx, control?.threshold, liveProj?.runs, effectiveTurnItems, effectiveProviderTurns, effectiveActiveThreadId]
     );
     if (!usage && !breakdown && speedText === null && !control.supported) return null;
     const rawPct = breakdown?.usedPercentage ?? null;
@@ -5643,7 +5653,7 @@ export function createUsageRingsRuntime(host) {
       ],
     });
     return jsxs(Fragment, { children: [
-      jsx(T3ThroughputPopover, { rate: displayRate, isLive, liveDot: showLiveDot, breakdown,
+      jsx(T3ThroughputPopover, { rate: displayRate, isLive, liveDot: showLiveDot, breakdown, liveTtftMs: stats?.liveTtftMs,
         turns: effectiveProviderTurns, items: effectiveTurnItems, activeId: effectiveActiveThreadId, zh: isZh, loc }),
       contextPopover,
     ] });

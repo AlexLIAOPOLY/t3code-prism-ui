@@ -198,32 +198,73 @@ TOOLS = ("command_execution", "file_change", "file_search", "web_search", "mcp_t
          "dynamic_tool", "dynamic_tool_call", "collab_agent_tool_call", "image_view", "subagent")
 
 
+def _excluded_and_retired(db, thread):
+    excluded = {r[0] for r in db.execute("""
+        SELECT run_id FROM orchestration_v2_projection_runs
+        WHERE thread_id=? AND (status IN ('rolled_back','queued') OR
+          (status='cancelled' AND json_extract(payload_json,'$.startedAt') IS NULL))
+    """, (thread,)) if r[0] is not None}
+    retired = {r[0] for r in db.execute("""
+        SELECT provider_turn_id FROM orchestration_v2_projection_provider_turns
+        WHERE thread_id=? AND json_extract(payload_json,'$.promptDropped')=1
+    """, (thread,)) if r[0] is not None}
+    return excluded, retired
+
+
 def counts(db, thread):
     # A single SQLite snapshot covers all provider changes, even when T3 prunes
     # the first runs from its browser projection. Only two counts leave SQLite.
-    query = """
-        WITH excluded AS (
-          SELECT run_id FROM orchestration_v2_projection_runs
-          WHERE thread_id=:thread AND (status IN ('rolled_back','queued') OR
-            (status='cancelled' AND json_extract(payload_json,'$.startedAt') IS NULL))
-        ), retired AS (
-          SELECT provider_turn_id FROM orchestration_v2_projection_provider_turns
-          WHERE thread_id=:thread AND json_extract(payload_json,'$.promptDropped')=1
-        )
-        SELECT
-          (SELECT count(DISTINCT message_id) FROM orchestration_v2_projection_messages
-           WHERE thread_id=:thread AND role='user'
-             AND (run_id IS NULL OR run_id NOT IN (SELECT run_id FROM excluded))
-             AND coalesce(json_extract(payload_json,'$.notification'),0)=0
-             AND coalesce(json_extract(payload_json,'$.delegatedCompletion'),0)=0
-             AND lower(substr(trim(coalesce(json_extract(payload_json,'$.text'),'')),1,9))
-                 NOT IN ('/compact','/compact ','/compact'||char(9),'/compact'||char(10),'/compact'||char(13))),
-          (SELECT count(DISTINCT turn_item_id) FROM orchestration_v2_projection_turn_items
-           WHERE thread_id=:thread AND type IN (SELECT value FROM json_each(:tools))
-             AND (run_id IS NULL OR run_id NOT IN (SELECT run_id FROM excluded))
-             AND (provider_turn_id IS NULL OR provider_turn_id NOT IN (SELECT provider_turn_id FROM retired)))
+    excluded, retired = _excluded_and_retired(db, thread)
+    msg_sql = """
+        SELECT count(DISTINCT message_id) FROM orchestration_v2_projection_messages
+        WHERE thread_id=? AND role='user'
+          AND coalesce(json_extract(payload_json,'$.notification'),0)=0
+          AND coalesce(json_extract(payload_json,'$.delegatedCompletion'),0)=0
+          AND lower(substr(trim(coalesce(json_extract(payload_json,'$.text'),'')),1,9))
+              NOT IN ('/compact','/compact ','/compact'||char(9),'/compact'||char(10),'/compact'||char(13))
     """
-    turns, steps = db.execute(query, {"thread":thread, "tools":json.dumps(TOOLS)}).fetchone()
+    msg_params = [thread]
+    if excluded:
+        if len(excluded) <= 500:
+            ph = ",".join("?" * len(excluded))
+            msg_sql += f" AND (run_id IS NULL OR run_id NOT IN ({ph}))"
+            msg_params.extend(excluded)
+        else:
+            msg_sql += """ AND (run_id IS NULL OR run_id NOT IN (
+                SELECT run_id FROM orchestration_v2_projection_runs
+                WHERE thread_id=? AND (status IN ('rolled_back','queued') OR
+                  (status='cancelled' AND json_extract(payload_json,'$.startedAt') IS NULL))))"""
+            msg_params.append(thread)
+    turns = db.execute(msg_sql, msg_params).fetchone()[0]
+
+    tool_ph = ",".join("?" * len(TOOLS))
+    item_sql = f"""
+        SELECT count(DISTINCT turn_item_id) FROM orchestration_v2_projection_turn_items
+        WHERE thread_id=? AND type IN ({tool_ph})
+    """
+    item_params = [thread, *TOOLS]
+    if excluded:
+        if len(excluded) <= 500:
+            ph = ",".join("?" * len(excluded))
+            item_sql += f" AND (run_id IS NULL OR run_id NOT IN ({ph}))"
+            item_params.extend(excluded)
+        else:
+            item_sql += """ AND (run_id IS NULL OR run_id NOT IN (
+                SELECT run_id FROM orchestration_v2_projection_runs
+                WHERE thread_id=? AND (status IN ('rolled_back','queued') OR
+                  (status='cancelled' AND json_extract(payload_json,'$.startedAt') IS NULL))))"""
+            item_params.append(thread)
+    if retired:
+        if len(retired) <= 500:
+            ph = ",".join("?" * len(retired))
+            item_sql += f" AND (provider_turn_id IS NULL OR provider_turn_id NOT IN ({ph}))"
+            item_params.extend(retired)
+        else:
+            item_sql += """ AND (provider_turn_id IS NULL OR provider_turn_id NOT IN (
+                SELECT provider_turn_id FROM orchestration_v2_projection_provider_turns
+                WHERE thread_id=? AND json_extract(payload_json,'$.promptDropped')=1))"""
+            item_params.append(thread)
+    steps = db.execute(item_sql, item_params).fetchone()[0]
     return dict(turns=turns, steps=steps)
 
 
@@ -240,30 +281,39 @@ def context_report(db, thread):
     if not row:
         return {}
     provider, used, limit = row
+    excluded, retired = _excluded_and_retired(db, thread)
+    after = after_ord = after_id = None
+    for c_ord, c_id, c_run, c_pt, c_stamp in db.execute("""
+        SELECT ordinal, turn_item_id, run_id, provider_turn_id, updated_at
+        FROM orchestration_v2_projection_turn_items
+        WHERE thread_id=? AND provider_thread_id=? AND type='compaction' AND status='completed'
+        ORDER BY ordinal DESC, turn_item_id DESC
+    """, (thread, provider)):
+        if c_run in excluded or c_pt in retired:
+            continue
+        after_ord, after_id, after = c_ord, c_id, c_stamp
+        break
     # Per-category invocation counts only. Keep tool arguments and messages local.
     groups = {}
-    after = None
-    for kind, name, status, stamp, source in db.execute("""
-        SELECT type, CASE WHEN type IN ('mcp_tool_call','dynamic_tool','dynamic_tool_call')
-            THEN json_extract(payload_json,'$.toolName') END, status, updated_at,
-            CASE WHEN type IN ('command_execution','dynamic_tool','dynamic_tool_call')
-            THEN substr(coalesce(json_extract(payload_json,'$.input.path'),json_extract(payload_json,'$.input.file_path'),
-                        json_extract(payload_json,'$.input')),1,512) END
-        FROM orchestration_v2_projection_turn_items i
-        WHERE thread_id=? AND provider_thread_id=?
-          AND type IN (SELECT value FROM json_each(?))
-          AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_runs r
-              WHERE r.run_id=i.run_id AND r.thread_id=i.thread_id AND (r.status IN ('rolled_back','queued')
-                  OR (r.status='cancelled' AND json_extract(r.payload_json,'$.startedAt') IS NULL)))
-          AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_provider_turns v
-              WHERE v.provider_turn_id=i.provider_turn_id AND v.thread_id=i.thread_id
-                AND json_extract(v.payload_json,'$.promptDropped')=1)
-        ORDER BY ordinal, turn_item_id
-    """, (thread, provider, json.dumps(TOOLS + ("compaction","user_message","assistant_message")))):
-        if kind == "compaction":
-            if status == "completed":
-                groups.clear()
-                after = stamp
+    all_types = TOOLS + ("user_message", "assistant_message")
+    type_ph = ",".join("?" * len(all_types))
+    item_sql = f"""
+        SELECT run_id, provider_turn_id, type,
+               CASE WHEN type IN ('mcp_tool_call','dynamic_tool','dynamic_tool_call')
+                   THEN json_extract(payload_json,'$.toolName') END,
+               CASE WHEN type IN ('command_execution','dynamic_tool','dynamic_tool_call')
+                   THEN substr(coalesce(json_extract(payload_json,'$.input.path'),
+                                        json_extract(payload_json,'$.input.file_path'),
+                                        json_extract(payload_json,'$.input')),1,512) END
+        FROM orchestration_v2_projection_turn_items
+        WHERE thread_id=? AND provider_thread_id=? AND type IN ({type_ph})
+    """
+    params = [thread, provider, *all_types]
+    if after_ord is not None:
+        item_sql += " AND (ordinal > ? OR (ordinal = ? AND turn_item_id > ?))"
+        params.extend((after_ord, after_ord, after_id))
+    for run_id, pt_id, kind, name, source in db.execute(item_sql, params):
+        if run_id in excluded or pt_id in retired:
             continue
         key = kind
         if isinstance(name, str) and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_.:-]{0,48}", name) and not re.search(
