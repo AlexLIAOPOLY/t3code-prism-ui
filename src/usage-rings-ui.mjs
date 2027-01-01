@@ -7418,6 +7418,12 @@ export function createUsageRingsRuntime(host) {
 // ---- Landing stats card, desk pet, and their Appearance settings ----
 // Plain DOM on <body> so a T3 upgrade can only hide these, never break T3:
 // every anchor is looked up on each tick and a missing one means "show nothing".
+export function t3RoutePath(win = globalThis.window) {
+  const h = String(win?.location?.hash || "");
+  if (h.startsWith("#/")) return h.slice(1).split("?")[0];
+  return String(win?.location?.pathname || "/");
+}
+
 export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
   petSize:"m", petMotion:true, petWhere:"all",
@@ -7778,7 +7784,7 @@ export function t3StartLanding(win = globalThis.window) {
     try {
       const env = await (await win.fetch("/.well-known/t3/environment",{cache:"no-store",signal:timeout(3500)})).json()
         .catch(() => null);
-      const envId = env?.environmentId ?? (win.location.pathname.split("/")[1] || "");
+      const envId = env?.environmentId ?? (t3RoutePath(win).split("/")[1] || "");
       const r = await win.fetch("http://127.0.0.1:18482/activity",{method:"POST",body:JSON.stringify([envId,"*stats"]),
         credentials:"omit",cache:"no-store",redirect:"error",signal:timeout(5000)});
       const data = r.ok ? await r.json() : null;
@@ -7870,20 +7876,21 @@ export function t3StartLanding(win = globalThis.window) {
     if (title.getAttribute("data-t3e-greet") !== text) title.setAttribute("data-t3e-greet",text);
   };
   const syncSettingsNav = () => {
-    const nav = doc.querySelector('nav[aria-label="Settings sections"]');
+    const nav = doc.querySelector('[data-settings-section="/settings/appearance"]')?.closest("nav") || doc.querySelector('nav[aria-label="Settings sections"]');
     const dlg = nav?.closest('[role="dialog"]') || doc.querySelector('[role="dialog"]');
-    const contentRegion = dlg?.querySelector('[aria-label="Settings content"]') || null;
+    const contentRegion = dlg?.querySelector('[data-workspace-area="settings"]') || doc.querySelector('[data-workspace-area="settings"]') || dlg?.querySelector('[aria-label="Settings content"]') || null;
     if (!nav) {
       prismTabActive = false;
       dlg?.removeAttribute("data-t3e-prism-sidebar-active");
       doc.querySelectorAll("[data-t3e-prism-only]").forEach(n => n.removeAttribute("data-t3e-prism-only"));
       return;
     }
-    if (win.location.pathname.endsWith("/settings/appearance")) prismNavPendingUntil = 0;
+    const onAppearance = t3RoutePath(win).endsWith("/settings/appearance") || Boolean(nav.querySelector('button[data-settings-section="/settings/appearance"][aria-current="page"]'));
+    if (onAppearance) prismNavPendingUntil = 0;
     else if (Date.now() > prismNavPendingUntil) prismTabActive = false;
     const uls = [...nav.querySelectorAll("ul")];
     for (const ul of uls) {
-      const appBtn = [...ul.querySelectorAll("button")].find(b => /^(appearance|外观|外觀|外観|외관)$/i.test((b.textContent || "").trim()));
+      const appBtn = ul.querySelector('button[data-settings-section="/settings/appearance"]') || [...ul.querySelectorAll("button")].find(b => /^(appearance|外观|外觀|外観|모양|외관)$/i.test((b.textContent || "").trim()));
       if (!appBtn) continue;
       let li = ul.querySelector('[data-t3e-prism-nav="1"]');
       if (!li) {
@@ -7900,14 +7907,14 @@ export function t3StartLanding(win = globalThis.window) {
           ev.preventDefault();
           ev.stopPropagation();
           prismTabActive = true;
-          const needNav = !win.location.pathname.endsWith("/settings/appearance");
+          const needNav = !(t3RoutePath(win).endsWith("/settings/appearance") || appBtn.getAttribute("aria-current") === "page");
           if (needNav) {
             prismNavPendingUntil = Date.now() + 1200;
             selfClickingApp = true;
             try { appBtn.click(); } finally { selfClickingApp = false; }
           }
           const reveal = () => {
-            const region = doc.querySelector('[aria-label="Settings content"]');
+            const region = doc.querySelector('[data-workspace-area="settings"]') || doc.querySelector('[aria-label="Settings content"]');
             const scroller = region?.querySelector('[style*="overflow"], .overflow-y-auto, [class*="overflow-y-auto"]');
             if (scroller) scroller.scrollTop = 0;
             drawPrefs();
@@ -7972,7 +7979,7 @@ export function t3StartLanding(win = globalThis.window) {
   };
   const drawPrefs = () => {
     syncSettingsNav();
-    const onPage = win.location.pathname.endsWith("/settings/appearance");
+    const onPage = t3RoutePath(win).endsWith("/settings/appearance") || Boolean(doc.querySelector('button[data-settings-section="/settings/appearance"][aria-current="page"]'));
     let box = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
     if (!onPage) {
       box?.remove();
@@ -7980,9 +7987,8 @@ export function t3StartLanding(win = globalThis.window) {
       return;
     }
     // The settings screen may itself be a dialog, with the chat header still behind it.
-    const all = [...doc.querySelectorAll("h2")].filter(h => !h.closest(".t3e-prefs"));
-    const inDialog = all.filter(h => h.closest("[role=dialog]"));
-    const heads = inDialog.length >= 2 ? inDialog : all;
+    const scope = doc.querySelector('[data-workspace-area="settings"]') || doc.querySelector("[role=dialog]") || doc;
+    const heads = [...scope.querySelectorAll("h2")].filter(h => !h.closest(".t3e-prefs") && !h.closest("nav"));
     let host = heads[0]?.parentElement;
     while (host && !heads.every(h => host.contains(h))) host = host.parentElement;
     if (heads.length < 2 || !host) return;
@@ -8151,11 +8157,12 @@ export function t3StartLanding(win = globalThis.window) {
   doc.addEventListener("keydown",touch,{capture:true,passive:true});
   doc.addEventListener("pointerdown",touch,{capture:true,passive:true});
   win.addEventListener("resize",tick);
+  win.addEventListener("hashchange",tick);
   win.addEventListener("storage",e => { if (e.key === T3_LANDING_KEY) { load(); drawn = ""; tick(); } });
   win.addEventListener("t3e-prism-prefs-filter",applySettingsFilter);
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("hashchange",tick); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
@@ -8926,10 +8933,10 @@ export function t3StartExtras(win = globalThis.window) {
   const suggest = async () => {
     if (!aiReady()) return;
     const last = role => [...doc.querySelectorAll(`[data-message-role="${role}"]`)].pop()?.innerText.trim().slice(-3000) ?? "";
-    const exchange = "User:\n"+last("user")+"\n\nAssistant:\n"+last("assistant"), path = win.location.pathname, run = ++ideaRun;
+    const exchange = "User:\n"+last("user")+"\n\nAssistant:\n"+last("assistant"), path = t3RoutePath(win), run = ++ideaRun;
     try {
       const list = t3Suggestions(await t3AiRequest(s,"Suggest three short follow-up messages the user might send next, in the user's language. Reply with a JSON array of three strings only.",exchange,win.fetch.bind(win)));
-      if (run !== ideaRun || path !== win.location.pathname || !list.length) return;
+      if (run !== ideaRun || path !== t3RoutePath(win) || !list.length) return;
       ideasPath = path;
       ideas.replaceChildren(...list.map(text => button(text,false,() => { const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]'); if (editor) insertText(editor,text); dropIdeas(); })), button("✕",false,dropIdeas));
       ideas.hidden = false;
@@ -9009,7 +9016,7 @@ export function t3StartExtras(win = globalThis.window) {
   const keepDraft = () => {
     if (!s.drafts) { restore.hidden = true; return; }
     const editor = editorEl(); if (!editor) return;
-    const path = win.location.pathname, text = editor.innerText.replace(/\n$/,""), all = readDrafts();
+    const path = t3RoutePath(win), text = editor.innerText.replace(/\n$/,""), all = readDrafts();
     if (Date.now()-typedAt < 1500 && draftPath === path) {
       if (text.trim()) all[path] = [text.slice(0,20000),Date.now()]; else delete all[path];
       const keys = Object.keys(all).sort((a,b) => all[b][1]-all[a][1]).slice(0,30);
@@ -9023,8 +9030,8 @@ export function t3StartExtras(win = globalThis.window) {
       restore.style.left = Math.round(r.left)+"px"; restore.style.top = Math.round(r.top-30)+"px";
     }
   };
-  restore.addEventListener("click",() => { const saved = readDrafts()[win.location.pathname], editor = editorEl(); if (saved && editor) insertText(editor,saved[0]); restore.hidden = true; });
-  const onType = e => { if (e.target.closest?.("[data-chat-composer-form]")) { typedAt = Date.now(); draftPath = win.location.pathname; } };
+  restore.addEventListener("click",() => { const saved = readDrafts()[t3RoutePath(win)], editor = editorEl(); if (saved && editor) insertText(editor,saved[0]); restore.hidden = true; });
+  const onType = e => { if (e.target.closest?.("[data-chat-composer-form]")) { typedAt = Date.now(); draftPath = t3RoutePath(win); } };
   // The editor swallows input events on delete, and sending is a click or Enter.
   const TYPING = ["input","beforeinput","keyup","cut","click"];
   for (const type of TYPING) doc.addEventListener(type,onType,true);
@@ -9878,9 +9885,9 @@ export function t3StartExtras(win = globalThis.window) {
           Object.assign(enhance.style,{ left:Math.round(tight ? rect.right - 68 : rect.right + 8)+"px", top:Math.round(tight ? rect.top - 34 : rect.bottom - (s.modelKeys === "off" ? 34 : 68))+"px" });
         }
         if (!s.aiTranslate) translate.hidden = true;
-        if (!ideas.hidden && (!s.aiSuggest || ideasPath !== win.location.pathname || working || blocked)) dropIdeas();
+        if (!ideas.hidden && (!s.aiSuggest || ideasPath !== t3RoutePath(win) || working || blocked)) dropIdeas();
         if (!ideas.hidden && rect?.width) Object.assign(ideas.style,{ left:Math.round(rect.left)+"px", width:Math.round(rect.width)+"px", bottom:Math.round(win.innerHeight - rect.top + 6)+"px" });
-        if (s.aiSuggest && wasWorking && !working && workPath === win.location.pathname) suggest();
+        if (s.aiSuggest && wasWorking && !working && workPath === t3RoutePath(win)) suggest();
       } catch { enhance.hidden = translate.hidden = ideas.hidden = true; }
       try {
         const composer = !blocked && rect?.width;
@@ -9903,17 +9910,18 @@ export function t3StartExtras(win = globalThis.window) {
       toggleControllers();
       keepDraft();
       drawOutline(blocked);
-      if (s.chime && wasWorking && !working && workPath === win.location.pathname) chime();
-      wasWorking = working; workPath = win.location.pathname;
+      if (s.chime && wasWorking && !working && workPath === t3RoutePath(win)) chime();
+      wasWorking = working; workPath = t3RoutePath(win);
     } catch { try { dropGlow(); dropCaret(); } catch {} }
   };
 
   apply();
   const onStorage=e=>{ if (e.key === T3_EXTRA_KEY) { dropScene(); load(); apply(); tick(); } };
   win.addEventListener("storage",onStorage);
+  win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); doc.removeEventListener("keydown",onKey,true); base.remove(); custom.remove(); wall.remove(); rim.remove(); dropSnow(); outline.remove(); stage.remove(); restore.remove();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     scroller?.destroy?.(); focusGuard?.destroy?.();
     doc.removeEventListener("pointermove",onMove); doc.removeEventListener("pointerdown",onRipple,true); for (const type of TYPING) doc.removeEventListener(type,onType,true);

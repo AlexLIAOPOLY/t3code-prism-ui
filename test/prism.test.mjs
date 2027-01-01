@@ -486,7 +486,7 @@ test("Settings Prism nav guards synthetic Appearance click and filters store hin
   const fs = await import("node:fs");
   const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
   assert.match(src, /let prismNavPendingUntil = 0, selfClickingApp = false;/);
-  assert.match(src, /if \(win\.location\.pathname\.endsWith\("\/settings\/appearance"\)\) prismNavPendingUntil = 0;/);
+  assert.match(src, /if \(onAppearance\) prismNavPendingUntil = 0;/);
   assert.match(src, /if \(selfClickingApp\) return;/);
   assert.match(src, /const storeHint = prev1\?\.tagName === "P" \? prev1 : null;/);
   assert.match(src, /const storeTitle = storeHint \? storeHint\.previousElementSibling : prev1;/);
@@ -497,4 +497,15 @@ test("Settings Prism nav guards synthetic Appearance click and filters store hin
   assert.match(src, /\[data-t3e-prism-sidebar-active\] button:is\(\[aria-current="page"\],\[data-active="true"\]\):not\(\[data-t3e-prism-nav-btn\]\)\{background:transparent!important;background-image:none!important;/);
   assert.match(src, /else if \(!anno\.hidden\) \{ closeAnnotate\(\);/);
   assert.match(src, /else if \(!lfv\.hidden\) \{ closeLfv\(\);/);
+});
+
+test("t3RoutePath supports HashRouter and BrowserRouter and language-independent Settings selectors", async () => {
+  const fs = await import("node:fs");
+  assert.equal(ui.t3RoutePath({ location: { pathname: "/settings/appearance", hash: "" } }), "/settings/appearance");
+  assert.equal(ui.t3RoutePath({ location: { pathname: "/", hash: "#/settings/appearance" } }), "/settings/appearance");
+  assert.equal(ui.t3RoutePath({ location: { pathname: "/", hash: "#/usage?tab=limits" } }), "/usage");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.match(src, /\[data-settings-section="\/settings\/appearance"\]/);
+  assert.match(src, /\[data-workspace-area="settings"\]/);
+  assert.match(src, /win\.addEventListener\("hashchange",tick\);/);
 });
