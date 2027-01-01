@@ -735,3 +735,22 @@ test("site ships optical motion elements and valid script", async () => {
   }
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });
+
+test("desk pet speech frequency is selectable and defaults to a lively cadence", () => {
+  assert.equal(ui.T3_LANDING_DEFAULTS.petTalkRate, "normal");
+  assert.deepEqual(Object.keys(ui.T3_PET_SPEECH), ["often", "normal", "quiet"]);
+  for (const key of Object.keys(ui.T3_PET_SPEECH)) {
+    const rate = ui.T3_PET_SPEECH[key];
+    assert.ok(rate.visibleMs >= 4000 && rate.visibleMs <= 8000, key + " visibleMs");
+    assert.ok(rate.everyMs >= 5000 && rate.everyMs + rate.jitterMs <= 50000, key + " cadence");
+    assert.ok(rate.firstMs <= 5000, key + " firstMs");
+  }
+  assert.ok(ui.T3_PET_SPEECH.often.everyMs < ui.T3_PET_SPEECH.normal.everyMs);
+  assert.ok(ui.T3_PET_SPEECH.normal.everyMs < ui.T3_PET_SPEECH.quiet.everyMs);
+  assert.ok(ui.T3_PET_SPEECH.normal.everyMs + ui.T3_PET_SPEECH.normal.jitterMs <= 20000);
+  const read = raw => ui.t3LandingSettings(JSON.stringify(raw));
+  assert.equal(read({}).petTalkRate, "normal");
+  assert.equal(read({ petTalkRate: "loud" }).petTalkRate, "normal");
+  assert.equal(read({ petTalkRate: "often" }).petTalkRate, "often");
+  assert.equal(read({ petTalkRate: "quiet" }).petTalkRate, "quiet");
+});

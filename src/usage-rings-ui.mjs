@@ -7433,7 +7433,7 @@ export function t3RoutePath(win = globalThis.window) {
 export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
   petSize:"m", petMotion:true, petWhere:"all",
-  greeting:"default", name:"", petName:"", petTalk:true, petHex:"#e0785a", petPos:-1,
+  greeting:"default", name:"", petName:"", petTalk:true, petTalkRate:"normal", petHex:"#e0785a", petPos:-1,
   heatmap:true, footer:true, lang:"auto", companions:"crab",
 });
 const T3_LANDING_CHOICES = {
@@ -7442,9 +7442,15 @@ const T3_LANDING_CHOICES = {
   petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"],
   lang:["auto","zh","zh-CN","zh-TW","en","ja","ko","es","fr","de","tr","vi","pt-BR"],
   companions:["crab","quad","quad-minis","r:c1","r:k1","r:d1","r:w1","pixel"],
-  petSize:["s","m","l"], petWhere:["all","new"],
+  petSize:["s","m","l"], petWhere:["all","new"], petTalkRate:["often","normal","quiet"],
 };
 const T3_LANDING_KEY = "t3e-prism-landing";
+// How often the desk pet talks: bubble time, pause between lines, and the first line's delay.
+export const T3_PET_SPEECH = Object.freeze({
+  often:{ visibleMs:6000, everyMs:8000, jitterMs:4000, firstMs:800 },
+  normal:{ visibleMs:5500, everyMs:12000, jitterMs:6000, firstMs:1200 },
+  quiet:{ visibleMs:4500, everyMs:30000, jitterMs:15000, firstMs:2500 },
+});
 
 export const T3_LANG_LIST = Object.freeze([
   ["auto","Auto","跟随应用"], ["zh-CN","简体中文","简体中文"], ["zh-TW","繁體中文","繁體中文"],
@@ -7744,6 +7750,7 @@ const T3_PREF_ROWS = [
   ["petKind","Character","形象","","",[["crab","Crab","螃蟹"],["cat","Cat","猫"],["dog","Dog","狗"],["bunny","Bunny","兔子"],["penguin","Penguin","企鹅"],["ghost","Ghost","幽灵"],["robot","Robot","机器人"]]],
   ["petName","Pet name","桌宠名字","","","text"],
   ["petTalk","Speech bubbles","桌宠说话","","",[[true,"On","开"],[false,"Off","关"]]],
+  ["petTalkRate","Speech frequency","说话频次","How often the pet speaks while bubbles are on","开启气泡时桌宠多久说一句",[["often","Often","活跃"],["normal","Normal","适中"],["quiet","Quiet","安静"]]],
   ["petColor","Pet color","桌宠颜色","","",[["theme","Theme","主题"],["coral","Coral","珊瑚"],["blue","Blue","蓝"],["green","Green","绿"],["gray","Gray","灰"],["custom","Custom","自定义"]]],
   ["petSize","Size","大小","","",[["s","S","小"],["m","M","中"],["l","L","大"]]],
   ["petMotion","Animation","动画","Also off when the system reduces motion","系统开启“减弱动态效果”时也会关闭",[[true,"On","开"],[false,"Off","关"]]],
@@ -7783,35 +7790,51 @@ export function t3StartLanding(win = globalThis.window) {
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
   const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
-  let nextSpeech = 0, lastActor = null, wasBusy = false;
+  let nextSpeech = 0, lastActor = null, wasBusy = false, lastLine = "";
+  const speechRate = () => T3_PET_SPEECH[settings.petTalkRate] || T3_PET_SPEECH.normal;
   const say = (actor, now, working) => {
     if (!settings.petTalk) return;
+    const anchor = typeof actor === "function" ? actor() : actor;
     const lines = t3PetLines(stats,settings,zh(),new Date(now));
-    lines.push(t("Stretch your shoulders?", "伸伸肩膀吧～"), t("Water break!", "喝口水再继续吧。"));
-    bubble.textContent = working && sayIndex % 3 === 0 ? t("I'm on watch.", "我在这儿盯着呢。") : lines[sayIndex % lines.length];
+    lines.push(t("Stretch your shoulders?", "伸伸肩膀吧～"), t("Water break!", "喝口水再继续吧。"),
+      t("I'm right here with you.", "我就在这儿陪着你～"), t("Take a deep breath.", "深呼吸一下～"),
+      t("You're doing great.", "你做得很棒！"), t("Click me if you want to chat.", "想聊天就点我一下～"));
+    let text;
+    if (wasBusy && !working) text = t("All done — nice work!", "搞定啦，辛苦啦！");
+    else if (working && sayIndex % 3 === 0) text = t("I'm on watch.", "我在这儿盯着呢。");
+    else text = lines[sayIndex % lines.length];
+    if (text === lastLine) text = lines[(sayIndex + 1) % lines.length];
+    lastLine = text;
+    bubble.textContent = text;
     sayIndex++;
-    lastActor = actor;
-    sayUntil = now + 4800;
-    nextSpeech = now + 28000 + Math.floor(Math.random()*12000);
+    lastActor = anchor || lastActor;
+    const rate = speechRate();
+    sayUntil = now + rate.visibleMs;
+    nextSpeech = now + rate.everyMs + Math.floor(Math.random()*rate.jitterMs);
   };
-  const updateSpeech = (actor, working) => {
+  const updateSpeech = (actor, working, force) => {
     const now = Date.now();
-    if (!settings.petTalk || !actor) {
-      bubble.hidden = true; nextSpeech = sayUntil = 0; lastActor = null;
+    const rate = speechRate();
+    const anchor = typeof actor === "function" ? actor() : actor;
+    if (!settings.petTalk || !anchor) {
+      bubble.hidden = true;
+      if (!settings.petTalk) { nextSpeech = sayUntil = 0; lastActor = null; wasBusy = false; lastLine = ""; }
+      else if (nextSpeech) nextSpeech = Math.min(nextSpeech, now + rate.firstMs);
       return;
     }
-    if (!nextSpeech) nextSpeech = now + 4000;
-    if (now >= nextSpeech || (wasBusy && !working && now > sayUntil + 8000)) say(actor,now,working);
+    if (!nextSpeech) nextSpeech = now + rate.firstMs;
+    if (force || now >= nextSpeech || (wasBusy !== working && now >= sayUntil + 600)) say(actor,now,working);
     wasBusy = working;
     bubble.hidden = now >= sayUntil;
     if (bubble.hidden) return;
-    const r = (lastActor?.isConnected ? lastActor : actor).getBoundingClientRect();
+    const target = lastActor?.isConnected ? lastActor : anchor;
+    const r = target.getBoundingClientRect();
     bubble.style.left = Math.round(Math.max(8,Math.min(win.innerWidth - bubble.offsetWidth - 8, r.left + r.width/2 - bubble.offsetWidth/2)))+"px";
     bubble.style.top = Math.round(Math.max(8,r.top - bubble.offsetHeight - 8))+"px";
   };
   const poke = () => {
     lastInput = Date.now(); jumpUntil = lastInput+550;
-    if (settings.petTalk) { refresh(); say(pet,lastInput,false); }
+    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true); }
     tick();
   };
   pet.addEventListener("pointerdown",e => { drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId); });
@@ -7928,7 +7951,7 @@ export function t3StartLanding(win = globalThis.window) {
       rigHost = el("div","t3e-rig");
       rigHost.addEventListener("click", e => {
         const actor = e.target.closest?.(".ag-v2-mascot-actor");
-        if (actor && settings.petTalk) { say(actor,Date.now(),false); updateSpeech(actor,false); }
+        if (actor && settings.petTalk) updateSpeech(actor,false,true);
       },true);
       doc.body.append(rigHost);
     }
@@ -8338,9 +8361,13 @@ export function t3StartLanding(win = globalThis.window) {
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
       if (showPet && useRig()) {
         pet.hidden = true;
-        const busy = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
+        const busy = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="Cancel" i],button[aria-label*="停止"],button[aria-label*="中断"],button[aria-label*="取消"]'));
         showRig(stack,shell,busy);
-        updateSpeech(rigHost.querySelector(".ag-v2-mascot-actor"),busy);
+        const pickActor = () => {
+          const list = rigHost ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
+          return list.length ? list[sayIndex % list.length] : rigHost;
+        };
+        updateSpeech(pickActor,busy);
         return;
       }
       if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
