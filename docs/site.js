@@ -745,6 +745,7 @@
     const isEn = lang === "en";
     const base = "https://alexliaopoly.github.io/t3code-prism-ui/";
     const canonical = isEn ? base + "?lang=en" : base;
+    const ogImage = base + "assets/" + (isEn ? "og-cover-en.jpg" : "og-cover.jpg");
     document.title = dict.metaTitle;
     const setMeta = (sel, val) => {
       const el = document.querySelector(sel);
@@ -754,6 +755,8 @@
     setMeta('meta[property="og:title"]', dict.metaTitle);
     setMeta('meta[property="og:description"]', dict.metaDescription);
     setMeta('meta[property="og:url"]', canonical);
+    setMeta('meta[property="og:image"]', ogImage);
+    setMeta('meta[name="twitter:image"]', ogImage);
     setMeta('meta[property="og:locale"]', isEn ? "en_US" : "zh_CN");
     setMeta('meta[property="og:locale:alternate"]', isEn ? "zh_CN" : "en_US");
     setMeta('meta[property="og:image:alt"]', dict.ogImageAlt);

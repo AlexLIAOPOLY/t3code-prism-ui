@@ -250,7 +250,8 @@ Share your screenshots, favorite pet lines, themes or bug reports in the replies
 
 | 素材 | 路径（仓库内） | 用途 |
 | --- | --- | --- |
-| 社交分享图 1200×630 | `docs/assets/og-cover.jpg` | 所有平台首图 / Reddit / X / Product Hunt |
+| 社交分享图 1200×630（中文） | `docs/assets/og-cover.jpg` | 中文平台首图 |
+| 社交分享图 1200×630（English） | `docs/assets/og-cover-en.jpg` | X / Reddit / HN / Product Hunt 首图 |
 | 主视觉（深色 / 浅色） | `docs/assets/hero-dark.webp` · `hero-light.webp` | 帖子主图、README |
 | 棱镜边框 + 字符波纹 | `docs/assets/demo-prism-rim-ripple.gif` | X / 即刻 / Reddit 动图 |
 | 液态玻璃设置 | `docs/assets/demo-liquid-glass-settings.gif` | 掘金 / 少数派 |

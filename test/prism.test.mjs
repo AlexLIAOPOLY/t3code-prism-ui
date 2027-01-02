@@ -766,6 +766,7 @@ test("site ships SEO metadata, share cards, sitemap/robots/llms and language URL
     "docs/404.html",
     "docs/llms.txt",
     "docs/assets/og-cover.jpg",
+    "docs/assets/og-cover-en.jpg",
     "docs/assets/hero-dark.webp",
     "docs/assets/hero-light.webp",
   ]) {
