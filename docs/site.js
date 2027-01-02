@@ -3,19 +3,20 @@
     zh: {
       navThemes: "主题", themeTitle: "同一个工作台，十一种 T3 主题",
       themePlay: "自动播放", themePause: "暂停播放",
+      themeSub: "点一下缩略图就换装，点「自动播放」让它自己轮播。",
       navCompare: "前后对比",
       navFeatures: "功能亮点",
       navGallery: "界面实拍",
       navDemos: "动图演示",
       navInstall: "安装",
       navDocs: "安装指南",
-      eyebrow: "T3 Code 0.1.18 · 液态玻璃 · 棱镜边框 · 桌宠伙伴",
+      eyebrow: "T3 Code 0.1.18 · 一条命令装好 · 不满意就还原",
       heroLine1: "T3Code Prism UI",
       heroLine2: "好看，也心里有数",
-      heroSub: "上下文、速度、额度，抬眼就能看清。输入框、桌宠、设置面板和 Dock，也会跟着你的 T3 主题一起变化。",
+      heroSub: "给 T3 Code 换上一身好看的皮，也把该看的数字摆到眼前：上下文用了多少、额度还剩多少、回复有多快，抬眼就知道。还顺手养了几只桌宠。",
       ctaGithub: "在 GitHub 查看",
       ctaRelease: "最新版本",
-      ctaCompare: "拖动看对比",
+      ctaCompare: "拖动看看差别",
       ctaInstall: "立即安装",
       tabOverview: "概览",
       tabDock: "玻璃 Dock",
@@ -26,73 +27,89 @@
       attrPre: "视觉与动效灵感来自 ",
       attrMid: "，并基于 ",
       attrPost: " 构建。",
+      kCmp: "01 · 前后对比",
+      kThemes: "02 · 主题",
+      kFeatures: "03 · 能干啥",
+      kGallery: "04 · 界面实拍",
+      kDemos: "05 · 动图演示",
+      kInstall: "06 · 安装",
+      m1: "套主题，随便换",
+      m2: "项顺手的小细节",
+      m3: "遥测，数据只留在本机",
+      m4: "条命令，AI 助手帮你装好",
+      metricsAria: "一眼看懂",
       cmpTitle: "拖动分割线，差别自己看",
-      cmpSub: "鼠标拖、触屏滑、点哪停哪；选中滑块后，方向键也能微调。",
-      cmpTabHome: "原生 / Prism 主页",
-      cmpTabTheme: "深 / 浅主题",
-      cmpTabChat: "原生 / Prism 对话",
-      cmpTabSettings: "玻璃设置 深/浅",
-      cmpTabDock: "Dock 深/浅",
-      cmpTabStudio: "主题商店 深/浅",
-      cmpTabExtras: "扩展面板 深/浅",
-      cmpTabUsage: "用量页 深/浅",
-      cmpTabStage: "3D 舞台 深/浅",
-      cmpHint: "拖动中线 · 点击定位 · ← → 微调",
-      cmpGridTitle: "更多前后对比",
-      cmpGridSub: "每张图的分割线都能单独拖，慢慢看。",
-      sec1Title: "数字看得清，细节用得上",
-      b1Title: "上下文与多池额度环",
-      b1Desc: "上下文按模型实际上报的分项着色；每个额度池还剩多少，各看各的。",
-      b2Title: "Canvas 棱镜边框与 WebGL2 字符波纹",
-      b2Desc: "光标靠近，棱镜边框映出主题色；回复生成时，流光沿输入框外沿移动。",
-      b3Title: "液态玻璃设置栏",
-      b3Desc: "搜索选项、切换分类、调整光效强度，都在这条悬浮的毛玻璃胶囊栏里。",
-      b4Title: "跟着主题走的玻璃 Dock",
-      b4Desc: "拖一下调宽度，常用的面板可以钉住。按 Alt+Shift+P 打开 Dock，数字键 1–8 切换分类。",
-      e1Title: "截图批注：框选、画两笔、发进对话",
-      e1Desc: "按 Alt+S 随时叫出，画笔、方框、箭头、文字、撤销都有；画完一键把 PNG 贴回输入框。",
-      e2Title: "主题商店，点了就换",
-      e2Desc: "经典配色和 Borealis 陶瓷系列都在里面。点一下浅色或深色预设，整个界面立刻跟着换，雪帽和彩灯装饰也保留。",
-      e3Title: "默认全部关闭，出错互不牵连",
-      e3Desc: "极光背景、光效强度、占位符样式、侧栏折叠、上下文保护、AI 增强预设与撤销……每项都是可选模块，单独开关，也单独兜底。",
-      galTitle: "整窗界面实拍",
-      galSub: "点开任意一张，看完整细节。",
-      gifTitle: "动图演示",
-      gifSub: "六段真实录屏，涵盖棱镜光影、字符波纹、设置交互、模型键盘、桌宠与 3D 舞台。",
-      d1Title: "棱镜边框与 WebGL2 字符波纹",
-      d1Desc: "高清 Canvas 虹彩边框跟着光标亮起来；点一下，字符矩阵波纹从点击处扩散。",
-      d2Title: "玻璃设置：吸顶栏与实时搜索",
-      d2Desc: "毛玻璃胶囊栏随滚动高亮当前分类，输入关键词立即筛选，切换不闪屏。",
-      d3Title: "模型键盘：一个快捷键换模型",
-      d3Desc: "按 Alt+M 叫出扁平或 3D 键帽网格，直接调用 T3 原生模型选择器。",
-      d4Title: "WebGL2 光影壁纸与纯享模式",
-      d4Desc: "黑曜焦散与液态云母两组着色器，跟着当前主题色变化；按 Alt+Shift+V 进入纯享模式，只看画面。",
-      d5Title: "上下文分解，精确到 token",
-      d5Desc: "点开任一分类，就地看到活动明细和精确 token 数；上限锁定，数字不跳。",
-      d6Title: "HD-2D 星辰酒馆舞台",
-      d6Desc: "用 WebGL2 做的八方旅人风立体酒馆：火焰光柱实时跳动，五个角色各自互动，雪帽纹样随主题融合，还能本地导入 Wallpaper Engine 场景。",
-      devTitle: "两种安装方式",
-      devSub: "把说明交给 AI 助手，或者自己跑命令。动手前都会先备份原应用，一条命令就能回滚。",
-      term1Title: "让 AI 助手帮你装（推荐）",
-      term2Title: "命令行安装",
+      cmpSub: "左边是原版，右边是装好 Prism UI 的样子。按住中间的小圆钮左右拖；懒得拖就点一下，或者用方向键微调。",
+      cmpTabHome: "整页：原版 / Prism",
+      cmpTabTheme: "主题：深 / 浅",
+      cmpTabChat: "对话：原版 / Prism",
+      cmpTabSettings: "设置页：深 / 浅",
+      cmpTabDock: "Dock：深 / 浅",
+      cmpTabStudio: "主题商店",
+      cmpTabExtras: "扩展面板",
+      cmpTabUsage: "用量页：深 / 浅",
+      cmpTabStage: "3D 舞台：深 / 浅",
+      cmpHint: "按住拖动 · 点一下跳过去 · 方向键微调",
+      cmpGridTitle: "还有这些地方可以比",
+      cmpGridSub: "每张图都能单独拖，慢慢看，不着急。",
+      sec1Title: "好看之外，这些都是天天用得上的",
+      b1Title: "上下文和额度，抬眼就有数",
+      b1Desc: "这一轮把上下文花在哪儿了、每个额度池还剩多少，都拆开摆在桌面上。数字只认模型自己报的，不瞎猜、不拼凑。",
+      b2Title: "鼠标一靠近，输入框就发光",
+      b2Desc: "光标挪到输入框边上，一圈棱镜光会跟着亮起来；回复正往外冒字时，一道流光顺着边框跑。纯装饰，但你会喜欢。",
+      b3Title: "像毛玻璃一样的设置页",
+      b3Desc: "一整条悬浮的磨砂玻璃工具栏：敲两个关键词就能找选项，滚动时自动高亮当前分类，切换选项不闪屏。",
+      b4Title: "会跟着主题变脸的玻璃 Dock",
+      b4Desc: "常用面板收在侧边一条玻璃 Dock 里，拖着就能调宽，还能钉住。按 Alt+Shift+P 叫出来，数字键 1–8 直接切分类。",
+      e1Title: "截图批注：圈出来，直接发给 AI",
+      e1Desc: "按 Alt+S 叫出批注工具，画笔、方框、箭头、文字、撤销都有。画完一键把图片贴回输入框，不用再截图、存文件、翻文件夹。",
+      e2Title: "主题商店，点一下整机换装",
+      e2Desc: "经典配色加上 Borealis 陶瓷系列，十几种预设随便挑。点一下浅色或深色，整页立刻跟着换，连雪帽和彩灯装饰都还在。",
+      e3Title: "附加功能默认全关，坏了也不连累别人",
+      e3Desc: "极光背景、光效强度、占位符样式、侧栏折叠、上下文保护、AI 增强与撤销……想用哪个开哪个，每一项单独兜底，不影响 T3 Code 本身。",
+      galTitle: "随手截的整窗样子",
+      galSub: "每一张都是真的界面，点开能放大看细节。",
+      gifTitle: "动起来是什么样",
+      gifSub: "六段真实录屏，没加速、没剪辑，点开还能放大看。",
+      d1Title: "输入框的棱镜光 + 字符波纹",
+      d1Desc: "光标靠近，输入框的棱镜边框跟着亮起来；点一下，字符像水波一样从指尖散开。",
+      d2Title: "毛玻璃设置页：滑到哪，亮到哪",
+      d2Desc: "工具栏跟着滚动自动高亮当前分类；敲几个字当场筛选，切换选项不闪屏。",
+      d3Title: "按 Alt+M，换模型像敲键盘",
+      d3Desc: "弹出一面扁平或 3D 键帽的模型面板，点一下直接换模型，走的是 T3 原生选择器。",
+      d4Title: "会跟着主题变色的动态壁纸",
+      d4Desc: "黑曜焦散和液态云母两套光影背景，配色跟着当前主题走。按 Alt+Shift+V 进入纯享模式，只留画面。",
+      d5Title: "上下文花在哪儿，点开看明细",
+      d5Desc: "每一类占了多少，点开就地展开看明细和精确数字；上限锁死不乱跳。",
+      d6Title: "能玩的像素小酒馆",
+      d6Desc: "用 WebGL2 做的八方旅人风立体酒馆：火焰会跳、五个角色各忙各的、雪帽跟着主题变。还能导入 Wallpaper Engine 的场景。",
+      devTitle: "安装就两条路，挑顺手的",
+      devSub: "把说明丢给 AI 助手，或者自己敲命令。不管哪种，动手前都会先备份原版 T3 Code，一条命令就能还原。",
+      term1Title: "丢给 AI 助手，让它帮你装（推荐）",
+      term2Title: "或者自己敲命令",
       copy: "复制",
       copied: "已复制",
       copyFail: "复制失败，请手动选中",
       toastCopied: "已复制到剪贴板",
-      term1Foot: "把上面那段话发给 Codex、Claude Code、Cursor 或 Antigravity，它会读完安装说明，自己完成安装和校验。",
-      term1Link: "阅读完整 AI 安装说明 →",
-      term2Foot: "需要 Node.js 18 及以上、Python 3.9 及以上；macOS、Linux、Windows 均可。",
-      term2Link: "源码与回滚方法 →",
-      botTitle: "开源，欢迎一起完善",
-      botSub: "项目以 GPL-3.0-only 协议开源，和 Obsidian Prism 保持一致。发现 Bug、做了新主题或想加功能，欢迎提 Issue 和 PR；觉得好用，也欢迎顺手点个 Star 并分享给朋友。",
+      term1Foot: "把上面这段发给 Codex、Claude Code、Cursor 或 Antigravity，它会自己读说明、装好，再检查一遍。",
+      term1Link: "看完整版 AI 安装说明 →",
+      term2Foot: "需要 Node.js 18+ 和 Python 3.9+，macOS、Linux、Windows 都能用。",
+      term2Link: "源码与还原方法 →",
+      botTitle: "开源，欢迎一起把它做得更好",
+      botSub: "项目以 GPL-3.0-only 协议开源，和 Obsidian Prism 保持一致。发现 Bug、做了新主题、想加功能，都欢迎提 Issue 和 PR。用着顺手的话，点个 Star 或转给朋友，就是最大的支持。",
       botDocs: "安装文档",
       botIssues: "问题反馈",
       botLicense: "开源协议",
+      backTop: "回到顶部",
+      backTopShort: "顶部",
+      lightboxPrev: "上一张",
+      lightboxNext: "下一张",
+      lightboxClose: "关闭预览",
       footerMid: "开源 · GPL-3.0-only · 视觉与动效移植自 RMvdesi/obsidian-prism",
       footerRepo: "GitHub 仓库",
       footerGuide: "AI 安装指南",
-      metaTitle: "T3Code Prism UI — 好看，也心里有数 | T3 Code 用量面板、液态玻璃与桌宠",
-      metaDescription: "开源的 T3 Code 界面增强层：Claude Desktop 风格上下文占用条、多池额度环、实时吞吐、液态玻璃设置与 Dock、Canvas 棱镜边框、WebGL2 字符波纹、11 套主题、31 个 Obsidian Prism 引擎与桌宠伙伴。一条命令让 AI 助手帮你安装，支持 macOS / Linux / Windows。",
+      metaTitle: "T3Code Prism UI — 好看，也心里有数 | T3 Code 界面美化与用量面板",
+      metaDescription: "开源的 T3 Code 界面增强层：上下文用了多少、额度还剩多少、回复有多快，抬眼就能看清。还有液态玻璃设置页、会随光标亮起的输入框、11 套主题和一群桌宠。把安装说明丢给 AI 助手，一条命令就能装好，支持 macOS / Linux / Windows。",
       ogImageAlt: "T3Code Prism UI 分享图：好看，也心里有数 — 上下文、多池额度、液态玻璃与桌宠伙伴",
       shareLabel: "分享给朋友",
       shareAria: "分享 T3Code Prism UI",
@@ -102,24 +119,25 @@
       shareTelegram: "Telegram",
       shareCopy: "复制链接",
       shareCopied: "链接已复制，快分享给朋友吧",
-      shareText: "T3Code Prism UI — 让 T3 Code 好看，也心里有数：上下文与多池额度、液态玻璃、棱镜光影、桌宠伙伴，一条命令让 AI 助手帮你装。",
+      shareText: "T3Code Prism UI — 让 T3 Code 好看，也心里有数：上下文和额度一眼看清，还有液态玻璃、棱镜光影和桌宠。一条命令让 AI 助手帮你装。",
     },
     en: {
       navThemes: "Themes", themeTitle: "One workspace, eleven T3 themes",
       themePlay: "Auto-play", themePause: "Pause",
+      themeSub: "Pick a thumbnail to switch, or hit Auto-play and let it cycle.",
       navCompare: "Compare",
       navFeatures: "Features",
       navGallery: "Screenshots",
       navDemos: "Motion",
       navInstall: "Install",
       navDocs: "Guide",
-      eyebrow: "T3 Code 0.1.18 · Liquid Glass · Prism Rim · Desk Companions",
+      eyebrow: "T3 Code 0.1.18 · One command to install · One command to undo",
       heroLine1: "T3Code Prism UI",
       heroLine2: "Beautiful. And never in the dark.",
-      heroSub: "Context, speed, and quota at a glance — with a composer, companions, settings, and Dock that follow your T3 theme.",
+      heroSub: "Give T3 Code a nicer face and put the numbers that matter in front of you: how much context is used, how much quota is left, how fast replies stream. Plus a few desk pets for good measure.",
       ctaGithub: "View on GitHub",
       ctaRelease: "Latest Release",
-      ctaCompare: "Drag to Compare",
+      ctaCompare: "Drag to see the difference",
       ctaInstall: "Install Now",
       tabOverview: "Overview",
       tabDock: "Glass Dock",
@@ -130,73 +148,89 @@
       attrPre: "Visuals and motion inspired by ",
       attrMid: ", built on top of ",
       attrPost: ".",
-      cmpTitle: "Drag the divider. See the difference.",
-      cmpSub: "Drag with a mouse, swipe on touch, or click anywhere to jump — then fine-tune with the arrow keys.",
-      cmpTabHome: "Stock / Prism Home",
-      cmpTabTheme: "Dark / Light Theme",
-      cmpTabChat: "Stock / Prism Chat",
-      cmpTabSettings: "Glass Settings",
-      cmpTabDock: "Dock",
+      kCmp: "01 · Before & After",
+      kThemes: "02 · Themes",
+      kFeatures: "03 · What you get",
+      kGallery: "04 · Screenshots",
+      kDemos: "05 · Motion",
+      kInstall: "06 · Install",
+      m1: "themes to pick from",
+      m2: "handy little details",
+      m3: "telemetry — data stays on your machine",
+      m4: "command — an AI assistant installs it for you",
+      metricsAria: "At a glance",
+      cmpTitle: "Drag the divider. See it for yourself.",
+      cmpSub: "Stock T3 on the left, Prism UI on the right. Grab the little knob and drag — or just click, or nudge with the arrow keys.",
+      cmpTabHome: "Home: Stock/Prism",
+      cmpTabTheme: "Theme: Dark/Light",
+      cmpTabChat: "Chat: Stock/Prism",
+      cmpTabSettings: "Settings: Dark/Light",
+      cmpTabDock: "Dock: Dark/Light",
       cmpTabStudio: "Theme Store",
-      cmpTabExtras: "Extras Panel",
-      cmpTabUsage: "Usage Page",
-      cmpTabStage: "3D Stage",
-      cmpHint: "Drag · Click to jump · ← → to nudge",
-      cmpGridTitle: "More Before & After",
-      cmpGridSub: "Every card has its own divider — drag one to compare.",
-      sec1Title: "Numbers you can read at a glance. Details you'll actually use.",
-      b1Title: "Context & Multi-Pool Quota Rings",
-      b1Desc: "Context is colored by the categories the model actually reports; every quota pool shows its own remaining balance.",
-      b2Title: "Canvas Prism Rim & WebGL2 Glyph Ripple",
-      b2Desc: "Bring the pointer near and the rim catches your theme color. While a reply streams, light runs along the composer's edge.",
-      b3Title: "Liquid Glass Settings",
-      b3Desc: "Search settings, switch categories, and tune light intensity — all in one floating frosted pill.",
-      b4Title: "A Glass Dock That Follows Your Theme",
-      b4Desc: "Drag to resize and pin the panels you use most. Press Alt+Shift+P to open the Dock, then 1–8 to switch tabs.",
-      e1Title: "Screenshot Annotation Studio",
-      e1Desc: "Press Alt+S for pen, box, arrow, text, and undo — then drop the annotated PNG straight back into the composer.",
-      e2Title: "Theme Store, Instant Switch",
-      e2Desc: "Classic palettes plus the Borealis ceramic set. Pick a light or dark preset and the whole app switches at once, snow caps and garland included.",
-      e3Title: "Off by Default, Fault-Isolated",
-      e3Desc: "Aurora backdrop, light intensity, placeholder styles, sidebar folding, context guard, AI presets, and undo are all optional modules — each switched and contained on its own.",
-      galTitle: "Full-Window Screenshots",
-      galSub: "Click any shot to zoom in.",
-      gifTitle: "Motion Capture",
-      gifSub: "Six real screen recordings: rim glow, glyph ripple, settings, model keyboard, companions, and the 3D stage.",
-      d1Title: "Prism Rim & WebGL2 Glyph Ripple",
-      d1Desc: "The high-DPI Canvas rim lights up as the pointer approaches; click and a field of glyphs ripples outward.",
-      d2Title: "Liquid Glass Settings & Search",
-      d2Desc: "The frosted pill bar highlights the current category as you scroll, filters as you type, and switches without a flicker.",
-      d3Title: "Model Keyboard",
-      d3Desc: "Alt+M opens a flat or 3D keycap grid wired straight into T3's native model picker.",
-      d4Title: "WebGL2 Optical Worlds & Admire Mode",
-      d4Desc: "Obsidian Caustics and Liquid Mica shaders shift with your live theme. Press Alt+Shift+V to hide the UI and just look.",
-      d5Title: "Context Breakdown",
-      d5Desc: "Expand any category inline for activity and exact token counts, with a locked ceiling that never jitters.",
-      d6Title: "HD-2D Star Tavern Stage",
-      d6Desc: "A WebGL2 Octopath-style diorama with live fire shafts, five animated characters, theme-aware snow caps, and local Wallpaper Engine scene import.",
-      devTitle: "Two Ways to Install",
-      devSub: "Hand the guide to an AI assistant, or run the commands yourself. Either way, your original app is backed up first — and one command rolls it back.",
-      term1Title: "Let an AI Assistant Install It (Recommended)",
-      term2Title: "Command-Line Install",
+      cmpTabExtras: "Extras",
+      cmpTabUsage: "Usage: Dark/Light",
+      cmpTabStage: "Stage: Dark/Light",
+      cmpHint: "Drag · Click to jump · Arrow keys to nudge",
+      cmpGridTitle: "More places to compare",
+      cmpGridSub: "Every card has its own divider — drag one and take your time.",
+      sec1Title: "Beyond looks, the stuff you actually use every day",
+      b1Title: "Context and quota, right where you look",
+      b1Desc: "See where this conversation's context went and how much is left in every quota pool, laid out on the desk. The numbers come straight from the model — no guessing, no estimating.",
+      b2Title: "Move your cursor closer and the composer glows",
+      b2Desc: "Bring the pointer near the input box and a rim of prism light lights up; while a reply streams, a highlight runs along its edge. Pure decoration — the kind you will like.",
+      b3Title: "Settings that feel like frosted glass",
+      b3Desc: "One floating glass toolbar: type a keyword to find any option, scroll and the current category lights up, switch settings without a flicker.",
+      b4Title: "A glass Dock that changes with your theme",
+      b4Desc: "Your go-to panels live in one side Dock — drag to resize, pin it in place. Press Alt+Shift+P to open it, then 1–8 to jump between tabs.",
+      e1Title: "Screenshot notes: circle it, send it straight to the AI",
+      e1Desc: "Press Alt+S for pen, box, arrow, text and undo. When you are done, drop the PNG straight back into the composer — no saving files and hunting folders.",
+      e2Title: "Theme store: one click and the whole app changes",
+      e2Desc: "Classic palettes plus the Borealis ceramic set — a dozen presets to pick from. Tap a light or dark one and the whole app follows, snow caps and garlands included.",
+      e3Title: "Extras are off by default and never break each other",
+      e3Desc: "Aurora backdrop, light intensity, placeholder styles, sidebar folding, context guard, AI presets and undo — turn on only what you want. Every piece is isolated, so T3 Code itself stays untouched.",
+      galTitle: "Real screenshots, straight from the app",
+      galSub: "Every shot is the real interface. Click one to zoom in.",
+      gifTitle: "Here is how it moves",
+      gifSub: "Six real screen recordings — not sped up, not cut. Click one to enlarge.",
+      d1Title: "Prism light on the composer + glyph ripple",
+      d1Desc: "Move the pointer close and the composer's prism rim lights up; click and glyphs ripple outward from your fingertip.",
+      d2Title: "Frosted settings: wherever you scroll, it glows",
+      d2Desc: "The toolbar highlights the current category as you scroll, filters as you type, and switches without a flicker.",
+      d3Title: "Alt+M switches models like typing on a keyboard",
+      d3Desc: "A flat or 3D keycap grid pops up; pick one and the model changes through T3's native picker.",
+      d4Title: "Live wallpapers that follow your theme",
+      d4Desc: "Obsidian Caustics and Liquid Mica backgrounds shift color with your current theme. Press Alt+Shift+V to hide the UI and just watch.",
+      d5Title: "See where your context went",
+      d5Desc: "Expand any category in place for details and exact numbers; the ceiling stays locked and never jitters.",
+      d6Title: "A pixel tavern you can play with",
+      d6Desc: "A WebGL2 Octopath-style diorama: leaping flames, five characters minding their own business, snow caps that follow the theme. You can even import Wallpaper Engine scenes.",
+      devTitle: "Two ways to install — pick whichever is easier",
+      devSub: "Hand the notes to an AI assistant, or run the commands yourself. Either way, your original T3 Code app is backed up first and one command brings it back.",
+      term1Title: "Give it to an AI assistant (recommended)",
+      term2Title: "Or run the commands yourself",
       copy: "Copy",
       copied: "Copied",
       copyFail: "Couldn't copy — select it manually",
       toastCopied: "Copied to clipboard",
-      term1Foot: "Paste the prompt above into Codex, Claude Code, Cursor, or Antigravity — it reads the guide, installs, and verifies everything for you.",
+      term1Foot: "Paste the prompt above into Codex, Claude Code, Cursor or Antigravity — it reads the guide, installs everything, then checks its work.",
       term1Link: "Read the full AI install guide →",
-      term2Foot: "Needs Node.js 18+ and Python 3.9+; works on macOS, Linux, and Windows.",
+      term2Foot: "Needs Node.js 18+ and Python 3.9+; works on macOS, Linux and Windows.",
       term2Link: "Source & rollback →",
-      botTitle: "Built in the Open",
-      botSub: "Released under GPL-3.0-only, the same license as Obsidian Prism. Found a bug, made a theme, or want a new feature? Issues and pull requests are welcome — and if it makes your T3 Code better, a Star and a share go a long way.",
+      botTitle: "Open source — come make it even better",
+      botSub: "Released under GPL-3.0-only, same as Obsidian Prism. Found a bug, made a theme, or want a feature? Issues and pull requests are welcome. If it makes your T3 Code better, a Star or a share goes a long way.",
       botDocs: "Install Docs",
       botIssues: "Feedback",
       botLicense: "License",
+      backTop: "Back to top",
+      backTopShort: "Top",
+      lightboxPrev: "Previous image",
+      lightboxNext: "Next image",
+      lightboxClose: "Close preview",
       footerMid: "Open source · GPL-3.0-only · Visuals and motion ported from RMvdesi/obsidian-prism",
       footerRepo: "GitHub Repository",
       footerGuide: "AI Install Guide",
-      metaTitle: "T3Code Prism UI — Beautiful, and never in the dark | T3 Code usage HUD, Liquid Glass & desk pets",
-      metaDescription: "Open-source UI overlay for T3 Code: a Claude Desktop-style context meter, multi-pool quota rings, live throughput, Liquid Glass settings and Dock, Canvas prism rim, WebGL2 glyph ripple, 11 themes, 31 Obsidian Prism engines, and desk companions. One prompt lets an AI assistant install it. macOS / Linux / Windows.",
+      metaTitle: "T3Code Prism UI — Beautiful, and never in the dark | T3 Code UI makeover & usage HUD",
+      metaDescription: "An open-source UI layer for T3 Code: see how much context is used, how much quota is left and how fast replies stream — at a glance. Plus frosted-glass settings, a composer rim that lights up near your cursor, 11 themes and a few desk pets. Hand the notes to an AI assistant and one command does the rest. macOS / Linux / Windows.",
       ogImageAlt: "T3Code Prism UI — context meter, multi-pool quota rings, Liquid Glass and desk companions",
       shareLabel: "Share",
       shareAria: "Share T3Code Prism UI",
@@ -206,30 +240,30 @@
       shareTelegram: "Telegram",
       shareCopy: "Copy link",
       shareCopied: "Link copied — go share it",
-      shareText: "T3Code Prism UI — context meter, multi-pool quota rings, Liquid Glass, prism rim and desk companions for T3 Code. One prompt lets an AI assistant install it.",
+      shareText: "T3Code Prism UI — makes T3 Code beautiful and never keeps you in the dark: context and quota at a glance, plus frosted glass, prism light and desk pets. One prompt lets an AI assistant install it.",
     },
   };
 
   const GALLERY_CAPS = {
     zh: {
-      g1Cap: ["深色对话，右侧玻璃 Dock", " · Canvas 棱镜边框、WebGL2 字符波纹、Prism 消息气泡"],
-      g2Cap: ["浅色对话，右侧玻璃 Dock", " · 雪帽装饰与圆体中文字体随主题切换"],
-      g3Cap: ["液态玻璃设置 · 深色", " · 悬浮胶囊栏、紧凑分组、滚动自动高亮分类"],
-      g4Cap: ["液态玻璃设置 · 浅色", " · 输入即筛选，切换不闪屏"],
-      g5Cap: ["多配额池用量页 · 深色", " · 按账号分组，带重置倒计时与推荐账号"],
-      g6Cap: ["多配额池用量页 · 浅色", " · 每日与积分池实时圆环，布局自适应"],
-      g7Cap: ["桌宠羁绊与图鉴 · 原版直装", " · 4 只伙伴的等级经验条，18 项互动图鉴"],
+      g1Cap: ["深色对话 + 右侧玻璃 Dock", " · 输入框的棱镜光、字符波纹、Prism 消息气泡都在这里"],
+      g2Cap: ["浅色对话 + 右侧玻璃 Dock", " · 雪帽装饰和圆体中文字体跟着主题换"],
+      g3Cap: ["毛玻璃设置页 · 深色", " · 悬浮玻璃栏、紧凑分组、滑到哪亮到哪"],
+      g4Cap: ["毛玻璃设置页 · 浅色", " · 敲一个字就筛选，切换选项不闪屏"],
+      g5Cap: ["多池额度用量页 · 深色", " · 按账号分组，带重置倒计时和“建议用哪个”"],
+      g6Cap: ["多池额度用量页 · 浅色", " · 每日额度和积分池的实时圆环，窄屏也能摆得下"],
+      g7Cap: ["桌宠羁绊与图鉴", " · 4 只伙伴的等级经验条，18 项互动小图鉴"],
       g8Cap: ["分享卡片工坊 · 2× 高清", " · 深色、瓷白两套样式，一键导出 PNG 或 Markdown"],
     },
     en: {
-      g1Cap: ["Dark Chat, Glass Dock on the Right", " · Canvas Prism Rim, WebGL2 glyph ripple, Prism message bubbles"],
-      g2Cap: ["Light Chat, Glass Dock on the Right", " · Snow-cap trim and rounded CJK type follow the theme"],
-      g3Cap: ["Liquid Glass Settings · Dark", " · Floating pill bar, tidy groups, active category highlighted on scroll"],
-      g4Cap: ["Liquid Glass Settings · Light", " · Filters as you type, switches without a flicker"],
-      g5Cap: ["Multi-Pool Usage Page · Dark", " · Grouped by account with reset timers and a recommended account"],
-      g6Cap: ["Multi-Pool Usage Page · Light", " · Live rings for daily and credit pools, responsive layout"],
-      g7Cap: ["Companion Bonds & Codex · Vendored", " · Level bars for 4 companions, 18 interactive codex entries"],
-      g8Cap: ["Share Card Studio · 2× HiDPI", " · Obsidian dark and porcelain light styles, export to PNG or Markdown"],
+      g1Cap: ["Dark chat + glass Dock on the right", " · composer rim light, glyph ripple and Prism bubbles all in one shot"],
+      g2Cap: ["Light chat + glass Dock on the right", " · snow caps and rounded CJK type follow the theme"],
+      g3Cap: ["Frosted settings · Dark", " · floating glass bar, tidy groups, the current category lights up as you scroll"],
+      g4Cap: ["Frosted settings · Light", " · type a word to filter, switch options without a flicker"],
+      g5Cap: ["Multi-pool usage · Dark", " · grouped by account, with reset timers and a suggested pick"],
+      g6Cap: ["Multi-pool usage · Light", " · live rings for daily and credit pools, fits narrow screens too"],
+      g7Cap: ["Companion bonds & codex", " · level bars for 4 companions and 18 little interactions to collect"],
+      g8Cap: ["Share Card Studio · 2× HiDPI", " · dark and porcelain styles, export to PNG or Markdown in one click"],
     },
   };
 
@@ -239,40 +273,40 @@
       light: "./assets/hero-light.webp",
       zhTitle: "新会话的统计概览",
       enTitle: "New-Chat Stats Overview",
-      zhCap: "在桌面、网页和手机上都自动适配；配色、雪帽纹样和桌宠都跟着当前主题走。",
-      enCap: "Adapts to desktop, web, and mobile widths, with live theme colors, snow-cap trim, and desk companions.",
-      chipsZh: ["跟随主题", "热力图", "多池配额"],
-      chipsEn: ["Theme-Native", "Heatmap", "Multi-Pool Quota"],
+      zhCap: "在桌面、网页和手机上都能自己适配；配色、雪帽纹样和桌宠都跟着当前主题走。",
+      enCap: "Fits desktop, web and mobile widths on its own — colors, snow caps and desk pets all follow the current theme.",
+      chipsZh: ["跟着主题走", "热力图", "多池额度"],
+      chipsEn: ["Theme-native", "Heatmap", "Multi-pool quota"],
     },
     dock: {
       dark: "./assets/full-dock-dark.png",
       light: "./assets/full-dock-light.png",
-      zhTitle: "玻璃 Dock 与 Canvas 棱镜边框",
-      enTitle: "Liquid Glass Dock & Canvas Prism Rim",
-      zhCap: "右侧毛玻璃 Dock 带着雪帽装饰，可拖拽改宽、图钉常驻、8 个分类随意切；画布上的棱镜边框和字符波纹一起出现。",
-      enCap: "The frosted Dock inherits snow-cap trim, resizes by drag, pins in place, and switches across 8 tabs, alongside the Canvas Prism Rim and WebGL2 ripple.",
-      chipsZh: ["Alt+Shift+P", "WebGL2 波纹", "Canvas 棱镜"],
-      chipsEn: ["Alt+Shift+P", "WebGL2 Ripple", "Canvas Rim"],
+      zhTitle: "玻璃 Dock 与输入框的棱镜光",
+      enTitle: "Glass Dock & composer rim light",
+      zhCap: "右边这条毛玻璃 Dock 带着雪帽装饰，拖着能改宽度、图钉钉住、8 个分类随便切；画布上的棱镜边框和字符波纹也一起出现。",
+      enCap: "The frosted Dock on the right inherits snow caps, resizes by drag, pins in place and switches across 8 tabs — with the Canvas rim and glyph ripple in the same frame.",
+      chipsZh: ["Alt+Shift+P", "字符波纹", "棱镜边框"],
+      chipsEn: ["Alt+Shift+P", "Glyph ripple", "Prism rim"],
     },
     settings: {
       dark: "./assets/full-settings-dark.png",
       light: "./assets/full-settings-light.png",
-      zhTitle: "液态玻璃设置面板",
-      enTitle: "Liquid Glass Settings Panel",
-      zhCap: "单行悬浮的毛玻璃胶囊栏，带紧凑搜索框和 × 清除；滚动时自动高亮当前分类，切换选项不闪屏。",
-      enCap: "A single floating frosted pill with a compact search field and × clear, scroll-aware categories, and flicker-free option switches.",
-      chipsZh: ["blur(28px)", "11 种语言", "不闪屏"],
-      chipsEn: ["blur(28px)", "11 Languages", "Zero Flicker"],
+      zhTitle: "毛玻璃设置页",
+      enTitle: "Frosted glass settings",
+      zhCap: "一条悬浮的玻璃工具栏，带紧凑搜索框和 × 清除；滚到哪自动高亮哪，切换选项不闪屏。",
+      enCap: "One floating glass bar with a compact search field and × clear, scroll-aware categories and flicker-free switches.",
+      chipsZh: ["毛玻璃", "11 种语言", "不闪屏"],
+      chipsEn: ["Frosted glass", "11 languages", "Zero flicker"],
     },
     context: {
       dark: "./assets/context-dark.png",
       light: "./assets/context-light.png",
-      zhTitle: "上下文与多配额池",
-      enTitle: "Measured Context & Multi-Pool Quota",
-      zhCap: "按分类显示 token 占用、输出吞吐和各额度池的剩余比例；上限锁定，数字不跳。",
-      enCap: "Shows token usage by category, output throughput, and the remaining share of each quota pool — with a locked ceiling that stays put.",
+      zhTitle: "上下文与多池额度",
+      enTitle: "Context & multi-pool quota",
+      zhCap: "按分类告诉你上下文花在哪儿了、回复有多快、每个额度池还剩多少；上限锁住，数字不跳。",
+      enCap: "Shows where your context went, how fast replies stream and how much is left in each pool — with a locked ceiling that stays put.",
       chipsZh: ["锁定 512K", "多池同心环", "分类明细"],
-      chipsEn: ["Locked Ceiling", "Dual Rings", "Category Detail"],
+      chipsEn: ["Locked ceiling", "Concentric rings", "Category detail"],
     },
   };
 
@@ -286,8 +320,8 @@
       enRight: "Prism UI",
       zhTitle: "主页整窗对比",
       enTitle: "Home: Stock vs Prism",
-      zhCap: "统计卡片、雪帽装饰、桌宠伙伴和高清 Canvas 棱镜边框，都融进了原生布局里。",
-      enCap: "Stats cards, snow-cap trim, desk companions, and a crisp Canvas Prism Rim settle right into the native layout.",
+      zhCap: "统计卡片、雪帽装饰、桌宠和清晰的棱镜边框，都像是原生就长在界面里。",
+      enCap: "Stats cards, snow caps, desk companions and a crisp prism rim settle in like they were always part of the layout.",
     },
     theme: {
       before: "./assets/compare-theme-dark.png",
@@ -298,8 +332,8 @@
       enRight: "Light Theme",
       zhTitle: "深色与浅色主题",
       enTitle: "Dark vs Light Theme",
-      zhCap: "同一个工作区，切到浅色或深色后，卡片背景、描边对比度和棱镜配色都会跟着调整。",
-      enCap: "The same workspace in both modes: card backgrounds, border contrast, and Prism colors all adapt on their own.",
+      zhCap: "同一个工作台，切到浅色或深色之后，卡片底色、描边对比度和棱镜配色都会自己跟着调整。",
+      enCap: "The same workspace in both modes — card surfaces, border contrast and prism colors adapt on their own.",
     },
     chat: {
       before: "./assets/compare-chat-before.png",
@@ -310,8 +344,8 @@
       enRight: "Prism Chat",
       zhTitle: "对话界面：原生与 Prism",
       enTitle: "Chat: Stock vs Prism",
-      zhCap: "换上 Prism 消息气泡、圆体中文字体、实时上下文与额度环，还有输入框的棱镜边框。",
-      enCap: "Prism message bubbles, rounded CJK typography, live context and quota rings, and a Prism Rim around the composer.",
+      zhCap: "换上了 Prism 消息气泡、圆体中文字体、实时上下文和额度环，输入框外圈还多了一道棱镜光。",
+      enCap: "Prism message bubbles, rounded CJK type, live context and quota rings, plus a rim of prism light around the composer.",
     },
     settings: {
       before: "./assets/full-settings-dark.png",
@@ -322,8 +356,8 @@
       enRight: "Light Glass",
       zhTitle: "液态玻璃设置：深色与浅色",
       enTitle: "Liquid Glass Settings: Dark vs Light",
-      zhCap: "深浅两种模式下，毛玻璃的折射感、清晰文字和单行搜索栏都在。",
-      enCap: "Frosted refraction, legible type, and a tidy single-row search bar hold up in both modes.",
+      zhCap: "深色、浅色两种模式下，毛玻璃的通透感、清晰的文字和单行搜索栏都在。",
+      enCap: "Frosted depth, legible type and a single-row search bar hold up in both modes.",
     },
     dock: {
       before: "./assets/full-dock-dark.png",
@@ -335,8 +369,8 @@
       enRight: "Light Dock",
       zhTitle: "整窗对话与玻璃 Dock：深色与浅色",
       enTitle: "Full Chat & Liquid Glass Dock: Dark vs Light",
-      zhCap: "右侧 Dock、Canvas 棱镜边框、WebGL2 字符波纹和 Prism 消息气泡，一起切换深浅配色与雪帽装饰。",
-      enCap: "The right-hand Dock, Canvas Prism Rim, WebGL2 glyph ripple, and Prism bubbles all switch polarity and snow-cap trim together.",
+      zhCap: "右侧 Dock、棱镜边框、字符波纹和 Prism 气泡，一起切换深浅配色和雪帽装饰。",
+      enCap: "The side Dock, prism rim, glyph ripple and Prism bubbles all switch polarity and snow caps together.",
     },
     studio: {
       before: "./assets/settings-dark.png",
@@ -348,8 +382,8 @@
       enRight: "Light Theme Store",
       zhTitle: "主题商店与 Prism 设置面板",
       enTitle: "Theme Store & Prism Settings",
-      zhCap: "16 套经典与 Borealis 陶瓷配色卡片，点一下浅色或深色预设，全局主题立刻联动；面板和文字实时跟着主题变量走。",
-      enCap: "Sixteen classic and Borealis ceramic presets — tap a light or dark one and the whole app follows, while panels and type inherit live theme tokens.",
+      zhCap: "16 张经典和 Borealis 陶瓷配色卡片，点一下浅色或深色预设，整个界面立刻跟着换；面板和文字都实时读主题变量。",
+      enCap: "Sixteen classic and Borealis ceramic cards — tap a light or dark preset and the whole app follows at once, while panels and type read live theme tokens.",
     },
     extras: {
       before: "./assets/extras-dark.png",
@@ -362,7 +396,7 @@
       zhTitle: "Prism 扩展设置",
       enTitle: "Prism Extras Panel",
       zhCap: "思维链翻译、模型键盘、Dock、上下文守卫、AI 增强……所有开关默认关闭、彼此隔离，深浅主题下都保持原生质感。",
-      enCap: "Thought translation, model keyboard, Dock, context guard, and AI presets — all off by default and fault-isolated, in both themes.",
+      enCap: "Thought translation, model keyboard, Dock, context guard and AI presets — all off by default, kept apart from each other, in both themes.",
     },
     usage: {
       before: "./assets/usage-dark.png",
@@ -374,8 +408,8 @@
       enRight: "Light Usage Page",
       zhTitle: "多配额池用量页：深色与浅色",
       enTitle: "Multi-Pool Usage Page: Dark vs Light",
-      zhCap: "按账号分组，实时显示 Codex、Antigravity、Kiro 和自定义积分池的配额、重置倒计时与推荐账号。",
-      enCap: "Grouped by account, with live quotas, reset timers, and a suggested account for Codex, Antigravity, Kiro, and custom credit pools.",
+      zhCap: "按账号分组，实时显示 Codex、Antigravity、Kiro 和自定义积分池的额度、重置倒计时，以及建议优先用哪个。",
+      enCap: "Grouped by account, with live quotas, reset timers and a suggested pick for Codex, Antigravity, Kiro and custom credit pools.",
     },
     stage: {
       before: "./assets/pixel-stage-dark.png",
@@ -387,8 +421,8 @@
       enRight: "Light Stage",
       zhTitle: "HD-2D 星辰酒馆舞台",
       enTitle: "HD-2D Star Tavern Stage",
-      zhCap: "WebGL2 做的八方旅人风立体酒馆，雪帽纹样融入其中；明暗随主题变化，窗口失焦时自动暂停。",
-      enCap: "A WebGL2 Octopath-style diorama with snow-cap trim, theme-aware lighting, and silent pause when the window loses focus.",
+      zhCap: "一张会动的八方旅人风立体酒馆，雪帽纹样融进画面里；明暗跟着主题变，窗口切到后台就自动停下来歇着。",
+      enCap: "A living Octopath-style diorama with snow-cap trim, theme-aware lighting — and it pauses on its own when the window goes to the background.",
     },
   };
 
@@ -885,25 +919,62 @@
     });
   }
 
-  // Click-to-zoom lightbox
+  // Click-to-zoom lightbox with prev/next browsing
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxClose = document.getElementById("lightbox-close");
+  const lightboxPrev = document.getElementById("lightbox-prev");
+  const lightboxNext = document.getElementById("lightbox-next");
+  const lightboxCount = document.getElementById("lightbox-count");
+  const lightboxCap = document.getElementById("lightbox-cap");
+  const zoomItems = [...document.querySelectorAll("[data-zoom]")].map((el) => {
+    const img = el.querySelector("img");
+    return { src: el.dataset.zoom, alt: img?.alt || "", cap: (el.querySelector("figcaption")?.textContent || "").trim() };
+  });
+  let lightboxIndex = -1;
+  const renderLightbox = () => {
+    const item = zoomItems[lightboxIndex];
+    if (!item || !lightboxImg) return;
+    const swap = () => {
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.alt;
+      if (lightboxCap) lightboxCap.textContent = item.cap;
+      if (lightboxCount) lightboxCount.textContent = zoomItems.length > 1 ? `${lightboxIndex + 1} / ${zoomItems.length}` : "";
+    };
+    if (lightboxImg.getAttribute("src") === item.src) {
+      swap();
+    } else {
+      const loader = new Image();
+      loader.onload = swap;
+      loader.onerror = swap;
+      loader.src = item.src;
+    }
+  };
+  const stepLightbox = (delta) => {
+    if (!zoomItems.length) return;
+    lightboxIndex = (lightboxIndex + delta + zoomItems.length) % zoomItems.length;
+    renderLightbox();
+  };
   const closeLightbox = () => {
     if (!lightbox) return;
     lightbox.hidden = true;
     if (lightboxImg) lightboxImg.removeAttribute("src");
+    lightboxIndex = -1;
   };
-  const openLightbox = (src, alt) => {
+  const openLightbox = (src, alt, index) => {
     if (!lightbox || !lightboxImg || !src) return;
-    lightboxImg.src = src;
-    lightboxImg.alt = alt || "";
+    lightboxIndex = Number.isInteger(index) ? index : zoomItems.findIndex((z) => z.src === src);
+    if (lightboxIndex < 0) {
+      zoomItems.push({ src, alt: alt || "", cap: "" });
+      lightboxIndex = zoomItems.length - 1;
+    }
+    renderLightbox();
     lightbox.hidden = false;
   };
-  document.querySelectorAll("[data-zoom]").forEach((el) => {
+  document.querySelectorAll("[data-zoom]").forEach((el, index) => {
     const trigger = () => {
       const img = el.querySelector("img");
-      openLightbox(el.dataset.zoom, img?.alt || "");
+      openLightbox(el.dataset.zoom, img?.alt || "", index);
     };
     el.addEventListener("click", trigger);
     el.addEventListener("keydown", (e) => {
@@ -914,20 +985,31 @@
     });
   });
   lightboxClose?.addEventListener("click", closeLightbox);
+  lightboxPrev?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(-1); });
+  lightboxNext?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(1); });
   lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepLightbox(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepLightbox(1); }
   });
 
-  // Floating capsule navbar & active section indicator
+  // Floating capsule navbar, reading progress & active section indicator
   const floatNav = document.getElementById("float-nav");
+  const readProgress = document.getElementById("read-progress");
   const navLinks = [...document.querySelectorAll(".float-nav-links a[href^='#']")];
   const navTargets = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const syncFloatNav = () => {
     const y = window.scrollY;
     if (floatNav) floatNav.classList.toggle("is-visible", y > 360);
+    if (readProgress) {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, y / max));
+      readProgress.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
     if (navTargets.length) {
       let activeId = navTargets[0].id;
       const mark = y + Math.min(260, window.innerHeight * 0.32);
@@ -944,6 +1026,45 @@
   window.addEventListener("scroll", syncFloatNav, { passive: true });
   window.addEventListener("resize", syncFloatNav, { passive: true });
   syncFloatNav();
+
+  // Back-to-top button
+  const backTop = document.getElementById("back-top");
+  if (backTop) {
+    const syncBackTop = () => backTop.classList.toggle("is-visible", window.scrollY > 900);
+    window.addEventListener("scroll", syncBackTop, { passive: true });
+    syncBackTop();
+    backTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
+    });
+  }
+
+  // Count-up numbers in the hero metrics strip
+  const countUp = (el) => {
+    const target = Number(el.dataset.count || 0);
+    const suffix = el.dataset.suffix || "";
+    if (!Number.isFinite(target)) return;
+    if (target <= 1 || reduced.matches) { el.textContent = target + suffix; return; }
+    const t0 = performance.now(), dur = 900;
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target + suffix;
+    };
+    requestAnimationFrame(tick);
+  };
+  const countEls = [...document.querySelectorAll("[data-count]")];
+  if (countEls.length && "IntersectionObserver" in window && !reduced.matches) {
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        countObs.unobserve(target);
+        countUp(target);
+      });
+    }, { threshold: 0.4 });
+    countEls.forEach((el) => countObs.observe(el));
+  }
 
   // One-shot hero compare intro sweep (cancels on first user gesture)
   if (cmpStage && !reduced.matches && "IntersectionObserver" in window) {

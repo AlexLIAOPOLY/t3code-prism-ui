@@ -730,8 +730,16 @@ test("site ships optical motion elements and valid script", async () => {
   const { readFileSync } = await import("node:fs");
   const { execFileSync } = await import("node:child_process");
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
-  for (const id of ["hero-prism-canvas", "theme-play", "cmp-gallery", "themes"]) {
+  const script = readFileSync(new URL("../docs/site.js", import.meta.url), "utf8");
+  for (const id of ["hero-prism-canvas", "theme-play", "cmp-gallery", "themes", "read-progress", "back-top", "lightbox-prev", "lightbox-next", "lightbox-count"]) {
     assert.ok(html.includes(`id="${id}"`), `missing site element: ${id}`);
+  }
+  for (const marker of ['class="metrics"', 'data-count="11"', 'class="kicker"', 'data-i18n="kCmp"']) {
+    assert.ok(html.includes(marker), `missing page polish marker: ${marker}`);
+  }
+  for (const key of ["kCmp", "kThemes", "kFeatures", "kGallery", "kDemos", "kInstall", "m1", "m4", "themeSub", "backTop", "lightboxNext"]) {
+    const hits = script.split(`${key}:`).length - 1;
+    assert.ok(hits >= 2, `i18n key ${key} must exist in both zh and en`);
   }
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });
