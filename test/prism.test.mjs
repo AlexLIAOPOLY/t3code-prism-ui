@@ -743,6 +743,18 @@ test("site ships optical motion elements and valid script", async () => {
     const hits = script.split(`${key}:`).length - 1;
     assert.ok(hits >= 2, `i18n key ${key} must exist in both zh and en`);
   }
+  const notFound = readFileSync(new URL("../docs/404.html", import.meta.url), "utf8");
+  for (const [name, content] of [["docs/index.html", html], ["docs/site.js", script], ["docs/404.html", notFound]]) {
+    assert.ok(!/[「」『』]/.test(content), `${name} must not contain corner brackets`);
+  }
+  const i18nKeys = new Set([
+    ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
+  ]);
+  for (const key of i18nKeys) {
+    const hits = script.split(`${key}:`).length - 1;
+    assert.ok(hits >= 2, `HTML i18n key ${key} must exist in both zh and en`);
+  }
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });
 
