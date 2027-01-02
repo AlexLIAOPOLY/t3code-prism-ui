@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.5";
+export const T3_PRISM_VERSION = "1.0.6";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -3748,7 +3748,14 @@ export function createUsageRingsRuntime(host) {
     if (!detail) return;
     detail.open = true;
     detail.querySelector("summary")?.focus({ preventScroll:true });
-    detail.scrollIntoView({ block:"nearest" });
+    const sc = detail.closest?.('.t3e-ctxwin-body, [data-slot="popover-popup"]');
+    if (sc && sc.scrollHeight > sc.clientHeight && typeof detail.getBoundingClientRect === "function" && typeof sc.getBoundingClientRect === "function") {
+      const dr = detail.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      if (dr.top < sr.top) sc.scrollTop = Math.max(0, sc.scrollTop + dr.top - sr.top - 4);
+      else if (dr.bottom > sr.bottom) sc.scrollTop = Math.min(sc.scrollHeight - sc.clientHeight, sc.scrollTop + dr.bottom - sr.bottom + 4);
+    } else {
+      detail.scrollIntoView?.({ block:"nearest" });
+    }
   }
 
   function T3ThroughputPopover({ rate, isLive, liveDot, breakdown, liveTtftMs, turns, items, activeId, zh, loc }) {
@@ -4802,7 +4809,7 @@ export function createUsageRingsRuntime(host) {
       if (!open) return;
       setQuery("");
       setActiveIdx(0);
-      const rafId = window.requestAnimationFrame?.(() => searchRef.current?.focus());
+      const rafId = window.requestAnimationFrame?.(() => searchRef.current?.focus({ preventScroll: true }));
       return () => {
         if (rafId != null) window.cancelAnimationFrame?.(rafId);
       };
@@ -4814,7 +4821,7 @@ export function createUsageRingsRuntime(host) {
 
     const finishSelect = (opts) => {
       if (opts?.keepOpen) {
-        window.requestAnimationFrame?.(() => searchRef.current?.focus());
+        window.requestAnimationFrame?.(() => searchRef.current?.focus({ preventScroll: true }));
       } else {
         setOpen(false);
         window.requestAnimationFrame?.(() => act?.focusComposer?.());
@@ -4827,7 +4834,7 @@ export function createUsageRingsRuntime(host) {
       window.requestAnimationFrame?.(() => {
         act?.insertText?.(token, { ensureLeadingBoundary: true, focus: !keepOpen });
         if (keepOpen) {
-          searchRef.current?.focus();
+          searchRef.current?.focus({ preventScroll: true });
         } else {
           act?.focusAtEnd?.();
         }
@@ -5163,7 +5170,14 @@ export function createUsageRingsRuntime(host) {
     const moveActive = (next) => {
       setActiveIdx(next);
       window.requestAnimationFrame?.(() => {
-        listRef.current?.querySelector('[data-t3e-plus-idx="' + next + '"]')?.scrollIntoView({ block: "nearest" });
+        const listEl = listRef.current;
+        const itemEl = listEl?.querySelector('[data-t3e-plus-idx="' + next + '"]');
+        if (!listEl || !itemEl) return;
+        if (listEl.scrollHeight > listEl.clientHeight && typeof itemEl.offsetTop === "number") {
+          const top = itemEl.offsetTop, bottom = top + (itemEl.offsetHeight || 0);
+          if (top < listEl.scrollTop) listEl.scrollTop = Math.max(0, top);
+          else if (bottom > listEl.scrollTop + listEl.clientHeight) listEl.scrollTop = Math.min(listEl.scrollHeight - listEl.clientHeight, bottom - listEl.clientHeight);
+        }
       });
     };
 
@@ -7492,36 +7506,618 @@ export const T3_PET_SPEECH = Object.freeze({
 
 // What the pet says when something just happened (a poke, focus, a finished
 // turn or a changed speech rate) and the small talk in between the numbers.
+// By default pet lines omit trailing periods ("。" / "."); expressive "!", "?", "~", "…" are fine.
+export function t3CleanPetLine(line) {
+  const s = String(line ?? "").trim();
+  if (!s) return "";
+  return s.replace(/。+$/, "").replace(/(?<!\.)\.$/, "").trimEnd();
+}
+
 export const T3_PET_CHAT = Object.freeze({
   poke: Object.freeze({
-    zh: Object.freeze(["嗯？我在听呢。","哎呀，好痒！","需要我陪你说说话吗？","别戳啦，我在这儿呢。","休息一下眼睛吧。","你已经很努力了。","有什么想聊的，随时说。","我只是一只桌宠，但我很会听。","来，深呼吸——吸……呼。","喝口水吧，我等你。","进度条会走完的，别急。","想吐槽就点我，我嘴严。","肩膀放松一点。","今天也辛苦啦。","要不要起身走两步？","我在这儿，哪儿也不去。"]),
-    en: Object.freeze(["Hmm? I'm listening.","Hey — that tickles!","Want to chat for a bit?","Careful, I'm right here.","Give your eyes a little break.","You're doing better than you think.","Anything on your mind? Tell me.","I'm only a desk pet, but I'm a good listener.","Deep breath in... and out.","Sip some water — I'll wait.","The progress bar will get there. No rush.","Need to vent? My lips are sealed.","Drop your shoulders a little.","You did well today.","How about a short walk?","I'm right here, not going anywhere."]),
+    zh: Object.freeze([
+      "嗯？我在听呢",
+      "哎呀，好痒！",
+      "需要我陪你说说话吗？",
+      "别戳啦，我在这儿呢",
+      "休息一下眼睛吧",
+      "你已经很努力了",
+      "有什么想聊的，随时说",
+      "我只是一只桌宠，但我很会听",
+      "来，深呼吸——吸……呼",
+      "喝口水吧，我等你",
+      "进度条会走完的，别急",
+      "想吐槽就点我，我嘴严",
+      "肩膀放松一点",
+      "今天也辛苦啦",
+      "要不要起身走两步？",
+      "我在这儿，哪儿也不去",
+      "嘿咻，差一点被你戳翻",
+      "再点一下我就要撒娇啦",
+      "今天的灵感还顺吗？",
+      "有 bug 别怕，我们慢慢抓",
+      "嗯哼，心情怎么样？",
+      "偷摸我一下被我发现咯",
+      "要不要换个音乐提提神？",
+      "卡住了就先放一放，等会就通啦",
+      "给你递个无声的小击掌！",
+      "嘿，一直都在为你加油呢～",
+    ]),
+    en: Object.freeze([
+      "Hmm? I'm listening",
+      "Hey — that tickles!",
+      "Want to chat for a bit?",
+      "Careful, I'm right here",
+      "Give your eyes a little break",
+      "You're doing better than you think",
+      "Anything on your mind? Tell me",
+      "I'm only a desk pet, but I'm a good listener",
+      "Deep breath in... and out",
+      "Sip some water — I'll wait",
+      "The progress bar will get there, no rush",
+      "Need to vent? My lips are sealed",
+      "Drop your shoulders a little",
+      "You did well today",
+      "How about a short walk?",
+      "I'm right here, not going anywhere",
+      "Whoa, almost knocked me over!",
+      "Poke me once more and I'll ask for snacks",
+      "How are the ideas flowing today?",
+      "Bugs happen — we'll squash 'em together",
+      "Mmm-hmm, how's your mood?",
+      "Caught you sneaking a poke!",
+      "Maybe put on a favorite track?",
+      "Stuck? Step back a second, it'll click",
+      "Sending you a tiny silent high-five!",
+      "Hey, quietly rooting for you~",
+    ]),
   }),
   busy: Object.freeze({
-    zh: Object.freeze(["开始忙啦？我在这儿盯着呢。","专注模式，启动！","安心做事，我陪着你。","看起来是个大工程。","我安静看着，不打扰你。","一步一步来，不着急。"]),
-    en: Object.freeze(["Heads down? I'm on watch.","Focus mode: on.","Go do your thing — I'm right here.","Looks like a big one.","I'll stay quiet and cheer from here.","One step at a time."]),
+    zh: Object.freeze([
+      "开始忙啦？我在这儿盯着呢",
+      "专注模式，启动！",
+      "安心做事，我陪着你",
+      "看起来是个大工程",
+      "我安静看着，不打扰你",
+      "一步一步来，不着急",
+      "代码在飞奔，我在加油！",
+      "先喝一口水再看这一轮",
+      "我把小板凳搬好了，坐等出锅",
+      "稳住呼吸，好结果在路上了",
+      "正在全力运算中，别慌",
+      "让我看看这次能写得多漂亮",
+      "需要我帮你在旁边念咒吗？",
+      "先盯紧这一个细节就好",
+    ]),
+    en: Object.freeze([
+      "Heads down? I'm on watch",
+      "Focus mode: on!",
+      "Go do your thing — I'm right here",
+      "Looks like a big one",
+      "I'll stay quiet and cheer from here",
+      "One step at a time",
+      "Code is flying — cheering you on!",
+      "Take a quick sip while this runs",
+      "Got my tiny stool ready for the result",
+      "Breathe easy, good stuff is coming",
+      "Crunching away at full speed",
+      "Let's see how clean this turns out",
+      "Want me to cast a tiny luck spell?",
+      "One crisp detail at a time",
+    ]),
   }),
   done: Object.freeze({
-    zh: Object.freeze(["搞定啦，辛苦啦！","完成！歇一会儿吧。","漂亮，这一段结束了。","做完啦，喝口水庆祝一下。","又是稳稳收工的一次。","好耶！接下来呢？"]),
-    en: Object.freeze(["All done — nice work!","Done! Take a moment.","Nice — that's one finished.","All wrapped up. Time for a sip of water.","Another one delivered.","Yes! What's next?"]),
+    zh: Object.freeze([
+      "搞定啦，辛苦啦！",
+      "完成！歇一会儿吧",
+      "漂亮，这一段结束了",
+      "做完啦，喝口水庆祝一下",
+      "又是稳稳收工的一次",
+      "好耶！接下来呢？",
+      "叮——新鲜出炉！",
+      "干净利落，满分！",
+      "这一回合打得真漂亮",
+      "小手拍拍，收工大吉！",
+      "顺顺利利跑完咯",
+      "快看看是不是你想要的效果",
+      "可以伸个大大的懒腰啦",
+      "哇哦，比预想的还快呢！",
+    ]),
+    en: Object.freeze([
+      "All done — nice work!",
+      "Done! Take a moment",
+      "Nice — that's one finished",
+      "All wrapped up, time for a sip of water",
+      "Another one delivered",
+      "Yes! What's next?",
+      "Ding — fresh out of the oven!",
+      "Clean and crisp, ten out of ten!",
+      "That round went smoothly",
+      "Tiny applause — nailed it!",
+      "Finished without a hitch",
+      "Take a peek and see how it feels",
+      "Time for a big stretch!",
+      "Whoa, faster than expected!",
+    ]),
   }),
   rate: Object.freeze({
     often: Object.freeze({
-      zh: Object.freeze(["好呀，我多陪你聊几句。","成交，我活跃起来啦！","话多模式，启动。"]),
-      en: Object.freeze(["Sure — I'll chat more often.","You got it, I'm in a talkative mood.","Chatty mode: on."]),
+      zh: Object.freeze([
+        "好呀，我多陪你聊几句",
+        "成交，我活跃起来啦！",
+        "话多模式，启动！",
+        "那我可要打开话匣子咯",
+        "收到，准备听我碎碎念吧～",
+        "耶！陪聊营业时间加长",
+      ]),
+      en: Object.freeze([
+        "Sure — I'll chat more often",
+        "You got it, I'm in a talkative mood!",
+        "Chatty mode: on!",
+        "Okay, opening the chatter floodgates",
+        "Roger that, more tiny updates coming~",
+        "Yay! Extra hangout hours unlocked",
+      ]),
     }),
     normal: Object.freeze({
-      zh: Object.freeze(["好，就按平时的节奏来。","适中档，刚刚好。","收到，正常陪你聊天。"]),
-      en: Object.freeze(["Back to the usual rhythm.","Normal it is — just right.","Got it, steady company."]),
+      zh: Object.freeze([
+        "好，就按平时的节奏来",
+        "适中档，刚刚好",
+        "收到，正常陪你聊天",
+        "不吵不闹，刚刚合适～",
+        "稳稳的节奏最舒服",
+        "嗯，就这样时不时搭句话",
+      ]),
+      en: Object.freeze([
+        "Back to the usual rhythm",
+        "Normal it is — just right",
+        "Got it, steady company",
+        "Not too loud, not too quiet~",
+        "A steady tempo feels best",
+        "Cool, I'll chime in now and then",
+      ]),
     }),
     quiet: Object.freeze({
-      zh: Object.freeze(["好的，我安静一点，需要我就点我。","那我小声点。","安静模式，我继续陪着你。"]),
-      en: Object.freeze(["Okay, I'll keep it down. Poke me anytime.","Quiet mode — still here if you need me.","I'll whisper from now on."]),
+      zh: Object.freeze([
+        "好的，我安静一点，需要我就点我",
+        "那我小声点",
+        "安静模式，我继续陪着你",
+        "嘘，我垫着脚尖守在旁边",
+        "放心专注，有事戳我就醒",
+        "收到，切换成静音小卫士～",
+      ]),
+      en: Object.freeze([
+        "Okay, I'll keep it down — poke me anytime",
+        "I'll whisper from now on",
+        "Quiet mode — still here if you need me",
+        "Shh, tiptoeing quietly right beside you",
+        "Focus away — tap me when you need me",
+        "Switched to silent guardian mode~",
+      ]),
     }),
   }),
   ambient: Object.freeze({
-    zh: Object.freeze(["伸伸肩膀吧～","喝口水再继续吧。","我就在这儿陪着你～","深呼吸一下～","你做得很棒！","想聊天就点我一下～","眼睛看看远处吧。","坐久了就起来走两步。","慢慢来，比较快。","窗外的光不错，抬头看看？","记得按时吃饭。","今天的你也在进步。","有我在，别怕冷场。","一步一步，都能到。","摸摸鱼也没关系。","累了就歇一会儿，我守着。"]),
-    en: Object.freeze(["Stretch your shoulders?","Water break!","I'm right here with you.","Take a deep breath.","You're doing great.","Click me if you want to chat.","Look at something far away for a moment.","Been sitting long? Walk it off.","Slow is smooth, smooth is fast.","Nice light outside — take a peek?","Remember to eat on time.","You're making progress today.","With me here, there's no awkward silence.","Step by step, you'll get there.","A little break never hurt.","Tired? Rest a bit — I'll keep watch."]),
+    zh: Object.freeze([
+      "伸伸肩膀吧～",
+      "喝口水再继续吧",
+      "我就在这儿陪着你～",
+      "深呼吸一下～",
+      "你做得很棒！",
+      "想聊天就点我一下～",
+      "眼睛看看远处吧",
+      "坐久了就起来走两步",
+      "慢慢来，比较快",
+      "窗外的光不错，抬头看看？",
+      "记得按时吃饭",
+      "今天的你也在进步",
+      "有我在，别怕冷场",
+      "一步一步，都能到",
+      "摸摸鱼也没关系",
+      "累了就歇一会儿，我守着",
+      "眨眨眼，别盯屏幕太久呀",
+      "右键可以请我吃甜甜圈哦～",
+      "按住 Alt 点我能递杯咖啡！",
+      "试着把我拖到别的小伙伴头上？",
+      "连点我两下给你看个绝活",
+      "鼠标轻轻蹭蹭我，我会很开心～",
+      "今天写的代码一定很听话",
+      "下巴抬起来一点，别驼背咯",
+      "偶尔放空三秒也很重要",
+      "桌面有我在，气氛不会闷",
+      "有好点子就赶紧记下来吧",
+      "小小一只，但情绪价值拉满！",
+      "今天也值得给自己一颗糖",
+      "别忘了把刚才的改动存好哦",
+    ]),
+    en: Object.freeze([
+      "Stretch your shoulders?",
+      "Water break!",
+      "I'm right here with you",
+      "Take a deep breath",
+      "You're doing great!",
+      "Click me if you want to chat~",
+      "Look at something far away for a moment",
+      "Been sitting long? Walk it off",
+      "Slow is smooth, smooth is fast",
+      "Nice light outside — take a peek?",
+      "Remember to eat on time",
+      "You're making progress today",
+      "With me here, there's no awkward silence",
+      "Step by step, you'll get there",
+      "A little break never hurt",
+      "Tired? Rest a bit — I'll keep watch",
+      "Blink a few times — give the screen a rest",
+      "Right-click me to share a donut~",
+      "Alt-click me for a tiny coffee break!",
+      "Try stacking me on a friend's head?",
+      "Double-click me for a little trick",
+      "Rub your cursor over me for happy vibes~",
+      "Today's code is going to behave",
+      "Sit tall — save that neck!",
+      "Zoning out for three seconds helps too",
+      "Desk feels cozier with the crew here",
+      "Jot down that spark before it flies off",
+      "Tiny pixels, huge morale boost!",
+      "You earned a small treat today",
+      "Good time to checkpoint your progress",
+    ]),
+  }),
+});
+
+export const T3_PET_INTERACT = Object.freeze({
+  pokeCombo: Object.freeze({
+    zh: Object.freeze([
+      "哇哇哇连环戳击！要转晕啦",
+      "停手停手！再戳我要弹起来咯",
+      "哈哈哈哈好痒好痒别点啦～",
+      "呜呜你是不是把我当解压按钮了？",
+      "叮叮叮！触发连击彩蛋！",
+      "救命，有人在疯狂揉像素团子",
+      "你手速真快，连点都这么准！",
+      "好啦好啦投降，陪你玩一会儿",
+    ]),
+    en: Object.freeze([
+      "Whoa whoa combo poke! Getting dizzy!",
+      "Mercy! One more poke and I'll launch!",
+      "Hahaha stop, that tickles so much~",
+      "Am I officially your stress button now?",
+      "Ding ding ding! Combo bonus triggered!",
+      "Send help, someone's squishing the pixels!",
+      "Whoa, your click speed is impressive!",
+      "Okay okay I surrender — playtime!",
+    ]),
+  }),
+  doubleClick: Object.freeze({
+    zh: Object.freeze([
+      "看我原地起跳！呼——",
+      "嘿！给你表演一个开心转圈圈",
+      "双击接收！心情瞬间满格",
+      "蹦跶一下，把烦心事都甩掉～",
+      "芜湖！起飞失败但很帅",
+      "叮！今日份活力已续费",
+      "铛铛！像素小跳完美落地",
+      "双倍点击，双倍快乐！",
+    ]),
+    en: Object.freeze([
+      "Watch this hop! Whoosh~",
+      "Ta-da! One happy little spin for you",
+      "Double-click caught! Vibes maxed out",
+      "Bouncing all the stress right off~",
+      "Woohoo! Tiny lift-off, stylish landing",
+      "Ding! Daily energy refilled",
+      "Nailed the pixel jump landing!",
+      "Double tap, double cheer!",
+    ]),
+  }),
+  rub: Object.freeze({
+    zh: Object.freeze([
+      "咕噜咕噜……好舒服呀～",
+      "嘿嘿，再顺两下毛嘛",
+      "摸头充电成功，电量 100%！",
+      "被蹭得眯起眼睛咯",
+      "嘻嘻，这是今天最棒的奖励",
+      "唔，心都要融化啦～",
+      "轻轻蹭一下，烦恼清零",
+      "被夸夸的感觉真不错！",
+      "耳朵都在偷偷开心晃动",
+      "再揉我就要赖在你桌上不走了",
+    ]),
+    en: Object.freeze([
+      "Purrr... that feels so cozy~",
+      "Hehe, a couple more pats please",
+      "Headpat recharge complete — 100%!",
+      "Squinting happily from those pets",
+      "Best reward of the whole day",
+      "Aww, melting right into the taskbar~",
+      "One gentle rub, worries wiped clean",
+      "Feels nice to be appreciated!",
+      "Tiny ears twitching with joy",
+      "Keep that up and I'll never leave",
+    ]),
+  }),
+  feedDonut: Object.freeze({
+    zh: Object.freeze([
+      "哇！是甜甜圈！！",
+      "咔滋咔滋，甜到心坎里～",
+      "谢谢投喂！糖分能量满血",
+      "居然藏着这么香的点心！",
+      "嘴角沾到糖霜了吗？不管先吃",
+      "好吃到像素都要发光啦",
+      "下次能不能也分小伙伴半口？",
+      "幸福感瞬间爆表！",
+    ]),
+    en: Object.freeze([
+      "Ooh! A donut!!",
+      "Nom nom — sweet right to the pixels~",
+      "Thanks for the snack! Sugar boost active",
+      "You had snacks hiding this whole time!",
+      "Got frosting on my face? Worth it",
+      "So good my outline is glowing",
+      "Maybe I'll share a nibble next time",
+      "Happiness meter just broke!",
+    ]),
+  }),
+  feedCoffee: Object.freeze({
+    zh: Object.freeze([
+      "吨吨吨……灵魂回来了！",
+      "好香的咖啡！干劲 +999",
+      "续命神水到手，继续冲～",
+      "哇，加了好多温柔的浓缩吗",
+      "双眼瞬间亮成小灯泡！",
+      "记得你也来一口热的，别光顾我",
+      "咖啡因就位，bug 退散！",
+      "这杯拉花必须打满分",
+    ]),
+    en: Object.freeze([
+      "Sip sip... soul officially restored!",
+      "Smells amazing! Focus +999",
+      "Fuel acquired — let's roll~",
+      "Extra shot of kindness in this cup?",
+      "Eyes lit right up like tiny bulbs!",
+      "Pour yourself a warm cup too!",
+      "Caffeine online — bugs beware!",
+      "Ten out of ten latte art",
+    ]),
+  }),
+  toss: Object.freeze({
+    zh: Object.freeze([
+      "哇呀——飞起来啦！",
+      "呼——安全着陆！",
+      "再甩高一点点嘛，刺激！",
+      "刚刚那道抛物线真漂亮",
+      "落地翻滚！稳稳站住",
+      "诶？换个新位置看风景也不错",
+      "心跳加速了一下下",
+      "桌沿滑行成功！",
+    ]),
+    en: Object.freeze([
+      "Wheee — airborne!",
+      "Phew — safe landing!",
+      "Higher next time! Fun!",
+      "Nice arc on that toss!",
+      "Landed it with style",
+      "Ooh, fresh view from over here",
+      "Tiny heart skip right there",
+      "Smooth dock-edge slide!",
+    ]),
+  }),
+  stack: Object.freeze({
+    zh: Object.freeze([
+      "叠叠乐成功！上面风景真好",
+      "耶！站上C位俯瞰全桌",
+      "下面那位稳住别抖呀～",
+      "叠高高！我们现在是一座塔",
+      "平衡大师上线！",
+      "好高好高，摸到你的光标啦",
+      "嘿嘿，借你的头顶歇会儿脚",
+      "稳如泰山，合体成功！",
+    ]),
+    en: Object.freeze([
+      "Totem achieved! Great view up here",
+      "Yes! Claimed the penthouse spot",
+      "Steady down there, no wobbling~",
+      "Stacked high — we're a tower now!",
+      "Balance master reporting in!",
+      "So tall I can almost tap your cursor",
+      "Borrowing your head as a comfy perch",
+      "Rock solid merge complete!",
+    ]),
+  }),
+  mini: Object.freeze({
+    zh: Object.freeze([
+      "哒哒！小螃蟹报到！",
+      "别看我小，我钳子可精神啦",
+      "小步快跑，赶上大部队～",
+      "嘿咻嘿咻，巡逻桌面中",
+      "你注意到我这只小可爱啦！",
+      "哔啵！给你比个迷你剪刀手",
+      "虽然迷你，加油声音超大声！",
+      "今天也是元气满满的小豆丁",
+    ]),
+    en: Object.freeze([
+      "Tap tap! Mini-crab reporting in!",
+      "Small shell, mighty energy!",
+      "Scuttling fast to keep up~",
+      "Heave-ho, patrolling the rim",
+      "You noticed the tiniest member!",
+      "Snip snip! Tiny peace sign",
+      "Mini size, maximum cheering volume!",
+      "Feeling extra bouncy today",
+    ]),
+  }),
+  typingQ: Object.freeze({
+    zh: Object.freeze([
+      "好问题！我也好奇答案呢",
+      "问号捕捉！一起想想看～",
+      "这个问题很有水平哦",
+      "嗯？让我竖起耳朵听回答",
+      "问到点子上了！",
+      "叮，思考小灯泡亮起来咯",
+    ]),
+    en: Object.freeze([
+      "Ooh good question! Curious too",
+      "Question mark spotted! Let's see~",
+      "That's a sharp one to ask",
+      "Ears perked up for this answer",
+      "Right on the money!",
+      "Tiny lightbulb just flickered on",
+    ]),
+  }),
+  typingBang: Object.freeze({
+    zh: Object.freeze([
+      "感叹号！气势拉满！",
+      "哇，感受到了满满的决心",
+      "冲鸭！就喜欢这股劲儿",
+      "收到高能指令！",
+      "嘿，燃起来了！",
+      "叮咚，兴奋值上升",
+    ]),
+    en: Object.freeze([
+      "Exclamation mark! Love the energy!",
+      "Whoa, feeling that determination",
+      "Let's go! Great momentum",
+      "High-energy prompt detected!",
+      "Okay now I'm hyped too!",
+      "Ding, excitement level rising",
+    ]),
+  }),
+  slashCmd: Object.freeze({
+    zh: Object.freeze([
+      "斜杠指令！专业选手操作",
+      "哇，要放大招了吗？",
+      "快捷键魔法启动中～",
+      "精准施法，一击命中",
+      "收到命令符号，坐看起飞",
+      "高级技巧被我围观咯",
+    ]),
+    en: Object.freeze([
+      "Slash command! Pro move",
+      "Ooh, casting a power spell?",
+      "Shortcut magic spinning up~",
+      "Clean command syntax!",
+      "Command mode spotted — watching!",
+      "Love watching slick shortcuts",
+    ]),
+  }),
+  send: Object.freeze({
+    zh: Object.freeze([
+      "出发咯！等好消息",
+      "咻——消息飞出去啦！",
+      "已护送指令起飞",
+      "期待这次的火花～",
+      "我搬好小凳子等回复啦",
+      "发车发车，一路绿灯！",
+    ]),
+    en: Object.freeze([
+      "Off it goes! Fingers crossed",
+      "Whoosh — prompt launched!",
+      "Message escorted cleanly",
+      "Excited to see this unfold~",
+      "Pulling up my stool to wait",
+      "Green lights all the way!",
+    ]),
+  }),
+  copied: Object.freeze({
+    zh: Object.freeze([
+      "复制好啦，安全塞进剪贴板",
+      "漂亮的一段，值得带走！",
+      "叮，已帮你稳稳抄好",
+      "粘贴的时候记得瞅一眼缩进哦",
+      "这段代码看起来就很顺眼",
+      "咔嚓！打包成功",
+    ]),
+    en: Object.freeze([
+      "Copied! Tucked safely in clipboard",
+      "Clean snippet — worth keeping!",
+      "Ding, grabbed it for you",
+      "Quick peek at indentation on paste!",
+      "That chunk looks super tidy",
+      "Snip! Packed and ready",
+    ]),
+  }),
+  modelShift: Object.freeze({
+    zh: Object.freeze([
+      "换新搭档啦？欢迎欢迎～",
+      "哇，切换大脑频道成功",
+      "新模型登场，气场不一样呢",
+      "换个视角，说不定更丝滑",
+      "试试新引擎的火力吧！",
+      "搭档交接完成，继续冲",
+    ]),
+    en: Object.freeze([
+      "New co-pilot on deck? Welcome~",
+      "Whoa, fresh brain channel tuned",
+      "New model stepped in with style",
+      "Fresh angle might nail it fast",
+      "Let's see how this engine purrs!",
+      "Smooth handoff — carry on",
+    ]),
+  }),
+  time: Object.freeze({
+    morning: Object.freeze({
+      zh: Object.freeze(["早安！今天的第一杯水喝了吗？","清晨阳光正好，慢慢进入状态～","早起的你闪闪发光！","上午效率黄金期，冲呀","新的一天，桌面已为你打扫干净"]),
+      en: Object.freeze(["Morning! Had your first glass of water?","Crisp morning light — ease right in~","Early bird glow looks good on you!","Prime morning focus window","Fresh day, desk dusted and ready"]),
+    }),
+    afternoon: Object.freeze({
+      zh: Object.freeze(["下午有点困？伸个懒腰再战","午后时光适合啃一个硬骨头","来点轻音乐配下午茶思路更活～","下午好呀，进度条挺漂亮的","抬头活动一下脖子再继续哦"]),
+      en: Object.freeze(["Afternoon slump? Big stretch first","Great afternoon to tackle one tricky bit","Soft music pairs great with afternoon work~","Good afternoon — nice steady pace","Give your neck a quick roll"]),
+    }),
+    evening: Object.freeze({
+      zh: Object.freeze(["傍晚啦，今天已经完成不少咯","晚风温柔，收个尾就可以放松啦","晚饭吃好了吗？别饿着肚子写代码","华灯初上，记得把屏幕亮度调柔和","这一天的努力都算数呢"]),
+      en: Object.freeze(["Evening already — you've covered good ground","Cozy dusk vibe, nice time to wrap up","Had dinner yet? No coding hungry!","Lights are low — gentle brightness helps","Every bit of effort today counts"]),
+    }),
+    lateNight: Object.freeze({
+      zh: Object.freeze(["夜深啦，别熬太晚，早点睡哦","深夜安静，但健康更重要～","熬夜选手被小卫士抓到啦！","最后收个尾就去盖被子吧","星星都困啦，记得保存好休息"]),
+      en: Object.freeze(["Getting late — don't push too hard tonight","Quiet night, but rest matters more~","Late-night crew caught on patrol!","Wrap one tiny piece and hit the pillow","Even the stars are yawning — save and rest"]),
+    }),
+  }),
+  persona: Object.freeze({
+    clawd: Object.freeze({
+      zh: Object.freeze(["大钳子随时待命！","红彤彤的我自带好运 buff","稳重可靠说的就是本蟹～","代码卡住？我帮你夹松它","今天也想戴着帽子陪你干活","咔哒咔哒，节拍稳得很","别慌，最难的 bug 我陪你扛","小爪子给你比个大拇指！"]),
+      en: Object.freeze(["Big claws always on standby!","Red shell brings a built-in luck buff","Steady and reliable — that's me~","Code stuck? I'll pry it loose","Cozy hat on, ready to hang out","Click-clack, steady rhythm","No stress, we'll tackle the tough bugs","Tiny claw thumbs-up for you!"]),
+    }),
+    cat: Object.freeze({
+      zh: Object.freeze(["喵～有什么需要本喵帮忙的？","我只是路过晒太阳，才不是在陪你","耳朵雷达已锁定你的光标","呼噜呼噜，这行代码写得挺顺耳","如果卡壳了，允许你摸摸我的头","喵呜，今晚想不想早点收工？","尾巴摇一摇，思路就来啦","本喵宣布：你今天做得很好"]),
+      en: Object.freeze(["Meow~ need a paw with anything?","Just sunbathing here, totally not watching you","Ear radar locked onto your cursor","Purrr, that line reads nicely","Stuck? You're allowed one headpat break","Mrrp, aiming to wrap up early tonight?","Tail swish — fresh idea incoming","Official cat verdict: you did great"]),
+    }),
+    dragon: Object.freeze({
+      zh: Object.freeze(["小小火苗，专烧乱七八糟的 bug！","本龙守护的窗口不会轻易崩","鳞片亮晶晶，心情也要亮晶晶～","深吸一口气，吐出满满灵感","遇到大难题？正好拿来练练爪子","翅膀扑扇一下，烦恼吹走啦","咳咳，今天的你有点酷哦","随时可以给你加点勇气火焰！"]),
+      en: Object.freeze(["Tiny flame ready to toast messy bugs!","No glitch gets past this dragon","Shiny scales, shiny mood~","Deep breath in, fresh ideas out","Big challenge? Great claw practice","One wing flap and worries scatter","Ahem, looking pretty sharp today","Want a spark of courage?"]),
+    }),
+    whale: Object.freeze({
+      zh: Object.freeze(["噗——喷一个小水花给你打气！","放轻松，像漂在海面上一样～","深潜思考，浮出水面就是好答案","波澜不惊，稳稳向前游","听点白噪音，思路会更宽哦","我背很宽，焦虑都丢上来吧","咕噜咕噜，海底信号满格","慢慢游，不急着一秒到岸"]),
+      en: Object.freeze(["Pffft — tiny spout cheer for you!","Float easy, like a calm ocean day~","Dive deep, surface with a clean answer","Smooth waves, steady swimming","A little ambient sound clears the mind","Wide back here — toss the stress on","Blub blub, deep-sea focus locked","No rush, steady strokes win"]),
+    }),
+    mini: Object.freeze({
+      zh: Object.freeze(["迷你小队随时为你呐喊！","蹦跶蹦跶，桌面巡逻完毕","别看个子小，眼力超尖！","嘿咻，跟紧大家的步伐～","凑个热闹，给你加倍开心","哒哒哒，像打字机一样轻快","悄悄给你留一颗小星星","今天也要元气满满哦！"]),
+      en: Object.freeze(["Mini squad cheering at full volume!","Hop hop, rim patrol all clear","Tiny shell, eagle eyes!","Heave-ho, keeping pace with the gang~","Jumping in for extra cheer","Tip-tap, crisp like a keyboard","Sneaking a tiny star onto your desk","Keep those sunny vibes rolling!"]),
+    }),
+  }),
+  banter: Object.freeze({
+    zh: Object.freeze([
+      ["你觉得这轮能一把过吗？", "必须的，我都准备好鼓掌了！"],
+      ["好想吃甜甜圈呀……", "我也想！快暗示用户右键喂我们～"],
+      ["嘘，你看主人好认真", "那我们小声点加油，别抢戏"],
+      ["刚刚那段代码挺干净嘛", "嗯哼，我偷偷打了个 10 分！"],
+      ["要不要叠个罗汉看看？", "好呀，你先蹲稳别乱晃！"],
+      ["你猜下一句会是什么？", "不管是啥，我们接住就对了～"],
+      ["桌面边缘的风好舒服", "慢点走，别掉下去咯"],
+      ["今天的水喝够了吗？", "咱俩一起提醒一下吧！"],
+      ["你的帽子看起来好暖和", "嘿嘿，冬天专属装备！"],
+      ["累了就歇五分钟嘛", "同意，摸鱼也是生产力～"],
+    ]),
+    en: Object.freeze([
+      ["Think this round passes first try?", "For sure — paws ready to clap!"],
+      ["Kinda craving a donut...", "Same! Maybe hint at a right-click~"],
+      ["Shh, they're super focused right now", "Quiet cheering mode engaged"],
+      ["That snippet looked pretty crisp", "Yep, gave it a secret ten!"],
+      ["Wanna stack into a tower?", "Sure, hold still down there!"],
+      ["Guess what the next prompt is?", "Whatever it is, we've got their back~"],
+      ["Nice breeze along the composer rim", "Careful near the edge, buddy"],
+      ["Did they drink enough water today?", "Let's nudge 'em together!"],
+      ["That hat looks super cozy", "Hehe, prime winter gear!"],
+      ["Five-minute break sounds wise", "Agreed — rest fuels great code~"],
+    ]),
   }),
 });
 
@@ -7537,6 +8133,65 @@ export function t3PetPick(pool, recent = [], rand = Math.random) {
   const roll = Number(rand());
   const i = Math.min(from.length - 1, Math.max(0, Math.floor((Number.isFinite(roll) ? roll : 0) * from.length)));
   return from[i];
+}
+
+// Measure the visible sprite head Y and horizontal center X inside a mascot box
+// so speech bubbles hug the speaking pet's head instead of floating in empty canvas padding.
+const T3_PET_HEAD_OFFSET = Object.freeze({ clawd: 39, cat: 48, dragon: 48, whale: 54, mini: 13 });
+export function t3MeasureSpriteAnchor(target, kind = "") {
+  const r = target?.getBoundingClientRect?.();
+  if (!r || (!r.width && !r.height)) return null;
+  const k = String(kind || "").toLowerCase();
+  const isMini = k === "mini" || Boolean(target?.classList?.contains?.("ag-v2-mini-crab-canvas"));
+  const isPixel = Boolean(target?.classList?.contains?.("t3e-pet"));
+  if (isPixel) {
+    return { headY: r.top, centerX: r.left + r.width / 2, rect: r };
+  }
+  const fallbackHead = isMini
+    ? Math.round((r.height || 32) * 0.42)
+    : (T3_PET_HEAD_OFFSET[k] ?? Math.round((r.height || 84) * 0.55));
+  let headOffset = fallbackHead;
+  let centerOffset = r.width / 2;
+  const cv = target?.tagName === "CANVAS" ? target : target?.querySelector?.("canvas");
+  if (cv && cv.width > 0 && cv.height > 0 && typeof cv.getContext === "function") {
+    const now = Date.now();
+    const cached = cv._t3eAnchorCache;
+    if (cached && cached.w === cv.width && cached.h === cv.height && now - cached.at < 120) {
+      headOffset = cached.headOffset;
+      centerOffset = cached.centerOffset;
+    } else {
+      try {
+        const ctx = cv.getContext("2d");
+        const cw = cv.width, ch = cv.height;
+        const data = ctx?.getImageData?.(0, 0, cw, ch)?.data;
+        if (data && data.length >= cw * ch * 4) {
+          let firstY = -1, minX = cw, maxX = -1;
+          const stepX = cw > 120 ? 2 : 1;
+          for (let y = 0; y < ch; y++) {
+            const rowOff = y * cw * 4;
+            let rowHas = false;
+            for (let x = 0; x < cw; x += stepX) {
+              if (data[rowOff + x * 4 + 3] > 24) {
+                if (firstY === -1) firstY = y;
+                rowHas = true;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+              }
+            }
+            if (firstY !== -1 && y - firstY > Math.round(ch * 0.35) && !rowHas) break;
+          }
+          if (firstY >= 0) {
+            const scaleY = r.height / ch;
+            const scaleX = r.width / cw;
+            headOffset = Math.max(0, Math.min(Math.max(0, r.height - 8), Math.round(firstY * scaleY)));
+            if (maxX >= minX) centerOffset = Math.round(((minX + maxX) / 2) * scaleX);
+          }
+          cv._t3eAnchorCache = { w: cw, h: ch, at: now, headOffset, centerOffset };
+        }
+      } catch {}
+    }
+  }
+  return { headY: r.top + headOffset, centerX: r.left + centerOffset, rect: r };
 }
 
 export const T3_LANG_LIST = Object.freeze([
@@ -7766,6 +8421,7 @@ const T3_LANDING_CSS = `
 @keyframes t3e-pet-hop{50%{transform:translateY(-4px)}}
 @keyframes t3e-pet-jump{40%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.t3e-pet,.t3e-pet *{animation:none!important;transition:none!important}}
+.t3e-prefs,.t3e-prefs-extra,[data-workspace-area="settings"] .overflow-y-auto{overflow-anchor:none}
 .t3e-prefs{margin-top:24px;font-size:13px}
 .t3e-prefs h2{font-size:14px;font-weight:600;margin:0 0 10px;padding:0 4px}
 .t3e-cat-block{margin-bottom:14px;scroll-margin-top:104px}
@@ -7791,8 +8447,27 @@ const T3_LANDING_CSS = `
 .t3e-rig *{box-sizing:border-box}
 .t3e-rig .ag-v2-mascot-actor{position:absolute;inset:auto auto 0 0;width:96px;height:84px;pointer-events:auto;cursor:grab;touch-action:none;outline:0}
 .t3e-rig .ag-v2-mascot-canvas{position:relative;z-index:1;width:96px;height:84px;display:block;image-rendering:pixelated;pointer-events:none}
-.t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:none}
-.t3e-pet-say{position:fixed;z-index:16;max-width:220px;padding:5px 10px;border-radius:calc(var(--radius,.5rem) + 2px);border:1px solid var(--app-theme-border,var(--border));font-size:12px;line-height:1.4;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent);backdrop-filter:blur(10px)}
+.t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:auto;cursor:grab;touch-action:none}
+.t3e-pet-say{position:fixed;z-index:16;max-width:248px;padding:6px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--t3e-pet-accent,var(--app-theme-border,var(--border))) 42%,var(--app-theme-border,var(--border)));font-size:12px;font-weight:500;line-height:1.42;letter-spacing:.005em;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;user-select:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 96%,#fff 4%);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 6px 18px color-mix(in srgb,var(--t3e-pet-accent,#0f172a) 16%,rgba(15,23,42,.08)),0 2px 5px rgba(15,23,42,.06);transform-origin:var(--t3e-tail-x,50%) calc(100% + 7px);will-change:transform,opacity}
+html.dark .t3e-pet-say{background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.28)}
+.t3e-pet-say::before,.t3e-pet-say::after{content:"";position:absolute;left:var(--t3e-tail-x,50%);width:10px;height:10px;transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:2.5px;pointer-events:none}
+.t3e-pet-say::before{bottom:-6px;background:color-mix(in srgb,var(--t3e-pet-accent,var(--app-theme-border,var(--border))) 42%,var(--app-theme-border,var(--border)));z-index:-2}
+.t3e-pet-say::after{bottom:-4.5px;background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 96%,#fff 4%);z-index:-1}
+html.dark .t3e-pet-say::after{background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent)}
+.t3e-pet-say[data-speaker="clawd"]{--t3e-pet-accent:#e0785a}
+.t3e-pet-say[data-speaker="cat"]{--t3e-pet-accent:#9b7bf7}
+.t3e-pet-say[data-speaker="dragon"]{--t3e-pet-accent:#6da8e8}
+.t3e-pet-say[data-speaker="whale"]{--t3e-pet-accent:#3b82f6}
+.t3e-pet-say[data-speaker="mini"]{--t3e-pet-accent:#d97706}
+.t3e-pet-say[data-pop="1"]:not([hidden]){animation:t3e-bubble-pop .42s cubic-bezier(.22,1,.36,1) 1,t3e-bubble-float 2.8s ease-in-out .44s infinite}
+.t3e-pet-say[data-pop="1"][data-mood="feed"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="excited"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="trick"]:not([hidden]){animation:t3e-bubble-pop .42s cubic-bezier(.22,1,.36,1) 1,t3e-bubble-wiggle .72s ease-in-out .42s 1,t3e-bubble-float 2.8s ease-in-out 1.15s infinite}
+.t3e-pet-say[data-closing="1"]:not([hidden]){animation:t3e-bubble-out .17s ease-in forwards!important}
+.t3e-pet-say[data-motion="0"]{animation:none!important}
+@keyframes t3e-bubble-pop{0%{opacity:0;transform:translateY(8px) scale(.56,.46)}48%{opacity:1;transform:translateY(-4px) scale(1.06,1.08)}72%{transform:translateY(1.5px) scale(.97,.97)}88%{transform:translateY(-.5px) scale(1.015,1.015)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
+@keyframes t3e-bubble-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-2.5px) rotate(-.35deg)}}
+@keyframes t3e-bubble-wiggle{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-2.4deg) scale(1.03)}45%{transform:rotate(2.2deg) scale(1.03)}70%{transform:rotate(-1.2deg) scale(1.01)}}
+@keyframes t3e-bubble-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(6px) scale(.62,.52)}}
+@media (prefers-reduced-motion:reduce){.t3e-pet-say,.t3e-pet-say::before,.t3e-pet-say::after{animation:none!important;transition:none!important}}
 .t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
 .t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
 .t3e-prefs-reset{margin-top:8px;text-align:right}
@@ -7872,7 +8547,7 @@ export function t3StartLanding(win = globalThis.window) {
   let prismNavPendingUntil = 0, selfClickingApp = false;
   let settingsFilter = "";
   let settingsCat = "all";
-  let scrollLockUntil = 0, spyScroller = null, spyRaf = 0, toolbarHost = null, toolbarEl = null;
+  let scrollLockUntil = 0, pendingPrismReset = false, spyScroller = null, spyRaf = 0, toolbarHost = null, toolbarEl = null, lastFilterSig = "";
   const el = (tag,cls,text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const save = (key,value) => {
     const changed = settings[key] !== value;
@@ -7891,9 +8566,88 @@ export function t3StartLanding(win = globalThis.window) {
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
   const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
-  let nextSpeech = 0, lastActor = null, wasBusy = false, justDone = false, lastLine = "", lastTalkRate = settings.petTalkRate;
+  let nextSpeech = 0, lastActor = null, lastSpeakerKind = "", wasBusy = false, justDone = false, lastLine = "", lastTalkRate = settings.petTalkRate;
+  let bubbleRaf = 0, bubbleCloseTimer = 0, banterTimer = 0, popFlipTimer = 0, dragCheckTimer = 0;
+  let lastModelLabel = "", lastTypeChimeAt = 0, lastSlashChimeAt = 0, lastCopyChimeAt = 0, lastModelChimeAt = 0, lastSendChimeAt = 0, lastRubAt = 0, lastPokeClickAt = 0, lastPokeActorId = "";
+  const pokeCombos = new Map();
+  const rubState = new Map();
+  const actorDragState = new Map();
   const spoke = [];
   const speechRate = () => T3_PET_SPEECH[settings.petTalkRate] || T3_PET_SPEECH.normal;
+  const actorKindOf = node => {
+    if (!node) return "";
+    if (node.classList?.contains?.("ag-v2-mini-crab-canvas")) return "mini";
+    const id = String(node.getAttribute?.("data-mascot-id") || "").toLowerCase();
+    if (id.startsWith("clawd")) return "clawd";
+    if (id.startsWith("cat")) return "cat";
+    if (id.startsWith("dragon")) return "dragon";
+    if (id.startsWith("whale")) return "whale";
+    return settings.petKind || "";
+  };
+  const cancelBanter = () => {
+    if (banterTimer) { win.clearTimeout?.(banterTimer); banterTimer = 0; }
+  };
+  const stopBubbleFollow = () => {
+    if (bubbleRaf) { win.cancelAnimationFrame?.(bubbleRaf); bubbleRaf = 0; }
+  };
+  const positionBubble = () => {
+    if (bubble.hidden) return;
+    const anchorEl = lastActor?.isConnected ? lastActor : null;
+    if (!anchorEl) { hideBubble(true); return; }
+    const pos = t3MeasureSpriteAnchor(anchorEl, lastSpeakerKind);
+    if (!pos) return;
+    const bw = bubble.offsetWidth || 120;
+    const bh = bubble.offsetHeight || 30;
+    const left = Math.round(Math.max(8, Math.min(win.innerWidth - bw - 8, pos.centerX - bw / 2)));
+    const top = Math.round(Math.max(8, pos.headY - bh - 9));
+    const tailX = Math.round(Math.max(14, Math.min(bw - 14, pos.centerX - left)));
+    bubble.style.left = left + "px";
+    bubble.style.top = top + "px";
+    bubble.style.setProperty?.("--t3e-tail-x", tailX + "px");
+  };
+  const stepBubbleFollow = () => {
+    bubbleRaf = 0;
+    if (bubble.hidden || doc.hidden) return;
+    positionBubble();
+    bubbleRaf = win.requestAnimationFrame?.(stepBubbleFollow) ?? 0;
+  };
+  const startBubbleFollow = () => {
+    if (!bubbleRaf && !bubble.hidden && typeof win.requestAnimationFrame === "function") {
+      bubbleRaf = win.requestAnimationFrame(stepBubbleFollow);
+    }
+  };
+  const hideBubble = (immediate = false) => {
+    cancelBanter();
+    if (immediate || !settings.petMotion || bubble.hidden) {
+      if (bubbleCloseTimer) { win.clearTimeout?.(bubbleCloseTimer); bubbleCloseTimer = 0; }
+      stopBubbleFollow();
+      bubble.removeAttribute("data-closing");
+      bubble.hidden = true;
+      return;
+    }
+    if (bubble.getAttribute("data-closing") === "1") return;
+    bubble.setAttribute("data-closing", "1");
+    bubbleCloseTimer = win.setTimeout(() => {
+      bubbleCloseTimer = 0;
+      stopBubbleFollow();
+      bubble.removeAttribute("data-closing");
+      bubble.hidden = true;
+    }, 175);
+  };
+  const restartBubblePop = (mood = "") => {
+    const motionOn = Boolean(settings.petMotion && !win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    bubble.setAttribute("data-motion", motionOn ? "1" : "0");
+    if (mood) bubble.setAttribute("data-mood", mood);
+    else bubble.removeAttribute("data-mood");
+    bubble.removeAttribute("data-closing");
+    if (bubbleCloseTimer) { win.clearTimeout?.(bubbleCloseTimer); bubbleCloseTimer = 0; }
+    if (popFlipTimer) { win.clearTimeout?.(popFlipTimer); popFlipTimer = 0; }
+    bubble.removeAttribute("data-pop");
+    if (motionOn) {
+      void bubble.offsetWidth;
+      bubble.setAttribute("data-pop", "1");
+    }
+  };
   // A new rate is acknowledged once: either it changed on this page or the pick
   // was made on the settings page and is waiting in sessionStorage.
   const takeRateFeedback = () => {
@@ -7902,62 +8656,159 @@ export function t3StartLanding(win = globalThis.window) {
     try {
       if (win.sessionStorage.getItem(T3_TALK_FEEDBACK_KEY) === settings.petTalkRate) {
         win.sessionStorage.removeItem(T3_TALK_FEEDBACK_KEY);
-        return Boolean(settings.petTalk);
+        return Boolean(settings.petTalkRate && settings.petTalk);
       }
     } catch {}
     return changed && settings.petTalk;
   };
+  const pickSlotLines = slot => zh() ? slot.zh : slot.en;
+  const timeSlotKey = nowMs => {
+    const h = new Date(nowMs).getHours();
+    return h < 5 || h >= 23 ? "lateNight" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
+  };
+  const showDirectLine = (anchor, text, now, mood = "", holdMs = 0) => {
+    if (!settings.petTalk || !anchor) return;
+    const cleaned = t3CleanPetLine(text);
+    if (!cleaned) return;
+    const kind = actorKindOf(anchor);
+    spoke.push(cleaned); while (spoke.length > 12) spoke.shift();
+    lastLine = cleaned;
+    sayIndex++;
+    lastActor = anchor;
+    lastSpeakerKind = kind;
+    bubble.textContent = cleaned;
+    if (kind) bubble.setAttribute("data-speaker", kind);
+    else bubble.removeAttribute("data-speaker");
+    bubble.hidden = false;
+    restartBubblePop(mood);
+    positionBubble();
+    startBubbleFollow();
+    const rate = speechRate();
+    sayUntil = now + (holdMs || rate.visibleMs);
+    nextSpeech = Math.max(nextSpeech, now + rate.everyMs + Math.floor(Math.random()*rate.jitterMs));
+  };
   const say = (actor, now, working, why) => {
     if (!settings.petTalk) return;
     const anchor = typeof actor === "function" ? actor() : actor;
-    const side = slot => zh() ? slot.zh : slot.en;
-    let text;
-    if (why === "poke") text = t3PetPick(side(T3_PET_CHAT.poke), spoke);
+    const kind = actorKindOf(anchor);
+    const personaPool = T3_PET_INTERACT.persona[kind] ? pickSlotLines(T3_PET_INTERACT.persona[kind]) : [];
+    const side = pickSlotLines;
+    let text = "", mood = "", startBanter = false;
+    if (why === "poke") {
+      const usePersona = personaPool.length && Math.random() < 0.45;
+      text = t3PetPick(usePersona ? personaPool : side(T3_PET_CHAT.poke), spoke);
+    } else if (why === "pokeCombo") { text = t3PetPick(side(T3_PET_INTERACT.pokeCombo), spoke); mood = "excited"; }
+    else if (why === "doubleClick") { text = t3PetPick(side(T3_PET_INTERACT.doubleClick), spoke); mood = "trick"; }
+    else if (why === "rub") { text = t3PetPick(side(T3_PET_INTERACT.rub), spoke); mood = "cozy"; }
+    else if (why === "feedDonut") { text = t3PetPick(side(T3_PET_INTERACT.feedDonut), spoke); mood = "feed"; }
+    else if (why === "feedCoffee") { text = t3PetPick(side(T3_PET_INTERACT.feedCoffee), spoke); mood = "feed"; }
+    else if (why === "toss") { text = t3PetPick(side(T3_PET_INTERACT.toss), spoke); mood = "excited"; }
+    else if (why === "stack") { text = t3PetPick(side(T3_PET_INTERACT.stack), spoke); mood = "trick"; }
+    else if (why === "mini") {
+      const miniPool = side(T3_PET_INTERACT.mini).concat(side(T3_PET_INTERACT.persona.mini));
+      text = t3PetPick(miniPool, spoke); mood = "excited";
+    } else if (why === "typingQ") text = t3PetPick(side(T3_PET_INTERACT.typingQ), spoke);
+    else if (why === "typingBang") { text = t3PetPick(side(T3_PET_INTERACT.typingBang), spoke); mood = "excited"; }
+    else if (why === "slashCmd") text = t3PetPick(side(T3_PET_INTERACT.slashCmd), spoke);
+    else if (why === "send") { text = t3PetPick(side(T3_PET_INTERACT.send), spoke); mood = "excited"; }
+    else if (why === "copied") text = t3PetPick(side(T3_PET_INTERACT.copied), spoke);
+    else if (why === "modelShift") text = t3PetPick(side(T3_PET_INTERACT.modelShift), spoke);
     else if (why === "rate") text = t3PetPick(side(T3_PET_CHAT.rate[settings.petTalkRate] || T3_PET_CHAT.rate.normal), spoke);
-    else if (why === "done") text = t3PetPick(side(T3_PET_CHAT.done), spoke);
+    else if (why === "done") { text = t3PetPick(side(T3_PET_CHAT.done), spoke); mood = "excited"; }
     else if (why === "busy") text = t3PetPick(side(T3_PET_CHAT.busy), spoke);
-    else text = t3PetPick(t3PetLines(stats,settings,zh(),new Date(now)).concat(side(T3_PET_CHAT.ambient)), spoke);
-    if (!text) return;
-    spoke.push(text); while (spoke.length > 6) spoke.shift();
-    lastLine = text;
-    bubble.textContent = text;
-    sayIndex++;
-    lastActor = anchor || lastActor;
-    const rate = speechRate();
-    sayUntil = now + rate.visibleMs;
-    nextSpeech = now + rate.everyMs + Math.floor(Math.random()*rate.jitterMs);
+    else {
+      const peers = rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
+      if (!working && peers.length >= 2 && Math.random() < 0.22) {
+        const pairList = pickSlotLines(T3_PET_INTERACT.banter);
+        const pair = pairList[Math.floor(Math.random() * pairList.length)];
+        if (Array.isArray(pair) && pair.length >= 2) {
+          const idxA = sayIndex % peers.length;
+          const actorA = peers[idxA], actorB = peers[(idxA + 1) % peers.length];
+          showDirectLine(actorA, pair[0], now, "", 3200);
+          cancelBanter();
+          banterTimer = win.setTimeout(() => {
+            banterTimer = 0;
+            if (!settings.petTalk || !actorB.isConnected || rigHost?.hidden) return;
+            showDirectLine(actorB, pair[1], Date.now(), "cozy", 4200);
+          }, 2800);
+          startBanter = true;
+        }
+      }
+      if (!startBanter) {
+        const tKey = timeSlotKey(now);
+        const pool = t3PetLines(stats,settings,zh(),new Date(now))
+          .concat(side(T3_PET_CHAT.ambient))
+          .concat(side(T3_PET_INTERACT.time[tKey]))
+          .concat(personaPool);
+        text = t3PetPick(pool, spoke);
+      }
+    }
+    if (startBanter || !text) return;
+    cancelBanter();
+    showDirectLine(anchor || lastActor, text, now, mood);
   };
   const updateSpeech = (actor, working, force, why) => {
     const now = Date.now();
     const rate = speechRate();
     const anchor = typeof actor === "function" ? actor() : actor;
     if (!settings.petTalk || !anchor) {
-      bubble.hidden = true;
-      if (!settings.petTalk) { nextSpeech = sayUntil = 0; lastActor = null; wasBusy = false; justDone = false; lastLine = ""; spoke.length = 0; }
+      hideBubble(true);
+      if (!settings.petTalk) { nextSpeech = sayUntil = 0; lastActor = null; lastSpeakerKind = ""; wasBusy = false; justDone = false; lastLine = ""; spoke.length = 0; }
       else if (nextSpeech) nextSpeech = Math.min(nextSpeech, now + rate.firstMs);
       return;
     }
     if (!nextSpeech) nextSpeech = now + rate.firstMs;
     const wasWorking = wasBusy;
     wasBusy = working;
-    if (wasWorking && !working) justDone = true;
-    if (force) { say(actor,now,working,why || "poke"); justDone = false; }
+    if (wasWorking && !working) {
+      justDone = true;
+      try { rig?.notify?.("streamDone"); rig?.notify?.("aura-complete"); } catch {}
+    }
+    if (force) { cancelBanter(); say(actor,now,working,why || "poke"); justDone = false; }
     else if (justDone && now >= sayUntil) { say(actor,now,working,"done"); justDone = false; }
     else if (now >= nextSpeech || (!wasWorking && working && now >= sayUntil + 600)) say(actor,now,working,!wasWorking && working ? "busy" : "");
-    bubble.hidden = now >= sayUntil;
-    if (bubble.hidden) return;
-    const target = lastActor?.isConnected ? lastActor : anchor;
-    const r = target.getBoundingClientRect();
-    bubble.style.left = Math.round(Math.max(8,Math.min(win.innerWidth - bubble.offsetWidth - 8, r.left + r.width/2 - bubble.offsetWidth/2)))+"px";
-    bubble.style.top = Math.round(Math.max(8,r.top - bubble.offsetHeight - 8))+"px";
+    if (now >= sayUntil) { hideBubble(false); return; }
+    positionBubble();
+    startBubbleFollow();
   };
-  const poke = () => {
+  const pokePixel = (why = "poke") => {
     lastInput = Date.now(); jumpUntil = lastInput+550;
-    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true,"poke"); }
+    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true,why); }
     tick();
   };
-  pet.addEventListener("pointerdown",e => { drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId); });
+  const triggerActorSpeech = (actorEl, why) => {
+    if (!actorEl || !settings.petTalk) return;
+    lastInput = Date.now();
+    refresh();
+    updateSpeech(actorEl, false, true, why);
+  };
+  const handlePixelPokeClick = () => {
+    const now = Date.now();
+    const isDbl = lastPokeActorId === "__pixel" && now - lastPokeClickAt <= 320;
+    lastPokeClickAt = now; lastPokeActorId = "__pixel";
+    if (isDbl) { pokePixel("doubleClick"); return; }
+    const rec = pokeCombos.get("__pixel") || { count: 0, at: 0 };
+    rec.count = now - rec.at < 2400 ? rec.count + 1 : 1;
+    rec.at = now; pokeCombos.set("__pixel", rec);
+    pokePixel(rec.count >= 3 ? "pokeCombo" : "poke");
+  };
+  pet.addEventListener("pointerdown",e => {
+    if (e.altKey || e.shiftKey) { pokePixel("feedCoffee"); e.preventDefault(); return; }
+    drag = { x:e.clientX, moved:false, pos:settings.petPos }; pet.setPointerCapture?.(e.pointerId);
+  });
   pet.addEventListener("pointermove",e => {
+    if (e.buttons === 0 && !drag) {
+      const now = Date.now();
+      const rs = rubState.get("__pixel") || { x: e.clientX, dir: 0, flips: 0, at: now };
+      const dx = e.clientX - rs.x;
+      if (Math.abs(dx) > 4) {
+        const nd = dx > 0 ? 1 : -1;
+        if (rs.dir && nd !== rs.dir) rs.flips = now - rs.at < 750 ? rs.flips + 1 : 1;
+        rs.dir = nd; rs.x = e.clientX; rs.at = now; rubState.set("__pixel", rs);
+        if (rs.flips >= 3 && now - lastRubAt > 5000) { lastRubAt = now; rs.flips = 0; pokePixel("rub"); }
+      }
+      return;
+    }
     if (!drag || (!drag.moved && Math.abs(e.clientX-drag.x) < 5)) return;
     drag.moved = true;
     const form = doc.querySelector("[data-chat-composer-form]");
@@ -7967,11 +8818,16 @@ export function t3StartLanding(win = globalThis.window) {
     drag.pos = Math.min(1,Math.max(0,(e.clientX - r.left - w/2)/Math.max(1,r.width-w)));
     tick();
   });
-  const drop = () => { if (drag?.moved) { const pos = drag.pos; drag.done = true; save("petPos",pos); } };
+  pet.addEventListener("contextmenu", e => { e.preventDefault(); pokePixel("feedDonut"); });
+  const drop = () => { if (drag?.moved) { const pos = drag.pos; drag.done = true; save("petPos",pos); pokePixel("toss"); } };
   pet.addEventListener("pointerup",drop);
   pet.addEventListener("pointercancel",() => { drag = null; tick(); });
   // A click follows every pointer release; only an unmoved one is a poke.
-  pet.addEventListener("click",() => { const moved = drag?.moved; drag = null; if (!moved) poke(); else tick(); });
+  pet.addEventListener("click",e => {
+    const moved = drag?.moved; drag = null;
+    if (e.altKey || e.shiftKey) return;
+    if (!moved) handlePixelPokeClick(); else tick();
+  });
   const trim = el("style"); doc.head.appendChild(trim);
   let trimAt = 0;
   card.hidden = pet.hidden = bubble.hidden = true;
@@ -8062,16 +8918,89 @@ export function t3StartLanding(win = globalThis.window) {
   let rig = null, rigHost = null, rigSpec = "";
   const dropRig = () => { try { rig?.dispose?.(); rig?.destroy?.(); } catch {} rigHost?.remove(); rig = rigHost = null; rigSpec = ""; };
   const useRig = () => Boolean(rigModule?.mountDualMascotStage && settings.companions !== "pixel");
+  const bindRigInteractions = host => {
+    host.addEventListener("pointerdown", e => {
+      const mini = e.target.closest?.(".ag-v2-mini-crab-canvas");
+      const actor = e.target.closest?.(".ag-v2-mascot-actor");
+      const ent = mini || actor;
+      if (!ent) return;
+      const id = mini ? ("mini:" + (mini.dataset?.miniCrab || "")) : (actor.getAttribute("data-mascot-id") || "");
+      const before = rig?.getLayoutSnapshot?.()?.actors?.find?.(a => a.id === id);
+      actorDragState.set(id, { x: e.clientX, y: e.clientY, moved: false, stackedBefore: before?.stackedOn || null, el: ent, isMini: Boolean(mini) });
+      if (actor && (e.altKey || e.shiftKey)) {
+        try { rig?.feed?.(id, "coffee"); } catch {}
+        triggerActorSpeech(actor, "feedCoffee");
+      }
+    }, true);
+    host.addEventListener("pointermove", e => {
+      const mini = e.target.closest?.(".ag-v2-mini-crab-canvas");
+      const actor = e.target.closest?.(".ag-v2-mascot-actor");
+      if (e.buttons === 0 && actor && !mini) {
+        const id = actor.getAttribute("data-mascot-id") || "";
+        const now = Date.now();
+        const rs = rubState.get(id) || { x: e.clientX, dir: 0, flips: 0, at: now };
+        const dx = e.clientX - rs.x;
+        if (Math.abs(dx) > 4) {
+          const nd = dx > 0 ? 1 : -1;
+          if (rs.dir && nd !== rs.dir) rs.flips = now - rs.at < 750 ? rs.flips + 1 : 1;
+          rs.dir = nd; rs.x = e.clientX; rs.at = now; rubState.set(id, rs);
+          if (rs.flips >= 3 && now - lastRubAt > 5000) { lastRubAt = now; rs.flips = 0; triggerActorSpeech(actor, "rub"); }
+        }
+        return;
+      }
+      for (const st of actorDragState.values()) {
+        if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 6) st.moved = true;
+      }
+    }, true);
+    host.addEventListener("pointerup", e => {
+      for (const [id, st] of actorDragState.entries()) {
+        actorDragState.delete(id);
+        const dist = Math.hypot(e.clientX - st.x, e.clientY - st.y);
+        if (st.moved && !st.isMini) {
+          if (dragCheckTimer) win.clearTimeout?.(dragCheckTimer);
+          dragCheckTimer = win.setTimeout(() => {
+            dragCheckTimer = 0;
+            const after = rig?.getLayoutSnapshot?.()?.actors?.find?.(a => a.id === id);
+            if (after?.stackedOn && after.stackedOn !== st.stackedBefore) triggerActorSpeech(st.el, "stack");
+            else if (dist > 35) triggerActorSpeech(st.el, "toss");
+          }, 200);
+        }
+      }
+    }, true);
+    host.addEventListener("contextmenu", e => {
+      const actor = e.target.closest?.(".ag-v2-mascot-actor");
+      if (actor && settings.petTalk) triggerActorSpeech(actor, "feedDonut");
+    }, true);
+    host.addEventListener("click", e => {
+      const mini = e.target.closest?.(".ag-v2-mini-crab-canvas");
+      if (mini) {
+        if (settings.petTalk) triggerActorSpeech(mini, "mini");
+        return;
+      }
+      const actor = e.target.closest?.(".ag-v2-mascot-actor");
+      if (!actor || !settings.petTalk || e.altKey || e.shiftKey) return;
+      const id = actor.getAttribute("data-mascot-id") || "";
+      const now = Date.now();
+      const isDbl = lastPokeActorId === id && now - lastPokeClickAt <= 320;
+      lastPokeClickAt = now; lastPokeActorId = id;
+      if (isDbl) {
+        try { rig?.poke?.(id); } catch {}
+        triggerActorSpeech(actor, "doubleClick");
+        return;
+      }
+      const rec = pokeCombos.get(id) || { count: 0, at: 0 };
+      rec.count = now - rec.at < 2400 ? rec.count + 1 : 1;
+      rec.at = now; pokeCombos.set(id, rec);
+      triggerActorSpeech(actor, rec.count >= 3 ? "pokeCombo" : "poke");
+    }, true);
+  };
   const showRig = (stack,shell,working) => {
     const winter = Boolean(doc.documentElement.dataset.themeId?.includes("xmas") || /xmas|winter|snow/i.test(doc.documentElement.className) || trim.textContent.length > 0 || [11,0,1].includes(new Date().getMonth()));
     const state = { mascot:settings.companions, streaming:working, winter, camp:"claude",
       reducedMotion:!settings.petMotion || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) };
     if (!rigHost) {
       rigHost = el("div","t3e-rig");
-      rigHost.addEventListener("click", e => {
-        const actor = e.target.closest?.(".ag-v2-mascot-actor");
-        if (actor && settings.petTalk) updateSpeech(actor,false,true,"poke");
-      },true);
+      bindRigInteractions(rigHost);
       doc.body.append(rigHost);
     }
     Object.assign(rigHost.style,{ left:Math.round(shell.left)+"px", width:Math.round(shell.width)+"px", top:Math.round(stack.top-84+2)+"px" });
@@ -8130,14 +9059,16 @@ export function t3StartLanding(win = globalThis.window) {
             try { appBtn.click(); } finally { selfClickingApp = false; }
           }
           const reveal = () => {
+            if (!pendingPrismReset) return;
             const region = doc.querySelector('[data-workspace-area="settings"]') || doc.querySelector('[aria-label="Settings content"]');
-            const scroller = region?.querySelector('[style*="overflow"], .overflow-y-auto, [class*="overflow-y-auto"]');
+            const scroller = findScroller(doc.querySelector(".t3e-prefs") || region);
             if (scroller) scroller.scrollTop = 0;
+            pendingPrismReset = false;
             drawPrefs();
           };
+          pendingPrismReset = true;
           if (!needNav) reveal();
-          win.setTimeout(reveal, 50);
-          win.setTimeout(reveal, 200);
+          else win.setTimeout(reveal, 120);
         });
         li.append(btn);
         if (srcLi?.nextSibling) ul.insertBefore(li, srcLi.nextSibling);
@@ -8165,21 +9096,41 @@ export function t3StartLanding(win = globalThis.window) {
     nav.toggleAttribute("data-t3e-prism-sidebar-active", prismTabActive);
   };
   const findScroller = start => {
-    let cur = start;
+    let cur = start, firstAuto = null;
     while (cur && cur !== doc.body) {
       const oy = win.getComputedStyle?.(cur)?.overflowY || "";
-      if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 4) return cur;
+      if (oy === "auto" || oy === "scroll") {
+        if (cur.scrollHeight > cur.clientHeight + 4) return cur;
+        if (!firstAuto) firstAuto = cur;
+      }
       cur = cur.parentElement;
     }
-    return start?.closest?.(".overflow-y-auto, .topbar-scroll-fade") || null;
+    return firstAuto || start?.closest?.(".overflow-y-auto, .topbar-scroll-fade") || null;
+  };
+  const onUserSpyInput = () => { scrollLockUntil = 0; pendingPrismReset = false; };
+  const detachSpy = () => {
+    if (!spyScroller) return;
+    spyScroller.removeEventListener("scroll", onSpyScroll);
+    spyScroller.removeEventListener("wheel", onUserSpyInput);
+    spyScroller.removeEventListener("touchstart", onUserSpyInput);
+    spyScroller.removeEventListener("pointerdown", onUserSpyInput);
+    spyScroller = null;
   };
   const setActiveCatPill = cid => {
     settingsCat = cid;
     if (!toolbarEl) return;
+    const catsEl = toolbarEl.querySelector(".t3e-prefs-cats");
     for (const x of toolbarEl.querySelectorAll(".t3e-prefs-cats button")) {
       const on = x.dataset.cat === cid;
-      x.setAttribute("aria-pressed", String(on));
-      if (on) x.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+      if (x.getAttribute("aria-pressed") !== String(on)) x.setAttribute("aria-pressed", String(on));
+      // Adjust only the horizontal pill strip so the sticky toolbar never hijacks vertical scrollTop.
+      if (on && catsEl && catsEl.scrollWidth > catsEl.clientWidth) {
+        const pad = 8, left = x.offsetLeft, right = left + x.offsetWidth;
+        if (left < catsEl.scrollLeft + pad) catsEl.scrollLeft = Math.max(0, left - pad);
+        else if (right > catsEl.scrollLeft + catsEl.clientWidth - pad) {
+          catsEl.scrollLeft = Math.min(catsEl.scrollWidth - catsEl.clientWidth, right - catsEl.clientWidth + pad);
+        }
+      }
     }
   };
   const updateScrollSpy = () => {
@@ -8203,12 +9154,18 @@ export function t3StartLanding(win = globalThis.window) {
   const bindSpy = host => {
     const next = findScroller(host);
     if (next === spyScroller) return;
-    spyScroller?.removeEventListener("scroll", onSpyScroll);
+    detachSpy();
     spyScroller = next;
-    spyScroller?.addEventListener("scroll", onSpyScroll, { passive: true });
+    if (!spyScroller) return;
+    spyScroller.addEventListener("scroll", onSpyScroll, { passive: true });
+    spyScroller.addEventListener("wheel", onUserSpyInput, { passive: true });
+    spyScroller.addEventListener("touchstart", onUserSpyInput, { passive: true });
+    spyScroller.addEventListener("pointerdown", onUserSpyInput, { passive: true });
   };
   const scrollToCat = cid => {
     scrollLockUntil = Date.now() + 750;
+    const stillMotion = Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const behavior = stillMotion ? "auto" : "smooth";
     setActiveCatPill(cid);
     const sc = findScroller(toolbarHost);
     if (cid === "all") {
@@ -8216,28 +9173,39 @@ export function t3StartLanding(win = globalThis.window) {
         settingsFilter = "";
         const inp = toolbarEl?.querySelector("input[type=search]");
         if (inp) inp.value = "";
+        lastFilterSig = "";
         applySettingsFilter();
       }
-      sc?.scrollTo?.({ top: 0, behavior: "smooth" });
+      sc?.scrollTo?.({ top: 0, behavior });
       return;
     }
+    lastFilterSig = "";
     applySettingsFilter();
     const target = [...doc.querySelectorAll(`.t3e-cat-block[data-cat="${cid}"]`)].find(n => !n.hidden && !n.closest(".t3e-dock"));
     if (target && sc) {
       const tbH = toolbarEl?.getBoundingClientRect().height || 80;
       const delta = target.getBoundingClientRect().top - sc.getBoundingClientRect().top - tbH - 16;
-      sc.scrollTo({ top: Math.max(0, sc.scrollTop + delta), behavior: "smooth" });
-    } else if (target) {
-      target.scrollIntoView?.({ block: "start", behavior: "smooth" });
+      sc.scrollTo({ top: Math.max(0, sc.scrollTop + delta), behavior });
+    } else if (target && !sc) {
+      target.scrollIntoView?.({ block: "start", behavior });
     }
   };
-  const applySettingsFilter = () => {
+  const applySettingsFilter = (ev) => {
     const q = settingsFilter.trim().toLowerCase();
-    for (const sec of doc.querySelectorAll(".t3e-prefs")) {
-      if (sec.closest(".t3e-dock")) continue;
+    const secs = [...doc.querySelectorAll(".t3e-prefs")].filter(sec => !sec.closest(".t3e-dock"));
+    let sig = q + "|" + secs.length + "|";
+    for (const sec of secs) {
+      sig += (sec.dataset.lang || "") + ":";
+      for (const r of sec.querySelectorAll(".t3e-prefs-row")) sig += r.dataset.condHidden === "1" ? "0" : "1";
+      sig += ";";
+    }
+    if (!ev && sig === lastFilterSig) return;
+    lastFilterSig = sig;
+    for (const sec of secs) {
       for (const r of sec.querySelectorAll(".t3e-prefs-row")) {
         const txt = (r.textContent || "").toLowerCase();
-        r.hidden = Boolean(q && !txt.includes(q));
+        const hideRow = Boolean(q && !txt.includes(q));
+        if (r.hidden !== hideRow) r.hidden = hideRow;
       }
       const storeEl = sec.querySelector(".t3e-store");
       if (storeEl) {
@@ -8245,19 +9213,19 @@ export function t3StartLanding(win = globalThis.window) {
         const storeHint = prev1?.tagName === "P" ? prev1 : null;
         const storeTitle = storeHint ? storeHint.previousElementSibling : prev1;
         const showStore = !q || (storeEl.textContent || "").toLowerCase().includes(q) || "theme store 主题商店 主題商店 テーマストア 테마 스토어".includes(q);
-        storeEl.hidden = !showStore;
-        if (storeTitle?.tagName === "H2" || storeTitle?.tagName === "H3") storeTitle.hidden = !showStore;
-        if (storeHint) storeHint.hidden = !showStore;
+        if (storeEl.hidden !== !showStore) storeEl.hidden = !showStore;
+        if ((storeTitle?.tagName === "H2" || storeTitle?.tagName === "H3") && storeTitle.hidden !== !showStore) storeTitle.hidden = !showStore;
+        if (storeHint && storeHint.hidden !== !showStore) storeHint.hidden = !showStore;
         const storeWrap = storeEl.closest(".t3e-cat-block");
-        if (storeWrap) storeWrap.hidden = !showStore;
+        if (storeWrap && storeWrap.hidden !== !showStore) storeWrap.hidden = !showStore;
       }
       for (const boxEl of sec.querySelectorAll(".t3e-prefs-box")) {
         const anyVis = [...boxEl.querySelectorAll(".t3e-prefs-row")].some(r => !r.hidden && r.dataset.condHidden !== "1");
-        boxEl.hidden = !anyVis;
+        if (boxEl.hidden !== !anyVis) boxEl.hidden = !anyVis;
         const blk = boxEl.closest(".t3e-cat-block");
-        if (blk && !blk.querySelector(".t3e-store")) blk.hidden = !anyVis;
+        if (blk && !blk.querySelector(".t3e-store") && blk.hidden !== !anyVis) blk.hidden = !anyVis;
         const prevH2 = boxEl.previousElementSibling;
-        if (prevH2?.tagName === "H2" && sec.classList.contains("t3e-prefs-extra")) prevH2.hidden = !anyVis;
+        if (prevH2?.tagName === "H2" && sec.classList.contains("t3e-prefs-extra") && prevH2.hidden !== !anyVis) prevH2.hidden = !anyVis;
       }
     }
   };
@@ -8290,8 +9258,8 @@ export function t3StartLanding(win = globalThis.window) {
     search.setAttribute("aria-label", search.placeholder);
     const clr = el("button","t3e-search-clr","×"); clr.type = "button"; clr.hidden = !settingsFilter;
     clr.setAttribute("aria-label", t("Clear search","清空搜索"));
-    clr.addEventListener("click", () => { settingsFilter = ""; search.value = ""; clr.hidden = true; applySettingsFilter(); search.focus(); });
-    search.addEventListener("input", () => { settingsFilter = search.value; clr.hidden = !search.value; applySettingsFilter(); });
+    clr.addEventListener("click", () => { settingsFilter = ""; search.value = ""; clr.hidden = true; lastFilterSig = ""; applySettingsFilter(); search.focus({ preventScroll: true }); });
+    search.addEventListener("input", () => { settingsFilter = search.value; clr.hidden = !search.value; lastFilterSig = ""; applySettingsFilter(); });
     searchWrap.append(ico, search, clr);
     nextTb.append(cats, searchWrap);
     if (tb && tb.parentElement === host) tb.replaceWith(nextTb);
@@ -8302,7 +9270,7 @@ export function t3StartLanding(win = globalThis.window) {
       else host.append(nextTb);
     }
     toolbarEl = nextTb; toolbarHost = host;
-    if (prevSearchFocus) search.focus();
+    if (prevSearchFocus) search.focus({ preventScroll: true });
     return nextTb;
   };
   const syncPrefsValues = box => {
@@ -8327,7 +9295,8 @@ export function t3StartLanding(win = globalThis.window) {
       }
       for (const [value] of choices) {
         const btn = box.querySelector(`button[data-pref="${key}:${value}"]`);
-        if (btn) btn.setAttribute("aria-pressed", String(settings[key] === value));
+        const nextPressed = String(settings[key] === value);
+        if (btn && btn.getAttribute("aria-pressed") !== nextPressed) btn.setAttribute("aria-pressed", nextPressed);
       }
       if (key === "petColor") {
         const pk = box.querySelector('input[data-pref="petHex"]');
@@ -8337,8 +9306,12 @@ export function t3StartLanding(win = globalThis.window) {
     const rateRow = box.querySelector('button[data-pref^="petTalkRate:"]')?.closest(".t3e-prefs-row");
     if (rateRow) {
       const off = !settings.petTalk;
-      rateRow.toggleAttribute("data-disabled", off);
-      for (const b of rateRow.querySelectorAll("button")) { b.disabled = off; b.setAttribute("aria-disabled", String(off)); }
+      if (off !== rateRow.hasAttribute("data-disabled")) rateRow.toggleAttribute("data-disabled", off);
+      for (const b of rateRow.querySelectorAll("button")) {
+        if (b.disabled !== off) b.disabled = off;
+        const nextAria = String(off);
+        if (b.getAttribute("aria-disabled") !== nextAria) b.setAttribute("aria-disabled", nextAria);
+      }
     }
   };
   const drawPrefs = () => {
@@ -8349,8 +9322,8 @@ export function t3StartLanding(win = globalThis.window) {
       box?.remove();
       doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove();
       toolbarEl = toolbarHost = null;
-      spyScroller?.removeEventListener("scroll", onSpyScroll);
-      spyScroller = null;
+      lastFilterSig = "";
+      detachSpy();
       doc.querySelectorAll("[data-t3e-prism-only]").forEach(n => n.removeAttribute("data-t3e-prism-only"));
       return;
     }
@@ -8431,9 +9404,11 @@ export function t3StartLanding(win = globalThis.window) {
       host.insertBefore(toolbarEl, nextBox);
     }
     syncPrefsValues(nextBox);
+    lastFilterSig = "";
     applySettingsFilter();
+    try { win.dispatchEvent(new win.Event("t3e-prism-prefs-mounted")); } catch {}
     if (spyScroller) spyScroller.scrollTop = prevScroll;
-    if (focused) nextBox.querySelector('[data-pref="'+focused+'"]')?.focus();
+    if (focused) nextBox.querySelector('[data-pref="'+focused+'"]')?.focus({ preventScroll: true });
   };
 
   const visible = n => { const r = n?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
@@ -8483,6 +9458,19 @@ export function t3StartLanding(win = globalThis.window) {
       }
       if (!showCard) heroWrap?.removeAttribute("data-t3e-has-card");
       card.hidden = !showCard;
+      // Detect model switch softly to trigger companion reaction.
+      const modelLbl = (doc.querySelector("[data-chat-provider-model-picker-label]")?.innerText || "").trim().slice(0, 80);
+      if (modelLbl && lastModelLabel && modelLbl !== lastModelLabel) {
+        const nowM = Date.now();
+        try { rig?.notify?.("model-shift"); } catch {}
+        if (settings.petTalk && nowM - lastModelChimeAt > 25000 && nowM >= sayUntil + 400) {
+          lastModelChimeAt = nowM;
+          const pool = rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
+          const pick = pool.length ? pool[sayIndex % pool.length] : (pet.hidden ? null : pet);
+          if (pick) updateSpeech(pick, false, true, "modelShift");
+        }
+      }
+      if (modelLbl) lastModelLabel = modelLbl;
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
       if (showPet && useRig()) {
@@ -8523,8 +9511,71 @@ export function t3StartLanding(win = globalThis.window) {
   };
 
   const touch = () => { lastInput = Date.now(); };
+  const pickActivePetEl = () => {
+    if (rigHost && !rigHost.hidden) {
+      const list = [...rigHost.querySelectorAll(".ag-v2-mascot-actor")];
+      if (list.length) return list[sayIndex % list.length];
+    }
+    return pet.hidden ? null : pet;
+  };
+  let lastTypeFwdAt = 0;
+  const onComposerInput = e => {
+    const ed = e.target?.closest?.('[data-chat-composer-form] [contenteditable="true"], [data-chat-composer-form] textarea');
+    if (!ed) return;
+    const now = Date.now();
+    if (now - lastTypeFwdAt < 180) return;
+    lastTypeFwdAt = now;
+    const txt = String(ed.innerText ?? ed.value ?? "").trim();
+    try { rig?.onUserType?.(txt); } catch {}
+    if (!settings.petTalk || !txt || now < sayUntil - 400) return;
+    const actor = pickActivePetEl();
+    if (!actor) return;
+    if (/^\/[a-z]/i.test(txt) && txt.length <= 24 && now - lastSlashChimeAt > 12000) {
+      lastSlashChimeAt = now;
+      try { rig?.notify?.("slash-cmd"); } catch {}
+      updateSpeech(actor, false, true, "slashCmd");
+    } else if (/[?？]$/.test(txt) && txt.length >= 6 && now - lastTypeChimeAt > 18000) {
+      lastTypeChimeAt = now;
+      updateSpeech(actor, false, true, "typingQ");
+    } else if (/[!！]$/.test(txt) && txt.length >= 6 && now - lastTypeChimeAt > 18000) {
+      lastTypeChimeAt = now;
+      updateSpeech(actor, false, true, "typingBang");
+    }
+  };
+  const notifySend = () => {
+    const now = Date.now();
+    if (now - lastSendChimeAt < 1200) return;
+    lastSendChimeAt = now;
+    try { rig?.notify?.("send"); } catch {}
+    if (settings.petTalk && now >= sayUntil - 200 && Math.random() < 0.4) {
+      const actor = pickActivePetEl();
+      if (actor) updateSpeech(actor, true, true, "send");
+    }
+  };
+  const onComposerKey = e => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    if (e.target?.closest?.('[data-chat-composer-form] [contenteditable="true"], [data-chat-composer-form] textarea')) notifySend();
+  };
+  const onComposerSendClick = e => {
+    const btn = e.target?.closest?.('[data-chat-composer-form] button[type="submit"], [data-chat-composer-form] button[aria-label*="Send" i], [data-chat-composer-form] button[aria-label*="发送"]');
+    if (btn && !btn.disabled) notifySend();
+  };
+  const onChatCopy = e => {
+    if (!e.target?.closest?.("[data-message-role]")) return;
+    const now = Date.now();
+    try { rig?.notify?.("code-copied"); } catch {}
+    if (settings.petTalk && now - lastCopyChimeAt > 20000 && now >= sayUntil - 200 && Math.random() < 0.5) {
+      lastCopyChimeAt = now;
+      const actor = pickActivePetEl();
+      if (actor) updateSpeech(actor, false, true, "copied");
+    }
+  };
   doc.addEventListener("keydown",touch,{capture:true,passive:true});
   doc.addEventListener("pointerdown",touch,{capture:true,passive:true});
+  doc.addEventListener("input",onComposerInput,{capture:true,passive:true});
+  doc.addEventListener("keydown",onComposerKey,{capture:true,passive:true});
+  doc.addEventListener("click",onComposerSendClick,{capture:true,passive:true});
+  doc.addEventListener("copy",onChatCopy,{capture:true,passive:true});
   const refreshTrim = () => {
     trimAt = Date.now();
     const css = t3ThemeTrim(win,doc);
@@ -8554,7 +9605,7 @@ export function t3StartLanding(win = globalThis.window) {
   win.addEventListener("t3e-prism-prefs-filter",applySettingsFilter);
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); trimMo?.disconnect(); spyScroller?.removeEventListener("scroll", onSpyScroll); win.removeEventListener("t3e-prism-open-ai", onOpenAiCfg); win.removeEventListener("hashchange",tick); win.removeEventListener("storage",onLandingStorage); win.removeEventListener("t3e-prism-landing-sync",onLandingSync); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); cancelBanter(); stopBubbleFollow(); if (bubbleCloseTimer) win.clearTimeout?.(bubbleCloseTimer); if (popFlipTimer) win.clearTimeout?.(popFlipTimer); if (dragCheckTimer) win.clearTimeout?.(dragCheckTimer); if (spyRaf) win.cancelAnimationFrame?.(spyRaf); trimMo?.disconnect(); detachSpy(); doc.removeEventListener("keydown",touch,true); doc.removeEventListener("pointerdown",touch,true); doc.removeEventListener("input",onComposerInput,true); doc.removeEventListener("keydown",onComposerKey,true); doc.removeEventListener("click",onComposerSendClick,true); doc.removeEventListener("copy",onChatCopy,true); win.removeEventListener("t3e-prism-open-ai", onOpenAiCfg); win.removeEventListener("resize",tick); win.removeEventListener("hashchange",tick); win.removeEventListener("storage",onLandingStorage); win.removeEventListener("t3e-prism-landing-sync",onLandingSync); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&
@@ -8727,13 +9778,14 @@ export function t3ExtraCss(s) {
   if (s.ligatures) css.push(`pre,code{font-variant-ligatures:contextual common-ligatures!important}`);
   if (s.sidebarCompact) css.push(`[data-sidebar="content"] [data-thread-item] [data-testid="sidebar-row-card"],[data-sidebar="content"] [data-testid="sidebar-row-slim"]{padding-top:1px!important;padding-bottom:1px!important;min-height:0!important}`);
   if (s.rim) css.push(`[data-slot="composer-shell"],[data-chat-composer-main-surface][data-ag-cs-prism-box],.t3e-card[data-ag-cs-prism-box]{position:relative}`);
-  if (s.scrollSmooth) css.push(`.messages-timeline-scroll{scroll-behavior:smooth}`);
+  // Never apply scroll-behavior:smooth to .messages-timeline-scroll: LegendList relies on synchronous scrollBy/scrollTop reads.
+  if (s.scrollSmooth) css.push(`.t3e-dock-body,.t3e-lfv-body{scroll-behavior:smooth}`);
   // With contained long code the header already sits above the scrolling box.
   if (s.codeHeader) css.push(`.chat-markdown-codeblock{overflow:clip!important}.chat-markdown-codeblock-header{position:sticky;top:0;z-index:2;background:var(--card,var(--background))}`);
   if (s.stickyCode) css.push(`[data-message-role="assistant"] pre{max-height:60vh;overflow:auto}`);
   if (s.quietDiff) css.push(`[data-diff-line-type="addition"],[data-line-type="addition"]{background:color-mix(in srgb,#2f9e68 9%,transparent)!important;box-shadow:inset 2px 0 0 #2f9e68}[data-diff-line-type="deletion"],[data-line-type="deletion"]{background:color-mix(in srgb,#c2525a 9%,transparent)!important;box-shadow:inset 2px 0 0 #c2525a}[data-diff-file-key],[data-diff],[data-diff-type]{border-left:2px solid color-mix(in srgb,var(--primary) 45%,transparent)!important}`);
   if (s.codexFlow) css.push(`[data-timeline-row-kind="work"] .border,[data-timeline-row-kind="working"] .border{border-color:color-mix(in srgb,var(--border) 35%,transparent)!important;background:transparent!important}[data-timeline-row-kind="work"]{padding-top:2px!important;padding-bottom:2px!important}`);
-  if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .4s cubic-bezier(.2,.7,.2,1)}@keyframes t3e-fade{from{opacity:.16;translate:0 5px}to{opacity:1;translate:0 0}}`);
+  if (s.streamFade && s.motion === "full") css.push(`[data-message-role="assistant"] :is(p,li,pre,table){animation:t3e-fade .32s cubic-bezier(.2,.7,.2,1)}@keyframes t3e-fade{from{opacity:.2}to{opacity:1}}`);
   if (s.motion === "calm") css.push(`*,*::before,*::after{animation-duration:.6s!important;transition-duration:.08s!important}`);
   if (s.motion === "off") css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
   const uiF = t3CleanFont(s.uiFontCustom) || T3_CHAT_FONTS[s.uiFont] || "";
@@ -8819,7 +9871,108 @@ export const t3QuoteText = selection => {
   return text ? text.split("\n").map(line => "> " + line).join("\n") + "\n" : "";
 };
 
+// Stabilize LegendList's virtualized timeline scroll during active streaming without blocking user scrolling.
+export function t3BindTimelineScrollGuard(win, doc, opts = {}) {
+  const isWorking = typeof opts.isWorking === "function" ? opts.isWorking : () => false;
+  const isFindOpen = typeof opts.isFindOpen === "function"
+    ? opts.isFindOpen
+    : () => Boolean(doc?.querySelector?.("[data-thread-find-highlights]"));
+  const getNow = typeof opts.now === "function" ? opts.now : () => Date.now();
+  let lastUserActionAt = 0, lastUserUpAt = 0, allowJumpUntil = 0, allowSmoothUntil = 0;
+  const records = new Map();
+  const onWheel = e => {
+    const t = getNow();
+    lastUserActionAt = t;
+    if ((e?.deltaY ?? 0) < 0) lastUserUpAt = t;
+  };
+  const onPtr = () => { lastUserActionAt = getNow(); };
+  const onKey = e => {
+    const key = String(e?.key || "");
+    if (!["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(key)) return;
+    const isPage = key === "PageUp" || key === "PageDown" || key === "Home" || key === "End";
+    if (!isPage && e?.target?.closest?.("input,textarea,select,[contenteditable='true']")) return;
+    const t = getNow();
+    lastUserActionAt = t;
+    if (key === "PageUp" || key === "Home" || key === "ArrowUp") lastUserUpAt = t;
+  };
+  doc?.addEventListener?.("wheel", onWheel, { capture: true, passive: true });
+  doc?.addEventListener?.("touchstart", onPtr, { capture: true, passive: true });
+  doc?.addEventListener?.("pointerdown", onPtr, { capture: true, passive: true });
+  doc?.addEventListener?.("keydown", onKey, { capture: true, passive: true });
+  const isSettling = el => Boolean(el?.closest?.("[data-chat-column]")?.hasAttribute?.("data-t3e-chat-settling"));
+  const attach = el => {
+    if (!el || records.has(el)) return;
+    const origScrollTo = el.scrollTo;
+    const origScrollBy = el.scrollBy;
+    const hasOwnTo = Object.prototype.hasOwnProperty.call(el, "scrollTo");
+    const hasOwnBy = Object.prototype.hasOwnProperty.call(el, "scrollBy");
+    const wrappedTo = typeof origScrollTo === "function" ? function (...args) {
+      if (isSettling(this)) return origScrollTo.apply(this, args);
+      const t = getNow();
+      const arg0 = args[0];
+      const isObj = Boolean(arg0 && typeof arg0 === "object");
+      const targetTop = isObj ? Number(arg0.top) : (args.length >= 2 ? Number(args[1]) : NaN);
+      const working = Boolean(isWorking());
+      const allowJump = t <= allowJumpUntil || Boolean(isFindOpen());
+      const userRecent = (t - lastUserActionAt) <= 450 || (t - lastUserUpAt) <= 650;
+      let nextArgs = args;
+      if (working && !allowJump && !userRecent && Number.isFinite(targetTop)) {
+        const cur = Number(this.scrollTop) || 0;
+        const maxTop = Math.max(0, (Number(this.scrollHeight) || 0) - (Number(this.clientHeight) || 0));
+        if (maxTop > 60 && (maxTop - cur) <= 180 && targetTop < cur - 24 && targetTop < maxTop - 24) {
+          nextArgs = [isObj ? { ...arg0, top: maxTop, behavior: "instant" } : { left: Number(arg0) || 0, top: maxTop, behavior: "instant" }];
+        }
+      }
+      if (working && t > allowSmoothUntil && nextArgs[0] && typeof nextArgs[0] === "object" && nextArgs[0].behavior === "smooth") {
+        nextArgs = [{ ...nextArgs[0], behavior: "instant" }];
+      }
+      return origScrollTo.apply(this, nextArgs);
+    } : null;
+    const wrappedBy = typeof origScrollBy === "function" ? function (...args) {
+      if (isSettling(this)) return origScrollBy.apply(this, args);
+      const t = getNow();
+      if (Boolean(isWorking()) && t > allowSmoothUntil && args[0] && typeof args[0] === "object" && args[0].behavior === "smooth") {
+        args = [{ ...args[0], behavior: "instant" }];
+      }
+      return origScrollBy.apply(this, args);
+    } : null;
+    if (wrappedTo) el.scrollTo = wrappedTo;
+    if (wrappedBy) el.scrollBy = wrappedBy;
+    records.set(el, { origScrollTo, origScrollBy, hasOwnTo, hasOwnBy, wrappedTo, wrappedBy });
+  };
+  const sync = () => {
+    for (const [el, rec] of records.entries()) {
+      if (el?.isConnected === false) {
+        if (rec.wrappedTo && el.scrollTo === rec.wrappedTo) { if (rec.hasOwnTo) el.scrollTo = rec.origScrollTo; else delete el.scrollTo; }
+        if (rec.wrappedBy && el.scrollBy === rec.wrappedBy) { if (rec.hasOwnBy) el.scrollBy = rec.origScrollBy; else delete el.scrollBy; }
+        records.delete(el);
+      }
+    }
+    const list = doc?.querySelectorAll?.(".messages-timeline-scroll") || [];
+    for (const el of list) attach(el);
+  };
+  const allowIntentionalJump = (ms = 900) => {
+    const until = getNow() + Math.max(0, ms);
+    allowJumpUntil = Math.max(allowJumpUntil, until);
+    allowSmoothUntil = Math.max(allowSmoothUntil, until);
+  };
+  const destroy = () => {
+    doc?.removeEventListener?.("wheel", onWheel, true);
+    doc?.removeEventListener?.("touchstart", onPtr, true);
+    doc?.removeEventListener?.("pointerdown", onPtr, true);
+    doc?.removeEventListener?.("keydown", onKey, true);
+    for (const [el, rec] of records.entries()) {
+      if (rec.wrappedTo && el.scrollTo === rec.wrappedTo) { if (rec.hasOwnTo) el.scrollTo = rec.origScrollTo; else delete el.scrollTo; }
+      if (rec.wrappedBy && el.scrollBy === rec.wrappedBy) { if (rec.hasOwnBy) el.scrollBy = rec.origScrollBy; else delete el.scrollBy; }
+    }
+    records.clear();
+  };
+  sync();
+  return { sync, attach, allowIntentionalJump, destroy };
+}
+
 const T3_EXTRA_STYLE = `
+.messages-timeline-scroll{scroll-behavior:auto!important}
 :root,:root.dark{
  --ag-prism-bg-canvas:var(--app-theme-canvas,var(--background));
  --ag-prism-bg-surface:var(--app-theme-surface,var(--card,var(--background)));
@@ -9768,11 +10921,30 @@ export function t3StartExtras(win = globalThis.window) {
     quote.style.left = Math.round(Math.max(8,Math.min(win.innerWidth-80,r.left + r.width/2 - 28)))+"px";
     quote.style.top = Math.round(Math.max(8,r.top - 34))+"px";
   };
+  let lastStreamRow = null;
+  const isStreamingRow = (node, working) => {
+    if (!working || !node) return false;
+    if (node.closest?.('[data-timeline-row-kind="working"]')) return true;
+    return Boolean(lastStreamRow && lastStreamRow.contains?.(node));
+  };
+  let liveWorking = false;
+  const tlGuard = t3BindTimelineScrollGuard(win, doc, { isWorking: () => liveWorking });
+  const scrollTimelineToNode = (node, behavior = "smooth") => {
+    if (!node) return;
+    const sc = doc.querySelector(".messages-timeline-scroll");
+    tlGuard?.allowIntentionalJump?.(950);
+    if (sc && typeof node.getBoundingClientRect === "function" && typeof sc.getBoundingClientRect === "function") {
+      const top = Math.max(0, sc.scrollTop + node.getBoundingClientRect().top - sc.getBoundingClientRect().top - 12);
+      sc.scrollTo?.({ top, behavior });
+    } else {
+      node.scrollIntoView?.({ block: "start", behavior });
+    }
+  };
   quote.addEventListener("pointerdown",e => e.preventDefault());
   quote.addEventListener("click",() => {
     const editor = doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
     if (!editor || !quoted) return;
-    focusGuard?.allowReturnFocus?.(editor); editor.focus();
+    focusGuard?.allowReturnFocus?.(editor); editor.focus({ preventScroll: true });
     const sel = win.getSelection(); sel.selectAllChildren(editor); sel.collapseToEnd();
     // A paste event lets the editor keep its own document model in step.
     const data = new win.DataTransfer(); data.setData("text/plain",quoted);
@@ -9842,7 +11014,7 @@ export function t3StartExtras(win = globalThis.window) {
         closePop();
         if (editor.innerText.trim() !== draft) return showPop(title,reply);
         lastDraftUndo = draft;
-        focusGuard?.allowReturnFocus?.(editor); editor.focus();
+        focusGuard?.allowReturnFocus?.(editor); editor.focus({ preventScroll: true });
         win.getSelection().selectAllChildren(editor);
         win.setTimeout(() => {
           const data = new win.DataTransfer(); data.setData("text/plain",reply);
@@ -9851,7 +11023,7 @@ export function t3StartExtras(win = globalThis.window) {
       }),
       ...(lastDraftUndo ? [button(t("Undo last","撤销上次"),false,() => {
         closePop();
-        focusGuard?.allowReturnFocus?.(editor); editor.focus();
+        focusGuard?.allowReturnFocus?.(editor); editor.focus({ preventScroll: true });
         win.getSelection().selectAllChildren(editor);
         const u = lastDraftUndo;
         win.setTimeout(() => {
@@ -9879,10 +11051,11 @@ export function t3StartExtras(win = globalThis.window) {
   };
 
   // Fold buttons for long code; the code itself is never removed.
-  const foldCode = () => {
+  const foldCode = (working = false) => {
     for (const block of doc.querySelectorAll(".chat-markdown-codeblock")) {
       let b = block.querySelector(":scope > .t3e-fold");
       if (!s.foldCode || (block.querySelector("pre")?.textContent.split("\n").length ?? 0) < 48) { b?.remove(); block.removeAttribute("data-t3e-folded"); continue; }
+      if (!b && isStreamingRow(block, working)) continue;
       const label = block.hasAttribute("data-t3e-folded") ? t("Show all","展开全部") : t("Fold","折叠");
       if (!b) { b = el("button","t3e-fold"); b.type = "button"; b.addEventListener("click",() => { block.toggleAttribute("data-t3e-folded"); tick(); }); block.append(b); }
       if (b.textContent !== label) b.textContent = label;
@@ -10312,7 +11485,7 @@ export function t3StartExtras(win = globalThis.window) {
   let typedAt = 0, draftPath = "";
   const editorEl = () => doc.querySelector('[data-chat-composer-form] [contenteditable="true"]');
   const insertText = (editor,text) => {
-    focusGuard?.allowReturnFocus?.(editor); editor.focus();
+    focusGuard?.allowReturnFocus?.(editor); editor.focus({ preventScroll: true });
     const sel = win.getSelection(); sel.selectAllChildren(editor); sel.collapseToEnd();
     const data = new win.DataTransfer(); data.setData("text/plain",text);
     if (editor.dispatchEvent(new win.ClipboardEvent("paste",{ clipboardData:data, bubbles:true, cancelable:true }))) doc.execCommand?.("insertText",false,text);
@@ -10353,7 +11526,7 @@ export function t3StartExtras(win = globalThis.window) {
     const sig = items.join("|");
     if (sig === outlineSig) return;
     outlineSig = sig;
-    outline.replaceChildren(...items.map((text,i) => button((i+1)+". "+text,false,() => nodes[i].scrollIntoView({ block:"start", behavior:still()?"auto":"smooth" }))));
+    outline.replaceChildren(...items.map((text,i) => button((i+1)+". "+text,false,() => scrollTimelineToNode(nodes[i], still() ? "auto" : "smooth"))));
   };
   const stage = el("div","t3e-stage"); stage.hidden = true; doc.body.append(stage);
   stage.addEventListener("click",() => { stage.hidden = true; stage.replaceChildren(); });
@@ -10787,7 +11960,7 @@ export function t3StartExtras(win = globalThis.window) {
     };
     search.addEventListener("input",draw);
     const veil = el("div","t3e-keys-veil"); veil.setAttribute("aria-hidden","true");
-    panel.append(veil,search,grid); keys.replaceChildren(panel); keys.hidden = false; draw(); springOpen(panel,"panel"); search.focus();
+    panel.append(veil,search,grid); keys.replaceChildren(panel); keys.hidden = false; draw(); springOpen(panel,"panel"); search.focus({ preventScroll: true });
     return true;
   };
   keys.addEventListener("click",e => { if (e.target === keys) closeKeys(); });
@@ -10795,7 +11968,7 @@ export function t3StartExtras(win = globalThis.window) {
     const caps = [...keys.querySelectorAll(".t3e-key:not(:disabled)")], at = caps.indexOf(doc.activeElement);
     const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key];
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeKeys(); }
-    else if (step && caps.length && (at >= 0 || e.key === "ArrowDown")) { e.preventDefault(); caps[(at < 0 ? 0 : at + step + caps.length) % caps.length].focus(); }
+    else if (step && caps.length && (at >= 0 || e.key === "ArrowDown")) { e.preventDefault(); caps[(at < 0 ? 0 : at + step + caps.length) % caps.length].focus({ preventScroll: true }); }
     else if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); caps[0]?.click(); }
   });
   keysButton.addEventListener("click",openKeys);
@@ -10877,8 +12050,9 @@ export function t3StartExtras(win = globalThis.window) {
       const top = scroller.getBoundingClientRect().top;
       const turns = [...doc.querySelectorAll('[data-message-role="user"]')];
       const next = direction < 0 ? turns.filter(n => n.getBoundingClientRect().top < top - 8).pop() : turns.find(n => n.getBoundingClientRect().top > top + 80);
-      if (next) { next.scrollIntoView({ block:"start" }); break; }
+      if (next) { scrollTimelineToNode(next, "auto"); break; }
       const before = scroller.scrollTop;
+      tlGuard?.allowIntentionalJump?.(400);
       scroller.scrollBy(0,direction * scroller.clientHeight * 0.8);
       await new Promise(done => win.setTimeout(done,90));
       if (scroller.scrollTop === before) break;
@@ -10960,7 +12134,7 @@ export function t3StartExtras(win = globalThis.window) {
       toolVerbActive = true;
     });
   };
-  const syncThoughts = () => {
+  const syncThoughts = (working = false) => {
     if (s.thoughtTranslate === "off") {
       doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr").forEach(n => n.remove());
       doc.querySelectorAll(".t3e-thought-orig-hidden").forEach(n => n.classList.remove("t3e-thought-orig-hidden"));
@@ -11027,6 +12201,7 @@ export function t3StartExtras(win = globalThis.window) {
         curTrEl.dataset.view = s.thoughtView;
         box.classList.toggle("t3e-thought-orig-hidden", s.thoughtView === "immersive" && !curTrEl.hidden && !curTrEl.querySelector(".t3e-thought-cfg"));
       }
+      if (!btn && isStreamingRow(box, working)) continue;
       if (!btn) {
         btn = el("button","t3e-thought-btn",tr("translate","Translate")); btn.type = "button";
         btn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); runTr(); });
@@ -11126,7 +12301,7 @@ export function t3StartExtras(win = globalThis.window) {
             const file = new win.File([blob], "annotation.png", { type:"image/png" });
             const dt = new win.DataTransfer(); dt.items.add(file);
             closeAnnotate();
-            focusGuard?.allowReturnFocus?.(editor); editor.focus();
+            focusGuard?.allowReturnFocus?.(editor); editor.focus({ preventScroll: true });
             editor.dispatchEvent(new win.ClipboardEvent("paste", { clipboardData:dt, bubbles:true, cancelable:true }));
           }
         }, "image/png");
@@ -11174,7 +12349,7 @@ export function t3StartExtras(win = globalThis.window) {
         loadAnnoImage(tmp.toDataURL("image/png"));
       } catch {}
     }
-    bar.querySelector("button")?.focus();
+    bar.querySelector("button")?.focus({ preventScroll: true });
   };
   anno.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeAnnotate(); } });
   anno.addEventListener("paste", e => {
@@ -11206,8 +12381,8 @@ export function t3StartExtras(win = globalThis.window) {
           return ia - ib;
         });
         ranked.forEach((li, idx) => {
-          if (s.convReorder) li.style.order = String(runStart + idx);
-          else if (li.style.order) li.style.order = "";
+          const nextOrd = s.convReorder ? String(runStart + idx) : "";
+          if (li.style.order !== nextOrd) li.style.order = nextOrd;
         });
         run = [];
       };
@@ -11217,8 +12392,8 @@ export function t3StartExtras(win = globalThis.window) {
           run.push(ch);
         } else {
           flushRun();
-          if (s.convReorder) ch.style.order = String(idx);
-          else if (ch.style.order) ch.style.order = "";
+          const nextOrd = s.convReorder ? String(idx) : "";
+          if (ch.style.order !== nextOrd) ch.style.order = nextOrd;
         }
       });
       flushRun();
@@ -11227,7 +12402,7 @@ export function t3StartExtras(win = globalThis.window) {
     for (const li of doc.querySelectorAll("[data-thread-item]")) {
       const id = li.getAttribute("data-thread-item") || "";
       if (s.convReorder) {
-        li.draggable = true;
+        if (!li.draggable) li.draggable = true;
         if (!li.dataset.t3eDragBound) {
           li.dataset.t3eDragBound = "1";
           li.addEventListener("dragstart", ev => { draggedThreadId = id; li.style.opacity = "0.5"; ev.dataTransfer?.setData("text/plain", id); });
@@ -11261,20 +12436,21 @@ export function t3StartExtras(win = globalThis.window) {
         const parts = rawText.split(",").map(x => x.trim()).filter(Boolean);
         const proj = parts.length >= 2 ? parts[parts.length - 1] : "";
         if (proj && !NO_PROJ_RE.test(proj)) {
-          li.style.setProperty("--t3e-proj-h", String(t3ProjectHue(proj)));
-          li.setAttribute("data-t3e-proj-h", "1");
-          if (proj !== lastProj) li.setAttribute("data-t3e-proj-break", proj);
-          else li.removeAttribute("data-t3e-proj-break");
+          const hue = String(t3ProjectHue(proj));
+          if (li.style.getPropertyValue?.("--t3e-proj-h") !== hue) li.style.setProperty("--t3e-proj-h", hue);
+          if (li.getAttribute("data-t3e-proj-h") !== "1") li.setAttribute("data-t3e-proj-h", "1");
+          if (proj !== lastProj) { if (li.getAttribute("data-t3e-proj-break") !== proj) li.setAttribute("data-t3e-proj-break", proj); }
+          else if (li.hasAttribute("data-t3e-proj-break")) li.removeAttribute("data-t3e-proj-break");
           lastProj = proj;
         } else {
-          li.removeAttribute("data-t3e-proj-h");
-          li.removeAttribute("data-t3e-proj-break");
+          if (li.hasAttribute("data-t3e-proj-h")) li.removeAttribute("data-t3e-proj-h");
+          if (li.hasAttribute("data-t3e-proj-break")) li.removeAttribute("data-t3e-proj-break");
           lastProj = "";
         }
       } else {
-        li.removeAttribute("data-t3e-proj-h");
-        li.removeAttribute("data-t3e-proj-break");
-        li.style.removeProperty("--t3e-proj-h");
+        if (li.hasAttribute("data-t3e-proj-h")) li.removeAttribute("data-t3e-proj-h");
+        if (li.hasAttribute("data-t3e-proj-break")) li.removeAttribute("data-t3e-proj-break");
+        if (li.style.getPropertyValue?.("--t3e-proj-h")) li.style.removeProperty("--t3e-proj-h");
       }
     }
   };
@@ -11349,10 +12525,10 @@ export function t3StartExtras(win = globalThis.window) {
     );
     lfv.setAttribute("aria-label", tr("largeViewer","Large viewer"));
     lfv.replaceChildren(bar, body); lfv.hidden = false;
-    drawWindow(); search.focus();
+    drawWindow(); search.focus({ preventScroll: true });
   };
   lfv.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLfv(); } });
-  const syncCodeAndDiffTools = () => {
+  const syncCodeAndDiffTools = (working = false) => {
     // Diff toolbar
     if (!s.inlineDiffEnhance) {
       doc.querySelectorAll(".t3e-diff-bar").forEach(n => n.remove());
@@ -11362,6 +12538,7 @@ export function t3StartExtras(win = globalThis.window) {
       for (const line of doc.querySelectorAll("[data-diff-line-type],[data-line-type],[data-diff-file-key],[data-diff],[data-diff-type]")) {
         const box = line.closest("pre,table,.chat-markdown-codeblock,[data-slot='diff'],.rounded-md") || line.parentElement?.parentElement;
         if (!box || seen.has(box) || box.previousElementSibling?.classList?.contains("t3e-diff-bar")) continue;
+        if (isStreamingRow(box, working)) continue;
         seen.add(box);
         const types = [...box.querySelectorAll("[data-diff-line-type],[data-line-type]")].map(x => x.getAttribute("data-diff-line-type") || x.getAttribute("data-line-type"));
         if (!types.length && !box.querySelector?.("[data-diff-file-key],[data-diff],[data-diff-type]") && !line.hasAttribute?.("data-diff-file-key") && !line.hasAttribute?.("data-diff") && !line.hasAttribute?.("data-diff-type")) continue;
@@ -11391,6 +12568,7 @@ export function t3StartExtras(win = globalThis.window) {
       const preText = block.querySelector("pre")?.textContent || "";
       const big = s.largeFileViewer && (preText.length >= 3000 || preText.split("\n").length >= 40);
       if (!big) { btn?.remove(); continue; }
+      if (!btn && isStreamingRow(block, working)) continue;
       if (!btn) {
         btn = el("button","t3e-lfv-open",tr("largeViewer","Large viewer")); btn.type = "button";
         btn.addEventListener("click", ev => {
@@ -11424,39 +12602,49 @@ export function t3StartExtras(win = globalThis.window) {
     wrap.append(el("h2","",tr("themeStore","Theme store")), box);
   };
   const syncExtraValues = own => {
+    const setPressed = (btn, on) => {
+      if (!btn) return;
+      const v = String(on);
+      if (btn.getAttribute("aria-pressed") !== v) btn.setAttribute("aria-pressed", v);
+    };
     for (const [key,,,, , choices] of T3_EXTRA_ROWS) {
       for (const [value] of choices) {
-        const btn = own.querySelector(`button[data-pref="${key}:${value}"]`);
-        if (btn) btn.setAttribute("aria-pressed", String(s[key] === value));
+        setPressed(own.querySelector(`button[data-pref="${key}:${value}"]`), s[key] === value);
       }
     }
     for (const btn of own.querySelectorAll('.t3e-store-grid button[data-pref^="palette:"]')) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.pref === "palette:" + s.palette));
+      setPressed(btn, btn.dataset.pref === "palette:" + s.palette);
     }
     const accentIn = own.querySelector('input[data-pref="accent"]');
-    if (accentIn && doc.activeElement !== accentIn) accentIn.value = s.accent || "#669df6";
-    const accentTheme = own.querySelector('button[data-pref="accent:theme"]');
-    if (accentTheme) accentTheme.setAttribute("aria-pressed", String(!s.accent));
-    const wsBtn = own.querySelector('button[data-pref="workshop:import"]');
-    if (wsBtn) wsBtn.setAttribute("aria-pressed", String(s.workshop));
+    const nextAcc = s.accent || "#669df6";
+    if (accentIn && doc.activeElement !== accentIn && accentIn.value !== nextAcc) accentIn.value = nextAcc;
+    setPressed(own.querySelector('button[data-pref="accent:theme"]'), !s.accent);
+    setPressed(own.querySelector('button[data-pref="workshop:import"]'), s.workshop);
     const status = own.querySelector(".t3e-scene-status");
-    if (status) { status.textContent = s.workshop && sceneInfo ? sceneInfo : ""; status.hidden = !(s.workshop && sceneInfo); }
+    if (status) {
+      const stTxt = s.workshop && sceneInfo ? sceneInfo : "";
+      const stHid = !(s.workshop && sceneInfo);
+      if (status.textContent !== stTxt) status.textContent = stTxt;
+      if (status.hidden !== stHid) status.hidden = stHid;
+    }
     const hasWallNow = Boolean(s.wallpaper || s.wallVideo || s.workshop || s.shaderWorld !== "off");
+    const condVal = hasWallNow ? "0" : "1";
     const dimRow = own.querySelector('[data-pref-row="wallDim"]');
-    if (dimRow) dimRow.dataset.condHidden = hasWallNow ? "0" : "1";
+    if (dimRow && dimRow.dataset.condHidden !== condVal) dimRow.dataset.condHidden = condVal;
     const admRow = own.querySelector('[data-pref-row="admire"]');
-    if (admRow) admRow.dataset.condHidden = hasWallNow ? "0" : "1";
+    if (admRow && admRow.dataset.condHidden !== condVal) admRow.dataset.condHidden = condVal;
     const dimIn = own.querySelector('input[data-pref="wallDim"]');
-    if (dimIn && doc.activeElement !== dimIn) dimIn.value = String(s.wallDim);
+    if (dimIn && doc.activeElement !== dimIn && dimIn.value !== String(s.wallDim)) dimIn.value = String(s.wallDim);
     for (const k of ["aiUrl","aiModel","aiKey"]) {
       const inp = own.querySelector(`input[data-pref="${k}"]`);
       if (inp && doc.activeElement !== inp && inp.value !== s[k]) inp.value = s[k];
     }
     for (const rk of ["ambientIntensity","convRippleIntensity"]) {
       const rIn = own.querySelector(`input[data-pref="${rk}"]`);
-      if (rIn && doc.activeElement !== rIn) rIn.value = String(s[rk]);
+      if (rIn && doc.activeElement !== rIn && rIn.value !== String(s[rk])) rIn.value = String(s[rk]);
       const rVal = own.querySelector(`[data-pref-val="${rk}"]`);
-      if (rVal) rVal.textContent = `${s[rk]}%`;
+      const nextLbl = `${s[rk]}%`;
+      if (rVal && rVal.textContent !== nextLbl) rVal.textContent = nextLbl;
     }
     for (const k of ["uiFontCustom","chatFontCustom","codeFontCustom","terminalFontCustom"]) {
       const inp = own.querySelector(`input[data-pref="${k}"]`);
@@ -11465,12 +12653,20 @@ export function t3StartExtras(win = globalThis.window) {
     const area = own.querySelector('textarea[data-pref="css"]');
     if (area && doc.activeElement !== area && area.value !== s.css) area.value = s.css;
     for (const value of [true, false]) {
-      const ub = own.querySelector(`button[data-pref="updateCheck:${value}"]`);
-      if (ub) ub.setAttribute("aria-pressed", String(s.updateCheck === value));
+      setPressed(own.querySelector(`button[data-pref="updateCheck:${value}"]`), s.updateCheck === value);
     }
     const updRow = own.querySelector('[data-t3e-update-row="1"]');
     if (updRow) renderUpdateRow(updRow);
     syncUpdateDot();
+  };
+  const findExtraScroller = start => {
+    let cur = start;
+    while (cur && cur !== doc.body) {
+      const oy = win.getComputedStyle?.(cur)?.overflowY || "";
+      if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 4) return cur;
+      cur = cur.parentElement;
+    }
+    return start?.closest?.(".overflow-y-auto, .topbar-scroll-fade") || null;
   };
   const drawPrefs = () => {
     const prism = doc.querySelector(".t3e-prefs:not(.t3e-prefs-extra)");
@@ -11655,10 +12851,13 @@ export function t3StartExtras(win = globalThis.window) {
       blk.append(el("h3","t3e-cat-head",tr(i18nKey,fb)), boxEl);
       nextOwn.append(blk);
     }
+    const sc = findExtraScroller(own || after);
+    const prevScroll = sc?.scrollTop ?? 0;
     if (own && own.parentElement) own.replaceWith(nextOwn);
     else mount(nextOwn);
     try { win.dispatchEvent(new win.Event("t3e-prism-prefs-filter")); } catch {}
-    if (focused) nextOwn.querySelector('[data-pref="'+focused+'"]')?.focus();
+    if (sc && sc.scrollTop !== prevScroll) sc.scrollTop = prevScroll;
+    if (focused) nextOwn.querySelector('[data-pref="'+focused+'"]')?.focus({ preventScroll: true });
   };
 
   const tick = () => {
@@ -11669,6 +12868,10 @@ export function t3StartExtras(win = globalThis.window) {
       const rect = shell?.getBoundingClientRect();
       const blocked = doc.hidden || [...doc.querySelectorAll('[role="alertdialog"],[role="dialog"][aria-modal="true"]:not([data-slot="popover-popup"])')].some(n => n.getBoundingClientRect().width > 0);
       const working = Boolean(form?.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="停止"],button[aria-label*="中断"]'));
+      liveWorking = working;
+      tlGuard?.sync?.();
+      const tlRows = working ? doc.querySelectorAll('.messages-timeline-scroll [data-timeline-row-kind]') : null;
+      lastStreamRow = tlRows && tlRows.length ? tlRows[tlRows.length - 1] : null;
       if (!blocked && rect?.width && rect.height && s.ambientIntensity > 0 && (s.glow === "always" || (s.glow === "running" && working) || s.darkAura !== "off")) showGlow(shell,rect,working); else if (canvas) dropGlow();
       if (s.caret && shell) showCaret(shell); else if (caret) dropCaret();
       if (!s.quote) quote.hidden = true;
@@ -11687,7 +12890,7 @@ export function t3StartExtras(win = globalThis.window) {
       try { syncDecor(blocked,working); } catch { stopDecor(); }
       try { syncVideo(); } catch { dropVideo(); }
       try {
-        foldCode();
+        foldCode(working);
         enhance.hidden = !(s.aiEnhance && !blocked && rect?.width);
         if (!enhance.hidden) {
           enhance.title = t("Improve my prompt","优化提示词"); enhance.setAttribute("aria-label",enhance.title);
@@ -11714,9 +12917,9 @@ export function t3StartExtras(win = globalThis.window) {
         if (!s.annotate && !anno.hidden) closeAnnotate();
         dockTab.hidden = !s.dock || !dock.hidden; if (!s.dock) dock.hidden = true;
       } catch { keys.hidden = keysButton.hidden = anno.hidden = annoBtn.hidden = true; }
-      try { syncThoughts(); } catch {}
+      try { syncThoughts(working); } catch {}
       try { syncSidebarExtras(); } catch {}
-      try { syncCodeAndDiffTools(); } catch {}
+      try { syncCodeAndDiffTools(working); } catch {}
       try { syncParityExtras(blocked); } catch {}
       toggleControllers();
       keepDraft();
@@ -11811,8 +13014,8 @@ export function t3StartExtras(win = globalThis.window) {
       button(t("Copy message","复制消息"), false, () => { win.navigator.clipboard?.writeText(txt).catch(() => {}); closeCtx(); }),
       button(t("Export Share Card (PNG)","导出分享卡片 (PNG)"), false, () => { exportShareCard(); closeCtx(); }),
       button(t("Export Markdown (.md)","导出 Markdown (.md)"), false, () => { exportMd(); closeCtx(); }),
-      button(t("Scroll to top","回到顶部"), false, () => { sc?.scrollTo({ top:0, behavior:"smooth" }); closeCtx(); }),
-      button(t("Scroll to bottom","跳到底部"), false, () => { if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); closeCtx(); })
+      button(t("Scroll to top","回到顶部"), false, () => { tlGuard?.allowIntentionalJump?.(950); sc?.scrollTo({ top:0, behavior:"smooth" }); closeCtx(); }),
+      button(t("Scroll to bottom","跳到底部"), false, () => { tlGuard?.allowIntentionalJump?.(950); if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); closeCtx(); })
     );
     ctxMenu.style.left = Math.round(Math.min(win.innerWidth - 180, Math.max(8, e.clientX))) + "px";
     ctxMenu.style.top = Math.round(Math.min(win.innerHeight - 160, Math.max(8, e.clientY))) + "px";
@@ -11822,8 +13025,8 @@ export function t3StartExtras(win = globalThis.window) {
   doc.addEventListener("pointerdown", e => { if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) closeCtx(); }, true);
   const scrollBox = el("div","t3e-scroll-btns"); scrollBox.hidden = true;
   scrollBox.append(
-    button("↑", false, () => doc.querySelector(".messages-timeline-scroll")?.scrollTo({ top:0, behavior:"smooth" })),
-    button("↓", false, () => { const sc = doc.querySelector(".messages-timeline-scroll"); if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); })
+    button("↑", false, () => { tlGuard?.allowIntentionalJump?.(950); doc.querySelector(".messages-timeline-scroll")?.scrollTo({ top:0, behavior:"smooth" }); }),
+    button("↓", false, () => { tlGuard?.allowIntentionalJump?.(950); const sc = doc.querySelector(".messages-timeline-scroll"); if (sc) sc.scrollTo({ top:sc.scrollHeight, behavior:"smooth" }); })
   );
   doc.body.append(scrollBox);
   let lastEffortModel = "", restoredEffortFor = "";
@@ -12084,6 +13287,8 @@ export function t3StartExtras(win = globalThis.window) {
 
   apply();
   const onStorage=e=>{ if (e.key === T3_EXTRA_KEY) { dropScene(); load(); apply(); tick(); } };
+  const onPrefsMounted = () => { try { drawPrefs(); } catch {} };
+  win.addEventListener("t3e-prism-prefs-mounted", onPrefsMounted);
   win.addEventListener("storage",onStorage);
   win.addEventListener("hashchange",tick);
   const timer = win.setInterval(tick,400);
@@ -12092,7 +13297,7 @@ export function t3StartExtras(win = globalThis.window) {
     updTimers.push(win.setInterval(() => { if (!doc.hidden) fetchUpdateInfo(false, true); }, 60000));
   }
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); for (const ut of updTimers) { win.clearTimeout?.(ut); win.clearInterval?.(ut); } updTimers = []; win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
+  return { tick, stop:() => { win.clearInterval(timer); for (const ut of updTimers) { win.clearTimeout?.(ut); win.clearInterval?.(ut); } updTimers = []; win.removeEventListener("t3e-prism-prefs-mounted", onPrefsMounted); win.removeEventListener("storage",onStorage); win.removeEventListener("hashchange",tick); tlGuard?.destroy?.(); stopDecor(); dropGlow(); dropCaret(); quote.remove(); dropVideo(); pop.remove(); translate.remove(); enhance.remove(); ideas.remove(); keys.remove(); keysButton.remove(); anno.remove(); annoBtn.remove(); lfv.remove(); dock.remove(); dockTab.remove(); orb.remove(); guardPill.remove(); ctxMenu.remove(); scrollBox.remove(); dropGlyphRipple(); rippleCv.remove(); doc.removeEventListener("keydown",onKey,true); doc.removeEventListener("contextmenu",onCtx,true); doc.removeEventListener("click",onEffortClick,true); doc.removeEventListener("pointerdown",noteActivity,true); doc.removeEventListener("keydown",noteActivity,true); base.remove(); custom.remove(); wall.remove(); dropRimCtl(); dropCrystal(); crystalCv.remove(); dropShaderWorld(); motionBind?.unbind?.(); motionBind = null; dropSnow(); outline.remove(); stage.remove(); restore.remove();
     restoreToolVerbs();
     doc.querySelectorAll(".t3e-thought-btn,.t3e-thought-tr,.t3e-diff-bar,.t3e-lfv-open").forEach(n => n.remove());
     doc.querySelectorAll(".t3e-thought-orig-hidden").forEach(n => n.classList.remove("t3e-thought-orig-hidden"));

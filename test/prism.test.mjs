@@ -896,3 +896,79 @@ test("quota popover removes full-usage footer and chat ripple has separate perce
     assert.ok(src.includes(marker), "missing ripple readability marker: " + marker);
   }
 });
+
+test("scroll/jump root-cause guards prevent Settings hijack, smooth-scroll LegendList fights, and spurious upward jumps", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  const pillFn = src.match(/const setActiveCatPill = cid => \{[\s\S]*?\n  \};/);
+  assert.ok(pillFn);
+  assert.doesNotMatch(pillFn[0], /scrollIntoView/);
+  assert.match(pillFn[0], /catsEl\.scrollLeft/);
+  assert.doesNotMatch(ui.t3ExtraCss({ ...ui.T3_EXTRA_DEFAULTS, scrollSmooth: true }), /\.messages-timeline-scroll/);
+  assert.match(src, /\.messages-timeline-scroll\{scroll-behavior:auto!important\}/);
+  assert.doesNotMatch(ui.t3ExtraCss({ ...ui.T3_EXTRA_DEFAULTS, streamFade: true, motion: "full" }), /translate:/);
+  const drawSec = src.match(/const drawSection = \(mount,own,after\) => \{[\s\S]*?\n  \};/);
+  assert.ok(drawSec);
+  assert.match(drawSec[0], /prevScroll/);
+  assert.match(drawSec[0], /focus\(\{ preventScroll: true \}\)/);
+  const ownSrc = src.replace(/\/\/ ---- vendor:obsidian-prism begin[\s\S]*?\/\/ ---- vendor:obsidian-prism end ----\n?/g, "");
+  assert.deepEqual([...ownSrc.matchAll(/\.focus\(\s*\)/g)].map(m => m[0]), []);
+  assert.match(src, /t3e-prism-prefs-mounted/);
+  assert.match(src, /overflow-anchor:none/);
+  let nowMs = 10_000, working = true, findOpen = false;
+  const listeners = new Map();
+  const doc = {
+    addEventListener(name, fn) { listeners.set(name, fn); },
+    removeEventListener(name) { listeners.delete(name); },
+    querySelector: () => (findOpen ? {} : null),
+    querySelectorAll: () => [sc],
+  };
+  const calls = [];
+  const origTo = function (arg) { calls.push(arg); };
+  const origBy = function (arg) { calls.push({ by: arg }); };
+  const sc = { isConnected: true, scrollTop: 1920, scrollHeight: 2800, clientHeight: 800, closest: () => null, scrollTo: origTo, scrollBy: origBy };
+  const guard = ui.t3BindTimelineScrollGuard({}, doc, { isWorking: () => working, now: () => nowMs });
+  sc.scrollTo({ top: 1990, behavior: "smooth" });
+  assert.deepEqual(calls.at(-1), { top: 1990, behavior: "instant" });
+  sc.scrollTo({ top: 0, behavior: "smooth" });
+  assert.deepEqual(calls.at(-1), { top: 2000, behavior: "instant" });
+  listeners.get("wheel")({ deltaY: -120 });
+  sc.scrollTo({ top: 1200, behavior: "instant" });
+  assert.deepEqual(calls.at(-1), { top: 1200, behavior: "instant" });
+  nowMs += 2000;
+  guard.allowIntentionalJump(900);
+  sc.scrollTo({ top: 0, behavior: "smooth" });
+  assert.deepEqual(calls.at(-1), { top: 0, behavior: "smooth" });
+  guard.destroy();
+  assert.equal(sc.scrollTo, origTo);
+});
+
+test("desk pet speech bubble hugs sprite head, stays bouncy, omits trailing periods, and wires rich interactions", async () => {
+  const fs = await import("node:fs");
+  assert.equal(ui.t3CleanPetLine("你好呀。"), "你好呀");
+  assert.equal(ui.t3CleanPetLine("Hello world."), "Hello world");
+  assert.equal(ui.t3CleanPetLine("太棒啦！"), "太棒啦！");
+  assert.equal(ui.t3CleanPetLine("Wait..."), "Wait...");
+  const checkNoPeriod = (line, label) => {
+    assert.ok(typeof line === "string" && line.trim().length > 1, label);
+    assert.ok(!/[「」『』]/.test(line), label);
+    assert.ok(!/。$/.test(line) && !/(?<!\.)\.$/.test(line), "trailing period in " + label + ": " + line);
+  };
+  for (const slot of [ui.T3_PET_CHAT.poke, ui.T3_PET_CHAT.busy, ui.T3_PET_CHAT.done, ui.T3_PET_CHAT.ambient, ...Object.values(ui.T3_PET_CHAT.rate)]) {
+    for (const line of [...slot.zh, ...slot.en]) checkNoPeriod(line, "T3_PET_CHAT");
+  }
+  for (const key of ["pokeCombo","doubleClick","rub","feedDonut","feedCoffee","toss","stack","mini","typingQ","typingBang","slashCmd","send","copied","modelShift"]) {
+    assert.equal(ui.T3_PET_INTERACT[key].zh.length, ui.T3_PET_INTERACT[key].en.length);
+    for (const line of [...ui.T3_PET_INTERACT[key].zh, ...ui.T3_PET_INTERACT[key].en]) checkNoPeriod(line, key);
+  }
+  for (const [pk, slot] of Object.entries(ui.T3_PET_INTERACT.persona)) {
+    for (const line of [...slot.zh, ...slot.en]) checkNoPeriod(line, "persona." + pk);
+  }
+  for (const pair of [...ui.T3_PET_INTERACT.banter.zh, ...ui.T3_PET_INTERACT.banter.en]) {
+    checkNoPeriod(pair[0], "banter[0]"); checkNoPeriod(pair[1], "banter[1]");
+  }
+  const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  for (const marker of ["--t3e-tail-x", "t3e-bubble-pop", "t3e-bubble-float", "t3e-bubble-wiggle", "t3e-bubble-out", "feedDonut", "feedCoffee", "doubleClick", "banter"]) {
+    assert.ok(src.includes(marker), "missing marker: " + marker);
+  }
+});
