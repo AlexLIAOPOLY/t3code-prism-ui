@@ -744,6 +744,27 @@ test("site ships optical motion elements and valid script", async () => {
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });
 
+test("comparison cards use a flat plate instead of blurred letterbox clones", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../docs/site.css", import.meta.url), "utf8");
+  const script = readFileSync(new URL("../docs/site.js", import.meta.url), "utf8");
+  // iOS Safari flickered on the blurred clone layers that used to fill the letterbox strips of each
+  // comparison card; the strips must stay a plain plate and clip-path promotion must only happen while dragging.
+  assert.ok(!css.includes("--cmp-before-bg") && !css.includes("--cmp-after-bg"), "blurred letterbox clones must stay removed from CSS");
+  assert.ok(!script.includes("--cmp-before-bg") && !script.includes("--cmp-after-bg"), "blurred letterbox clones must stay removed from JS");
+  assert.ok(!css.includes("cmp-card-stage::before"), "comparison cards must not paint a blurred backdrop layer");
+  const baseRule = css.match(/(?:^|\n)\.cmp-before-wrap\s*\{[^}]*\}/)?.[0] || "";
+  assert.ok(baseRule.length > 0, "missing base .cmp-before-wrap rule");
+  assert.ok(!baseRule.includes("will-change"), "clip-path must not be promoted permanently");
+  assert.ok(css.includes(".compare-stage.is-dragging .cmp-before-wrap"), "clip-path promotion should exist for active dragging");
+  const stageRule = css.match(/(?:^|\n)\.cmp-card-stage\s*\{[^}]*\}/)?.[0] || "";
+  assert.ok(stageRule.includes("background: #0b0c10"), "comparison card stage needs a solid dark plate");
+  const imgRule = css.match(/(?:^|\n)\.cmp-card-stage \.cmp-img\s*\{[^}]*\}/)?.[0] || "";
+  assert.ok(imgRule.includes("object-fit: contain"), "comparison card screenshots must stay uncropped");
+  assert.ok(css.includes("aspect-ratio: var(--card-ratio, 3 / 2)"), "narrow screens should let each card hug its screenshot ratio");
+  assert.ok(script.includes('"--card-ratio"'), "comparison cards must publish their own screenshot ratio");
+});
+
 test("site ships SEO metadata, share cards, sitemap/robots/llms and language URLs", async () => {
   const { readFileSync, existsSync } = await import("node:fs");
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");

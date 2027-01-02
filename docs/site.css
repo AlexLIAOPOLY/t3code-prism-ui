@@ -1082,8 +1082,12 @@ button {
   inset: 0;
   clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
   -webkit-clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
-  will-change: clip-path;
   pointer-events: none;
+}
+
+/* Promote the clipped layer only while the user is actively dragging. */
+.compare-stage.is-dragging .cmp-before-wrap {
+  will-change: clip-path;
 }
 
 .cmp-badge {
@@ -1241,38 +1245,19 @@ button {
   flex: none;
   width: 100%;
   aspect-ratio: 3 / 2;
-  isolation: isolate;
+  background: #0b0c10;
 }
 
-/* Keep each screenshot uncropped; the narrow letterbox strips are filled with a blurred copy of the same frame. */
+/* Keep each screenshot uncropped and centered on a calm dark plate.
+   Earlier versions filled the letterbox strips with a blurred copy of the frame, but a
+   filter: blur() layer inside a clip-path flickers on iOS Safari while scrolling.
+   Narrow screens drop the shared 3:2 frame in favour of each card's own ratio (see below). */
 .cmp-card-stage .cmp-img {
   object-fit: contain;
-  z-index: 1;
-}
-
-.cmp-card-stage::before,
-.cmp-card-stage .cmp-before-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -28px;
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  filter: blur(26px) saturate(1.12) brightness(0.8);
-  opacity: 0.94;
-  pointer-events: none;
-}
-
-.cmp-card-stage::before {
-  background-image: var(--cmp-after-bg, none);
 }
 
 .cmp-card-stage .cmp-before-wrap {
   z-index: 2;
-}
-
-.cmp-card-stage .cmp-before-wrap::before {
-  background-image: var(--cmp-before-bg, none);
 }
 
 .cmp-card-stage .cmp-badge {
@@ -1306,6 +1291,11 @@ button {
 @media (max-width: 900px) {
   .cmp-gallery {
     grid-template-columns: 1fr;
+  }
+
+  /* Single column: let each card hug its own screenshot so no letterbox strips sit beside the image. */
+  .cmp-card-stage {
+    aspect-ratio: var(--card-ratio, 3 / 2);
   }
 }
 
@@ -1938,9 +1928,7 @@ section[id] {
 }
 
 .metric {
-  background: rgba(16, 19, 28, 0.64);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(17, 20, 30, 0.82);
   transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
 }
 
@@ -1960,7 +1948,7 @@ section[id] {
 
 .metric:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(22, 26, 38, 0.78);
+  background: rgba(24, 28, 42, 0.92);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -2001,7 +1989,6 @@ section[id] {
 .mini-card-media img,
 .gif-frame img {
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .bento-card:hover .bento-media img,

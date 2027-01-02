@@ -519,14 +519,13 @@
       const stage = h("div", "cmp-card-stage compare-stage");
       stage.dataset.cmpCard = key;
       stage.style.setProperty("--split", "50%");
-      stage.style.setProperty("--cmp-after-bg", `url("${item.after}")`);
+      stage.style.setProperty("--card-ratio", item.ratio || "16 / 10");
       const afterImg = h("img", "cmp-img cmp-img-after");
       afterImg.src = item.after;
       afterImg.draggable = false;
       afterImg.loading = "lazy";
       afterImg.alt = "";
       const beforeWrap = h("div", "cmp-before-wrap");
-      beforeWrap.style.setProperty("--cmp-before-bg", `url("${item.before}")`);
       const beforeImg = h("img", "cmp-img cmp-img-before");
       beforeImg.src = item.before;
       beforeImg.draggable = false;
