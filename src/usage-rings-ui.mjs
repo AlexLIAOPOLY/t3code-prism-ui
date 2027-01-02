@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.7";
+export const T3_PRISM_VERSION = "1.0.8";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -8417,6 +8417,18 @@ export function t3MeasureSpriteAnchor(target, kind = "") {
   return { headY: r.top + headOffset, centerX: r.left + centerOffset, rect: r };
 }
 
+export function t3AvoidPetBarOverlap(bubbleBox, barBox, gap = 10) {
+  if (!bubbleBox || !barBox || !(barBox.width > 0) || !(barBox.height > 0)) return bubbleBox?.top ?? 8;
+  const bRight = bubbleBox.left + bubbleBox.width;
+  const bBottom = bubbleBox.top + bubbleBox.height;
+  const barRight = barBox.left + barBox.width;
+  const barBottom = barBox.top + barBox.height;
+  const overlapX = bubbleBox.left < barRight + 6 && bRight > barBox.left - 6;
+  const overlapY = bubbleBox.top < barBottom + 6 && bBottom > barBox.top - 6;
+  if (overlapX && overlapY) return Math.max(8, Math.round(barBox.top - bubbleBox.height - gap));
+  return bubbleBox.top;
+}
+
 export const T3_LANG_LIST = Object.freeze([
   ["auto","Auto","跟随应用"], ["zh-CN","简体中文","简体中文"], ["zh-TW","繁體中文","繁體中文"],
   ["en","English","English"], ["ja","日本語","日本語"], ["ko","한국어","한국어"],
@@ -8671,7 +8683,7 @@ const T3_LANDING_CSS = `
 .t3e-rig .ag-v2-mascot-actor{position:absolute;inset:auto auto 0 0;width:96px;height:84px;pointer-events:auto;cursor:grab;touch-action:none;outline:0}
 .t3e-rig .ag-v2-mascot-canvas{position:relative;z-index:1;width:96px;height:84px;display:block;image-rendering:pixelated;pointer-events:none}
 .t3e-rig .ag-v2-mini-crab-canvas{position:absolute;inset:auto auto 0 0;width:40px;height:32px;image-rendering:pixelated;pointer-events:auto;cursor:grab;touch-action:none}
-.t3e-pet-say{position:fixed;z-index:16;max-width:248px;padding:6px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--t3e-pet-accent,var(--app-theme-border,var(--border))) 42%,var(--app-theme-border,var(--border)));font-size:12px;font-weight:500;line-height:1.42;letter-spacing:.005em;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;user-select:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 96%,#fff 4%);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 6px 18px color-mix(in srgb,var(--t3e-pet-accent,#0f172a) 16%,rgba(15,23,42,.08)),0 2px 5px rgba(15,23,42,.06);transform-origin:var(--t3e-tail-x,50%) calc(100% + 7px);will-change:transform,opacity}
+.t3e-pet-say{position:fixed;z-index:19;max-width:248px;padding:6px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--t3e-pet-accent,var(--app-theme-border,var(--border))) 42%,var(--app-theme-border,var(--border)));font-size:12px;font-weight:500;line-height:1.42;letter-spacing:.005em;color:var(--app-theme-text,var(--card-foreground,var(--foreground)));pointer-events:none;user-select:none;background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 96%,#fff 4%);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 6px 18px color-mix(in srgb,var(--t3e-pet-accent,#0f172a) 16%,rgba(15,23,42,.08)),0 2px 5px rgba(15,23,42,.06);transform-origin:var(--t3e-tail-x,50%) calc(100% + 7px);will-change:transform,opacity}
 html.dark .t3e-pet-say{background-color:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.28)}
 .t3e-pet-say::before,.t3e-pet-say::after{content:"";position:absolute;left:var(--t3e-tail-x,50%);width:10px;height:10px;transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:2.5px;pointer-events:none}
 .t3e-pet-say::before{bottom:-6px;background:color-mix(in srgb,var(--t3e-pet-accent,var(--app-theme-border,var(--border))) 42%,var(--app-theme-border,var(--border)));z-index:-2}
@@ -8692,7 +8704,7 @@ html.dark .t3e-pet-say::after{background:color-mix(in srgb,var(--app-theme-surfa
 @keyframes t3e-bubble-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-2.5px) rotate(-.35deg)}}
 @keyframes t3e-bubble-wiggle{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-2.4deg) scale(1.03)}45%{transform:rotate(2.2deg) scale(1.03)}70%{transform:rotate(-1.2deg) scale(1.01)}}
 @keyframes t3e-bubble-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(6px) scale(.62,.52)}}
-.t3e-pet-fx{position:fixed;z-index:17;pointer-events:none;user-select:none;font-size:13px;line-height:1;will-change:transform,opacity;animation:t3e-pet-fx-rise .92s cubic-bezier(.18,.84,.32,1) forwards}
+.t3e-pet-fx{position:fixed;z-index:20;pointer-events:none;user-select:none;font-size:13px;line-height:1;will-change:transform,opacity;animation:t3e-pet-fx-rise .92s cubic-bezier(.18,.84,.32,1) forwards}
 @keyframes t3e-pet-fx-rise{0%{opacity:0;transform:translate(-50%,2px) scale(.55)}18%{opacity:1;transform:translate(calc(-50% + var(--fx-dx,0px)*.35),-10px) scale(1.12)}100%{opacity:0;transform:translate(calc(-50% + var(--fx-dx,0px)),-38px) scale(.86) rotate(var(--fx-rot,0deg))}}
 .t3e-pet-paw{position:fixed;z-index:17;width:24px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 82%,rgba(255,255,255,.4));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--background))) 88%,transparent);color:var(--app-theme-text,var(--foreground));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 10px rgba(15,23,42,.12);font-size:12px;line-height:1;cursor:pointer;opacity:.52;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1),border-color .16s ease}
 .t3e-pet-paw:hover,.t3e-pet-paw[aria-expanded="true"],.t3e-pet-paw:focus-visible{opacity:1;transform:translateY(-1.5px) scale(1.06);border-color:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 65%,var(--border))}
@@ -8858,7 +8870,10 @@ export function t3StartLanding(win = globalThis.window) {
     const bw = bubble.offsetWidth || 120;
     const bh = bubble.offsetHeight || 30;
     const left = Math.round(Math.max(8, Math.min(win.innerWidth - bw - 8, pos.centerX - bw / 2)));
-    const top = Math.round(Math.max(8, pos.headY - bh - 9));
+    let top = Math.round(Math.max(8, pos.headY - bh - 9));
+    if (!petBar.hidden) {
+      top = t3AvoidPetBarOverlap({ left, top, width: bw, height: bh }, petBar.getBoundingClientRect?.(), 10);
+    }
     const tailX = Math.round(Math.max(14, Math.min(bw - 14, pos.centerX - left)));
     bubble.style.left = left + "px";
     bubble.style.top = top + "px";
@@ -9489,7 +9504,7 @@ export function t3StartLanding(win = globalThis.window) {
     const bw = petBar.offsetWidth || 320;
     const bh = petBar.offsetHeight || 34;
     const barLeft = Math.round(Math.max(8, Math.min(win.innerWidth - bw - 8, shell.right - bw)));
-    const barTop = Math.round(Math.max(8, stack.top - 32 - bh));
+    const barTop = Math.round(Math.max(8, stack.top - 52 - bh));
     petBar.style.left = barLeft + "px";
     petBar.style.top = barTop + "px";
   };

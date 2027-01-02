@@ -986,7 +986,12 @@ test("desk pet speech bubble hugs sprite head, stays bouncy, omits trailing peri
   assert.equal(ui.t3FormatPetBondEvent({ hydrated: true, discoveredNew: true }, true), null);
   checkNoPeriod(ui.t3FormatPetBondEvent({ leveledUpSpecies: ["cat"], snapshot: { pets: { cat: { xp: 140 } } } }, true).text, "bondLevelUp");
   checkNoPeriod(ui.t3FormatPetBondEvent({ discoveredNew: true, grantedBySpecies: { dragon: 10 }, snapshot: { codex: { poke: { n: 1, p: ["dragon"] } } } }, false).text, "codexUnlock");
+  assert.equal(ui.t3AvoidPetBarOverlap({ left: 1186, top: 617, width: 181, height: 34 }, { left: 882, top: 603, width: 476, height: 37 }, 10), 559);
+  assert.equal(ui.t3AvoidPetBarOverlap({ left: 500, top: 617, width: 180, height: 34 }, { left: 882, top: 603, width: 476, height: 37 }, 10), 617);
+  assert.equal(ui.t3AvoidPetBarOverlap({ left: 1186, top: 617, width: 181, height: 34 }, { left: 0, top: 0, width: 0, height: 0 }, 10), 617);
   const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
+  assert.ok(src.includes(".t3e-pet-say{position:fixed;z-index:19;"));
+  assert.ok(src.includes(".t3e-pet-fx{position:fixed;z-index:20;"));
   for (const marker of ["--t3e-tail-x", "t3e-bubble-pop", "t3e-bubble-float", "t3e-bubble-wiggle", "t3e-bubble-out", "feedDonut", "feedCoffee", "doubleClick", "banter", "t3e-pet-paw", "t3e-pet-bar", "t3e-pet-fx", "ag-prism:mascot-bond-updated", "setHabitatPreview", "setRimLight", "yieldMode", "roof-land", "vial-high", "files-changed", "effort-tier", "slash-cmd"]) {
     assert.ok(src.includes(marker), "missing marker: " + marker);
   }
