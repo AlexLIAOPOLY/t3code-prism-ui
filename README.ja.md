@@ -12,15 +12,22 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="対応プラットフォーム: macOS / Linux / Windows" />
-  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="テスト: 29 件成功" />
+  <img src="https://img.shields.io/badge/tests-34%20passing-2ea44f?style=flat-square" alt="テスト: 34 件成功" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="公式サイト" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest"><img src="https://img.shields.io/github/v/release/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=6c47ff" alt="最新リリース" /></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 公式サイト</b></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><b>⭐ GitHub でスターを付ける</b></a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/">🌐 公式サイト</a> · <a href="docs/promo-kit.md">📣 シェアする</a>
+</p>
+
+> **v1.0.8 の新機能（2027-01-02）**：デスクペットを大幅強化 —— スプライトの頭に寄り添う弾む吹き出し、クイック操作バー（`Alt+Shift+C`：ドーナツ / コーヒー / 芸 / 積み重ね / うたた寝 / 置物 / 図鑑）、9 種のスラッシュコマンド・ミニシアター、動的キャンプ交代、リアルタイム連動。さらに設定画面とチャットタイムラインの自動スクロール・跳ねを根本修正しました。
 
 <p align="center">
   <img src="docs/assets/hero-dark.png" alt="Prism 統計カード、Obsidian Prism コンパニオン、メッセージボックスを表示した T3 Code の新規チャット画面" width="880" />
@@ -210,7 +217,7 @@ T3 Code は高速でローカルファースト、拡張性も十分です。一
 
 1. まずこのリポジトリの README と install.sh を読んでください。
 2. 前提条件を確認：Node.js 18+、Python 3.9+、T3 Code デスクトップアプリ、ローカルの t3code-enhancer ソースディレクトリ（https://github.com/Barometer-2002/t3code-enhancer 、インストール済みの T3 Code と一致するリリース）。enhancer が未導入なら、その README に従って先にインストールし、その後ここへ戻ってください。
-3. このリポジトリで `node --test test/prism.test.mjs` を実行し、29 件のテストがすべて成功することを確認してください。
+3. このリポジトリで `node --test test/prism.test.mjs` を実行し、34 件のテストがすべて成功することを確認してください。
 4. リポジトリのルートで `./install.sh <t3code-enhancer ソースディレクトリのパス>` を実行してください。コンパニオン資産なしの軽量構成を私が明示した場合に限り `--no-companions` を付けてください。
 5. macOS ではインストーラーがループバック限定の統計サービス（127.0.0.1:18482）を LaunchAgent として登録します。それ以外の OS では `python3 server/prism_stats.py` をバックグラウンドで起動するか、自動起動に追加してください。
 6. オーバーレイを適用するには、T3 Code が完全に終了していること（トレイアイコンを含む）を確認し、enhancer ソースディレクトリで `node cli.cjs install`（既存インストールなら `node cli.cjs repair`）を実行してから T3 Code を起動し直してください。
@@ -393,7 +400,7 @@ install.sh  ワンコマンドインストーラー
 ## 開発
 
 ```bash
-node --test test/prism.test.mjs                  # 29 件のテスト、T3 Code 不要
+node --test test/prism.test.mjs                  # 34 件のテスト、T3 Code 不要
 node scripts/install-overlay.mjs --help          # インストーラーのオプション
 ```
 

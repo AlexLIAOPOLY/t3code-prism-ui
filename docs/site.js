@@ -9,7 +9,7 @@
       navDemos: "动图演示",
       navInstall: "安装",
       navDocs: "安装指南",
-      eyebrow: "T3 Code 0.1.18 · 液态玻璃 · 棱镜边框 · 字符波纹",
+      eyebrow: "T3 Code 0.1.18 · 液态玻璃 · 棱镜边框 · 桌宠伙伴",
       heroLine1: "T3Code Prism UI",
       heroLine2: "好看，也心里有数",
       heroSub: "上下文、速度、额度，抬眼就能看清。输入框、桌宠、设置面板和 Dock，也会跟着你的 T3 主题一起变化。",
@@ -84,13 +84,25 @@
       term2Foot: "需要 Node.js 18 及以上、Python 3.9 及以上；macOS、Linux、Windows 均可。",
       term2Link: "源码与回滚方法 →",
       botTitle: "开源，欢迎一起完善",
-      botSub: "项目以 GPL-3.0-only 协议开源，和 Obsidian Prism 保持一致。发现问题、做了新主题或想加功能，欢迎提 Issue 和 PR。",
+      botSub: "项目以 GPL-3.0-only 协议开源，和 Obsidian Prism 保持一致。发现 Bug、做了新主题或想加功能，欢迎提 Issue 和 PR；觉得好用，也欢迎顺手点个 Star 并分享给朋友。",
       botDocs: "安装文档",
       botIssues: "问题反馈",
       botLicense: "开源协议",
       footerMid: "开源 · GPL-3.0-only · 视觉与动效移植自 RMvdesi/obsidian-prism",
       footerRepo: "GitHub 仓库",
       footerGuide: "AI 安装指南",
+      metaTitle: "T3Code Prism UI — 好看，也心里有数 | T3 Code 用量面板、液态玻璃与桌宠",
+      metaDescription: "开源的 T3 Code 界面增强层：Claude Desktop 风格上下文占用条、多池额度环、实时吞吐、液态玻璃设置与 Dock、Canvas 棱镜边框、WebGL2 字符波纹、11 套主题、31 个 Obsidian Prism 引擎与桌宠伙伴。一条命令让 AI 助手帮你安装，支持 macOS / Linux / Windows。",
+      ogImageAlt: "T3Code Prism UI 分享图：好看，也心里有数 — 上下文、多池额度、液态玻璃与桌宠伙伴",
+      shareLabel: "分享给朋友",
+      shareAria: "分享 T3Code Prism UI",
+      shareX: "X",
+      shareWeibo: "微博",
+      shareReddit: "Reddit",
+      shareTelegram: "Telegram",
+      shareCopy: "复制链接",
+      shareCopied: "链接已复制，快分享给朋友吧",
+      shareText: "T3Code Prism UI — 让 T3 Code 好看，也心里有数：上下文与多池额度、液态玻璃、棱镜光影、桌宠伙伴，一条命令让 AI 助手帮你装。",
     },
     en: {
       navThemes: "Themes", themeTitle: "One workspace, eleven T3 themes",
@@ -101,7 +113,7 @@
       navDemos: "Motion",
       navInstall: "Install",
       navDocs: "Guide",
-      eyebrow: "T3 Code 0.1.18 · Liquid Glass · Prism Rim · Glyph Ripple",
+      eyebrow: "T3 Code 0.1.18 · Liquid Glass · Prism Rim · Desk Companions",
       heroLine1: "T3Code Prism UI",
       heroLine2: "Beautiful. And never in the dark.",
       heroSub: "Context, speed, and quota at a glance — with a composer, companions, settings, and Dock that follow your T3 theme.",
@@ -176,13 +188,25 @@
       term2Foot: "Needs Node.js 18+ and Python 3.9+; works on macOS, Linux, and Windows.",
       term2Link: "Source & rollback →",
       botTitle: "Built in the Open",
-      botSub: "Released under GPL-3.0-only, the same license as Obsidian Prism. Found a bug, made a theme, or want a new feature? Issues and pull requests are welcome.",
+      botSub: "Released under GPL-3.0-only, the same license as Obsidian Prism. Found a bug, made a theme, or want a new feature? Issues and pull requests are welcome — and if it makes your T3 Code better, a Star and a share go a long way.",
       botDocs: "Install Docs",
       botIssues: "Feedback",
       botLicense: "License",
       footerMid: "Open source · GPL-3.0-only · Visuals and motion ported from RMvdesi/obsidian-prism",
       footerRepo: "GitHub Repository",
       footerGuide: "AI Install Guide",
+      metaTitle: "T3Code Prism UI — Beautiful, and never in the dark | T3 Code usage HUD, Liquid Glass & desk pets",
+      metaDescription: "Open-source UI overlay for T3 Code: a Claude Desktop-style context meter, multi-pool quota rings, live throughput, Liquid Glass settings and Dock, Canvas prism rim, WebGL2 glyph ripple, 11 themes, 31 Obsidian Prism engines, and desk companions. One prompt lets an AI assistant install it. macOS / Linux / Windows.",
+      ogImageAlt: "T3Code Prism UI — context meter, multi-pool quota rings, Liquid Glass and desk companions",
+      shareLabel: "Share",
+      shareAria: "Share T3Code Prism UI",
+      shareX: "X",
+      shareWeibo: "Weibo",
+      shareReddit: "Reddit",
+      shareTelegram: "Telegram",
+      shareCopy: "Copy link",
+      shareCopied: "Link copied — go share it",
+      shareText: "T3Code Prism UI — context meter, multi-pool quota rings, Liquid Glass, prism rim and desk companions for T3 Code. One prompt lets an AI assistant install it.",
     },
   };
 
@@ -211,8 +235,8 @@
 
   const SHOWCASE = {
     overview: {
-      dark: "./assets/hero-dark.png",
-      light: "./assets/hero-light.png",
+      dark: "./assets/hero-dark.webp",
+      light: "./assets/hero-light.webp",
       zhTitle: "新会话的统计概览",
       enTitle: "New-Chat Stats Overview",
       zhCap: "在桌面、网页和手机上都自动适配；配色、雪帽纹样和桌宠都跟着当前主题走。",
@@ -371,6 +395,14 @@
   const COMPARE_CARDS = ["dock", "studio", "extras", "usage", "stage", "theme"];
 
   let lang = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q) {
+        const ql = q.toLowerCase();
+        if (ql === "en" || ql.startsWith("en-")) return "en";
+        if (ql === "zh" || ql.startsWith("zh")) return "zh";
+      }
+    } catch {}
     try {
       const saved = localStorage.getItem("prism-site-lang");
       if (saved === "zh" || saved === "en") return saved;
@@ -708,7 +740,31 @@
   document.querySelectorAll("[data-theme-step]").forEach(b => b.addEventListener("click", stopThemeCycle));
   themeRail?.addEventListener("click", (e) => { if (e.target.closest?.("button")) stopThemeCycle(); });
 
-  const applyLang = (next) => {
+  const syncSiteMeta = () => {
+    const dict = I18N[lang];
+    const isEn = lang === "en";
+    const base = "https://alexliaopoly.github.io/t3code-prism-ui/";
+    const canonical = isEn ? base + "?lang=en" : base;
+    document.title = dict.metaTitle;
+    const setMeta = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (el && val !== undefined) el.setAttribute("content", val);
+    };
+    setMeta('meta[name="description"]', dict.metaDescription);
+    setMeta('meta[property="og:title"]', dict.metaTitle);
+    setMeta('meta[property="og:description"]', dict.metaDescription);
+    setMeta('meta[property="og:url"]', canonical);
+    setMeta('meta[property="og:locale"]', isEn ? "en_US" : "zh_CN");
+    setMeta('meta[property="og:locale:alternate"]', isEn ? "zh_CN" : "en_US");
+    setMeta('meta[property="og:image:alt"]', dict.ogImageAlt);
+    setMeta('meta[name="twitter:title"]', dict.metaTitle);
+    setMeta('meta[name="twitter:description"]', dict.metaDescription);
+    setMeta('meta[name="twitter:image:alt"]', dict.ogImageAlt);
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink) canonicalLink.setAttribute("href", canonical);
+  };
+
+  const applyLang = (next, opts = {}) => {
     lang = next === "en" ? "en" : "zh";
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     try { localStorage.setItem("prism-site-lang", lang); } catch {}
@@ -717,6 +773,10 @@
       const k = el.dataset.i18n;
       if (dict[k] !== undefined) el.textContent = dict[k];
     });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const k = el.dataset.i18nAria;
+      if (dict[k] !== undefined) el.setAttribute("aria-label", dict[k]);
+    });
     document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.langBtn === lang));
     });
@@ -724,6 +784,14 @@
       b.setAttribute("aria-label",Number(b.dataset.themeStep)>0 ? (lang==="zh"?"下一个主题":"Next theme") : (lang==="zh"?"上一个主题":"Previous theme"));
     });
     document.querySelectorAll(".cmp-knob").forEach(k=>k.setAttribute("aria-label",lang==="zh"?"对比分割线":"Comparison divider"));
+    syncSiteMeta();
+    if (opts.syncUrl) {
+      try {
+        const u = new URL(location.href);
+        if (lang === "en") u.searchParams.set("lang", "en"); else u.searchParams.delete("lang");
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch {}
+    }
     syncThemePlayLabel();
     renderGalleryCaps();
     renderShowcase();
@@ -733,7 +801,7 @@
 
   // Language switcher buttons
   document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
-    btn.addEventListener("click", () => applyLang(btn.dataset.langBtn));
+    btn.addEventListener("click", () => applyLang(btn.dataset.langBtn, { syncUrl: true }));
   });
 
   // Showcase tab & dark/light switchers
@@ -1066,6 +1134,37 @@
     });
   });
 
+  // Share buttons: language-aware links with UTM tags
+  const shareLink = (channel) => {
+    const params = new URLSearchParams();
+    if (lang === "en") params.set("lang", "en");
+    params.set("utm_source", channel);
+    params.set("utm_medium", "social");
+    params.set("utm_campaign", "site_share");
+    return "https://alexliaopoly.github.io/t3code-prism-ui/?" + params.toString();
+  };
+  document.querySelectorAll("[data-share]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const kind = btn.dataset.share;
+      const dict = I18N[lang] || I18N.zh;
+      if (kind === "copy") {
+        const link = shareLink("copy");
+        let ok = false;
+        try { await navigator.clipboard.writeText(link); ok = true; } catch { ok = fallbackCopy(link); }
+        showToast(ok ? dict.shareCopied : dict.copyFail);
+        return;
+      }
+      const url = shareLink(kind);
+      const text = dict.shareText;
+      let target = "";
+      if (kind === "x") target = "https://x.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
+      else if (kind === "weibo") target = "https://service.weibo.com/share/share.php?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(text);
+      else if (kind === "reddit") target = "https://www.reddit.com/submit?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(text);
+      else if (kind === "telegram") target = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text);
+      if (target) window.open(target, "_blank", "noopener,noreferrer");
+    });
+  });
+
   // Silently keep the release badge pointed at the latest stable GitHub Release.
   (() => {
     const verEl = document.getElementById("site-release-ver");
@@ -1086,5 +1185,5 @@
   })();
 
   initCompareCards();
-  applyLang(lang);
+  applyLang(lang, { syncUrl: false });
 })();

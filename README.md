@@ -12,15 +12,22 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="Platforms: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="Tests: 29 passing" />
+  <img src="https://img.shields.io/badge/tests-34%20passing-2ea44f?style=flat-square" alt="Tests: 34 passing" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="Last commit" />
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest"><img src="https://img.shields.io/github/v/release/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=6c47ff" alt="Latest release" /></a>
 </p>
 
 <p align="center">
   <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 Official Website</b></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><b>⭐ Star on GitHub</b></a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/">🌐 Official Website</a> · <a href="docs/promo-kit.md">📣 Share the project</a>
+</p>
+
+> **New in v1.0.8 (2027-01-02):** a major desk-pet upgrade — bouncy bubbles that hug each sprite's head, a quick action bar (`Alt+Shift+C`: donut, coffee, trick, stack, doze, habitat, codex), nine slash-command micro-theatres, dynamic camp hand-offs and live workflow reactions — plus root-cause fixes for Settings and chat-timeline auto-scroll / jumping.
 
 <p align="center">
   <img src="docs/assets/hero-dark.png" alt="T3 Code new-chat screen with the Prism stats card, Obsidian Prism companions and the message box" width="880" />
@@ -265,7 +272,7 @@ enhancer. Work carefully and report what you changed.
    source directory (https://github.com/Barometer-2002/t3code-enhancer, release matching the
    installed T3 Code version). If the enhancer is not installed yet, install it first following
    its README, then continue here.
-3. In this repository run `node --test test/prism.test.mjs` and confirm all 29 tests pass.
+3. In this repository run `node --test test/prism.test.mjs` and confirm all 34 tests pass.
 4. From the repository root run `./install.sh <path-to-t3code-enhancer-source>`. Use
    `--no-companions` only if I explicitly ask for the lightweight install without companion assets.
 5. On macOS the installer registers the loopback-only stats service (127.0.0.1:18482) as a
@@ -473,7 +480,7 @@ Patching the desktop app re-signs it ad-hoc, so macOS asks once for your login p
 ## Development
 
 ```bash
-node --test test/prism.test.mjs                  # 29 tests, no T3 Code needed
+node --test test/prism.test.mjs                  # 34 tests, no T3 Code needed
 node scripts/install-overlay.mjs --help          # installer options
 ```
 

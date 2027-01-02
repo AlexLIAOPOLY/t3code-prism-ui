@@ -12,15 +12,22 @@
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555555?style=flat-square" alt="플랫폼: macOS, Linux, Windows" />
-  <img src="https://img.shields.io/badge/tests-29%20passing-2ea44f?style=flat-square" alt="테스트: 29개 통과" />
+  <img src="https://img.shields.io/badge/tests-34%20passing-2ea44f?style=flat-square" alt="테스트: 34개 통과" />
   <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><img src="https://img.shields.io/badge/website-live-0a84ff?style=flat-square" alt="공식 웹사이트" /></a>
   <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><img src="https://img.shields.io/github/stars/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=f5b301" alt="GitHub Stars" /></a>
   <img src="https://img.shields.io/github/last-commit/AlexLIAOPOLY/t3code-prism-ui?style=flat-square" alt="최근 커밋" />
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest"><img src="https://img.shields.io/github/v/release/AlexLIAOPOLY/t3code-prism-ui?style=flat-square&color=6c47ff" alt="최신 릴리스" /></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/"><b>🌐 공식 웹사이트</b></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/AlexLIAOPOLY/t3code-prism-ui/stargazers"><b>⭐ GitHub에서 스타 누르기</b></a> · <a href="https://alexliaopoly.github.io/t3code-prism-ui/">🌐 공식 웹사이트</a> · <a href="docs/promo-kit.md">📣 공유하기</a>
+</p>
+
+> **v1.0.8 신규 기능 (2027-01-02)**: 데스크 펫 대규모 업그레이드 — 머리 위에 붙는 탄성 말풍선, 빠른 액션 바(`Alt+Shift+C`: 도넛 / 커피 / 재주 / 쌓기 / 낮잠 / 소품 / 도감), 슬래시 명령 미니 극장 9종, 동적 진영 교대, 실시간 연동. 설정 페이지와 채팅 타임라인의 자동 스크롤·튀는 문제도 근본 해결했습니다.
 
 <p align="center">
   <img src="docs/assets/hero-dark.png" alt="Prism 통계 카드, Obsidian Prism 컴패니언, 메시지 박스가 보이는 T3 Code 새 채팅 화면" width="880" />
@@ -210,7 +217,7 @@ T3 Code는 빠르고 로컬 우선이며 확장 가능합니다. 다만 많은 C
 
 1. 먼저 이 저장소의 README와 install.sh를 읽어 주세요.
 2. 사전 요구 사항 확인: Node.js 18+, Python 3.9+, T3 Code 데스크톱 앱, 로컬 t3code-enhancer 소스 디렉터리(https://github.com/Barometer-2002/t3code-enhancer , 설치된 T3 Code와 맞는 릴리스). enhancer가 아직 없다면 그 README에 따라 먼저 설치한 뒤 여기로 돌아와 주세요.
-3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 29개 테스트가 모두 통과하는지 확인해 주세요.
+3. 이 저장소에서 `node --test test/prism.test.mjs`를 실행해 34개 테스트가 모두 통과하는지 확인해 주세요.
 4. 저장소 루트에서 `./install.sh <t3code-enhancer 소스 디렉터리 경로>`를 실행해 주세요. 컴패니언 자산 없이 가볍게 설치하라고 제가 명시한 경우에만 `--no-companions`를 붙여 주세요.
 5. macOS에서는 설치 스크립트가 루프백 전용 통계 서비스(127.0.0.1:18482)를 LaunchAgent로 등록합니다. 다른 OS에서는 `python3 server/prism_stats.py`를 백그라운드로 실행하거나 자동 시작에 추가해 주세요.
 6. 오버레이를 적용하려면 T3 Code가 완전히 종료되었는지(트레이 아이콘 포함) 확인한 뒤, enhancer 소스 디렉터리에서 `node cli.cjs install`(이미 설치되어 있으면 `node cli.cjs repair`)을 실행하고 T3 Code를 다시 실행해 주세요.
@@ -393,7 +400,7 @@ install.sh  원 커맨드 설치 스크립트
 ## 개발
 
 ```bash
-node --test test/prism.test.mjs                  # 29개 테스트, T3 Code 불필요
+node --test test/prism.test.mjs                  # 34개 테스트, T3 Code 불필요
 node scripts/install-overlay.mjs --help          # 설치 스크립트 옵션
 ```
 

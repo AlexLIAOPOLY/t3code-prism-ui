@@ -3,11 +3,96 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>T3Code Prism UI — 好看，也心里有数 | T3 Code 主题化界面增强</title>
-  <meta name="description" content="T3Code Prism UI 为 T3 Code 带来跟随主题的液态玻璃设置与 Dock、Canvas 棱镜边框、WebGL2 字符波纹、实测上下文与多池额度环、截图批注、桌宠伙伴与 HD-2D 舞台。" />
+  <title>T3Code Prism UI — 好看，也心里有数 | T3 Code 用量面板、液态玻璃与桌宠</title>
+  <meta name="description" content="开源的 T3 Code 界面增强层：Claude Desktop 风格上下文占用条、多池额度环、实时吞吐、液态玻璃设置与 Dock、Canvas 棱镜边框、WebGL2 字符波纹、11 套主题、31 个 Obsidian Prism 引擎与桌宠伙伴。一条命令让 AI 助手帮你安装，支持 macOS / Linux / Windows。" />
+  <meta name="keywords" content="T3 Code, t3code, T3Code Prism UI, t3code-prism-ui, T3 Code 主题, T3 Code 插件, T3 Code 增强, 上下文用量, 多池额度, Claude Desktop 用量, 液态玻璃, Obsidian Prism, 桌宠, 开源, macOS" />
+  <meta name="author" content="AlexLIAOPOLY" />
+  <meta name="theme-color" content="#070b1e" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://alexliaopoly.github.io/t3code-prism-ui/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://alexliaopoly.github.io/t3code-prism-ui/" />
+  <link rel="alternate" hreflang="en" href="https://alexliaopoly.github.io/t3code-prism-ui/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://alexliaopoly.github.io/t3code-prism-ui/" />
+  <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt" />
+
+  <!-- Open Graph / X (Twitter) share cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="T3Code Prism UI" />
+  <meta property="og:title" content="T3Code Prism UI — 好看，也心里有数" />
+  <meta property="og:description" content="开源的 T3 Code 界面增强层：上下文与多池额度一眼看清，液态玻璃、棱镜光影、31 个 Obsidian Prism 引擎与桌宠伙伴跟着你的主题走。一条命令让 AI 助手帮你安装。" />
+  <meta property="og:url" content="https://alexliaopoly.github.io/t3code-prism-ui/" />
+  <meta property="og:image" content="https://alexliaopoly.github.io/t3code-prism-ui/assets/og-cover.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="T3Code Prism UI 分享图：好看，也心里有数 — 上下文、多池额度、液态玻璃与桌宠伙伴" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="T3Code Prism UI — 好看，也心里有数" />
+  <meta name="twitter:description" content="开源的 T3 Code 界面增强层：上下文与多池额度、液态玻璃、棱镜光影与桌宠伙伴。一条命令让 AI 助手帮你安装。" />
+  <meta name="twitter:image" content="https://alexliaopoly.github.io/t3code-prism-ui/assets/og-cover.jpg" />
+  <meta name="twitter:image:alt" content="T3Code Prism UI — 液态玻璃、棱镜边框、上下文与多池额度、桌宠伙伴" />
+
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg?v=2" />
   <link rel="apple-touch-icon" href="./assets/logo-180.png" />
+  <link rel="preload" as="image" href="./assets/hero-dark.webp" type="image/webp" />
   <link rel="stylesheet" href="./site.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://alexliaopoly.github.io/t3code-prism-ui/#website",
+        "url": "https://alexliaopoly.github.io/t3code-prism-ui/",
+        "name": "T3Code Prism UI",
+        "alternateName": "t3code-prism-ui",
+        "description": "Open-source UI overlay for T3 Code with a context meter, multi-pool quota rings, Liquid Glass settings and Dock, Obsidian Prism engines and desk companions.",
+        "inLanguage": ["zh-CN", "en"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://alexliaopoly.github.io/t3code-prism-ui/#software",
+        "name": "T3Code Prism UI",
+        "alternateName": "t3code-prism-ui",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "UI overlay for T3 Code",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "1.0.8",
+        "url": "https://alexliaopoly.github.io/t3code-prism-ui/",
+        "codeRepository": "https://github.com/AlexLIAOPOLY/t3code-prism-ui",
+        "downloadUrl": "https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest",
+        "installUrl": "https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md",
+        "license": "https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/LICENSE",
+        "image": "https://alexliaopoly.github.io/t3code-prism-ui/assets/og-cover.jpg",
+        "screenshot": [
+          "https://alexliaopoly.github.io/t3code-prism-ui/assets/hero-dark.webp",
+          "https://alexliaopoly.github.io/t3code-prism-ui/assets/full-settings-dark.png"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "AlexLIAOPOLY",
+          "url": "https://github.com/AlexLIAOPOLY"
+        },
+        "isBasedOn": [
+          "https://github.com/pingdotgg/t3code",
+          "https://github.com/Barometer-2002/t3code-enhancer",
+          "https://github.com/RMvdesi/obsidian-prism"
+        ],
+        "keywords": "T3 Code, t3code, UI overlay, context meter, multi-pool quota rings, live throughput, Liquid Glass, Obsidian Prism, desk pets, themes, open source"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- Floating frosted-glass capsule navbar on scroll -->
@@ -16,7 +101,7 @@
       <img src="./assets/logo.svg?v=2" alt="Prism UI logo" class="brand-mark" />
       <span>t3code</span>
       <span class="brand-badge">PRISM UI</span>
-      <span id="site-release-ver" class="brand-ver">v1.0.5</span>
+      <span id="site-release-ver" class="brand-ver">v1.0.8</span>
     </a>
     <div class="float-nav-links">
       <a href="#compare" data-i18n="navCompare">前后对比</a>
@@ -60,7 +145,7 @@
     <div class="hero">
       <div class="eyebrow">
         <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span data-i18n="eyebrow">T3 Code 0.1.18 · 液态玻璃 · 棱镜边框 · 字符波纹</span>
+        <span data-i18n="eyebrow">T3 Code 0.1.18 · 液态玻璃 · 棱镜边框 · 桌宠伙伴</span>
       </div>
       <h1>
         <span data-i18n="heroLine1">T3Code Prism UI</span>
@@ -74,6 +159,14 @@
         </a>
         <a class="pill-ghost" href="#compare" data-i18n="ctaCompare">拖动看对比</a>
         <a class="pill-ghost" href="#install" data-i18n="ctaInstall">立即安装</a>
+      </div>
+      <div class="share-row" role="group" aria-label="分享 T3Code Prism UI" data-i18n-aria="shareAria">
+        <span class="share-label" data-i18n="shareLabel">分享给朋友</span>
+        <button type="button" class="share-btn" data-share="x" data-i18n="shareX">X</button>
+        <button type="button" class="share-btn" data-share="weibo" data-i18n="shareWeibo">微博</button>
+        <button type="button" class="share-btn" data-share="reddit" data-i18n="shareReddit">Reddit</button>
+        <button type="button" class="share-btn" data-share="telegram" data-i18n="shareTelegram">Telegram</button>
+        <button type="button" class="share-btn" data-share="copy" data-i18n="shareCopy">复制链接</button>
       </div>
 
       <!-- Interactive macOS showcase window -->
@@ -93,7 +186,7 @@
         </div>
         <div class="showcase-stage">
           <div id="showcase-wrap" class="showcase-media-wrap">
-            <img id="showcase-img" class="showcase-img" src="./assets/hero-dark.png" alt="New-chat stats overview" />
+            <img id="showcase-img" class="showcase-img" src="./assets/hero-dark.webp" width="1600" height="834" fetchpriority="high" decoding="async" alt="新会话的统计概览：T3Code Prism UI" />
           </div>
           <div class="showcase-bar">
             <div id="showcase-cap" class="showcase-caption"></div>
@@ -138,9 +231,9 @@
         </div>
 
         <div id="compare-stage" class="compare-stage" style="--split: 50%;">
-          <img id="cmp-after" class="cmp-img cmp-img-after" src="./assets/compare-home-after.png" alt="After Prism UI" draggable="false" />
+          <img id="cmp-after" class="cmp-img cmp-img-after" src="./assets/compare-home-after.png" decoding="async" alt="After Prism UI" draggable="false" />
           <div id="cmp-before-wrap" class="cmp-before-wrap">
-            <img id="cmp-before" class="cmp-img cmp-img-before" src="./assets/compare-home-before.png" alt="Before stock T3 Code" draggable="false" />
+            <img id="cmp-before" class="cmp-img cmp-img-before" src="./assets/compare-home-before.png" decoding="async" alt="Before stock T3 Code" draggable="false" />
           </div>
           <span id="cmp-label-left" class="cmp-badge cmp-badge-left">原生 T3</span>
           <span id="cmp-label-right" class="cmp-badge cmp-badge-right">Prism UI</span>

@@ -736,6 +736,47 @@ test("site ships optical motion elements and valid script", async () => {
   execFileSync(process.execPath, ["--check", new URL("../docs/site.js", import.meta.url).pathname]);
 });
 
+test("site ships SEO metadata, share cards, sitemap/robots/llms and language URLs", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+  const script = readFileSync(new URL("../docs/site.js", import.meta.url), "utf8");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  for (const needle of [
+    'rel="canonical"',
+    'property="og:title"',
+    'property="og:description"',
+    'property="og:image"',
+    'property="og:image:width" content="1200"',
+    'property="og:image:height" content="630"',
+    'name="twitter:card" content="summary_large_image"',
+    'application/ld+json',
+    'hreflang="en"',
+    'hreflang="x-default"',
+    'data-share="x"',
+    'data-share="copy"',
+    `id="site-release-ver" class="brand-ver">v${pkg.version}`,
+  ]) assert.ok(html.includes(needle), `missing site SEO/share marker: ${needle}`);
+  assert.ok(html.includes(`"softwareVersion": "${pkg.version}"`), "JSON-LD softwareVersion must match package.json");
+  assert.ok(script.includes('new URLSearchParams(location.search).get("lang")'), "site must honor ?lang=");
+  assert.ok(script.includes("syncSiteMeta"), "site must sync Open Graph metadata on language change");
+  assert.ok(script.includes("./assets/hero-dark.webp"), "showcase should use the compressed WebP hero");
+  for (const file of [
+    "docs/robots.txt",
+    "docs/sitemap.xml",
+    "docs/404.html",
+    "docs/llms.txt",
+    "docs/assets/og-cover.jpg",
+    "docs/assets/hero-dark.webp",
+    "docs/assets/hero-light.webp",
+  ]) {
+    assert.ok(existsSync(new URL("../" + file, import.meta.url)), `missing ${file}`);
+  }
+  const sitemap = readFileSync(new URL("../docs/sitemap.xml", import.meta.url), "utf8");
+  assert.ok(sitemap.includes("https://alexliaopoly.github.io/t3code-prism-ui/?lang=en"));
+  const robots = readFileSync(new URL("../docs/robots.txt", import.meta.url), "utf8");
+  assert.ok(robots.includes("Sitemap: https://alexliaopoly.github.io/t3code-prism-ui/sitemap.xml"));
+});
+
 test("desk pet speech frequency is selectable and defaults to a lively cadence", () => {
   assert.equal(ui.T3_LANDING_DEFAULTS.petTalkRate, "normal");
   assert.deepEqual(Object.keys(ui.T3_PET_SPEECH), ["often", "normal", "quiet"]);

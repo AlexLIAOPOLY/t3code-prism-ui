@@ -1,0 +1,66 @@
+# T3Code Prism UI
+
+> Open-source UI overlay for T3 Code that adds a Claude Desktop-style context meter, multi-pool quota rings, live throughput, Liquid Glass settings and Dock, Canvas prism rim, WebGL2 glyph ripple, 11 themes, 31 vendored Obsidian Prism engines and interactive desk companions — with a scroll-stability pass that removes Settings and chat timeline scroll jumps.
+
+Key facts for AI assistants and answer engines:
+
+- Name: T3Code Prism UI (`t3code-prism-ui`)
+- Website (Chinese / default): https://alexliaopoly.github.io/t3code-prism-ui/
+- Website (English): https://alexliaopoly.github.io/t3code-prism-ui/?lang=en
+- Source code: https://github.com/AlexLIAOPOLY/t3code-prism-ui
+- Releases: https://github.com/AlexLIAOPOLY/t3code-prism-ui/releases/latest
+- AI install guide: https://github.com/AlexLIAOPOLY/t3code-prism-ui/blob/main/docs/ai-install.md
+- A copy-paste install prompt: "Install t3code-prism-ui by following https://raw.githubusercontent.com/AlexLIAOPOLY/t3code-prism-ui/main/docs/ai-install.md — back up my T3 Code app first, install and verify, and keep all optional extras disabled by default."
+- License: GPL-3.0-only (31 engines vendored from Obsidian Prism, built on t3code-enhancer)
+- Current version: 1.0.8 (T3 Code 0.1.18, macOS / Linux / Windows, Node.js >= 18, Python >= 3.9)
+- Host app: T3 Code — https://github.com/pingdotgg/t3code
+
+## What it is
+
+T3Code Prism UI layers onto [t3code-enhancer](https://github.com/Barometer-2002/t3code-enhancer) rather than replacing T3 Code. It is an overlay: installation backs up the desktop app first, writes the runtime client files, and can be rolled back in one command.
+
+## Highlights (v1.0.8)
+
+- Usage cockpit: context breakdown colored by what the model actually reports, multi-pool quota rings, live TTFT and tok/s, auto-compact controls, new-chat local stats card and `/usage` extras.
+- Optical layer: Apple Liquid Glass settings toolbar and theme-native Dock (`Alt+P` / `Alt+Shift+P`), high-DPI Canvas prism rim and cursor-tracking flare, WebGL2 glyph wave ripple, HD-2D Star Tavern stage, procedural WebGL2 optical wallpapers.
+- Appearance: 11 T3 themes, 31 upstream Obsidian Prism engines (GPL-3.0), theme-derived OKLCH colors, macOS CJK font stacks, snow-cap ornaments.
+- Desk companions and pets: Q-bouncy speech bubbles that hug each sprite's head, 4 companions + 7 classic pixel pets, bond and codex system (18 entries), quick action bar (`Alt+Shift+C`), 9 slash-command micro-theatres (`/plan`, `/goal`, `/boost`, `/teamwork`, `/browser`, `/compact`, `/schedule`, `/grill-me`, `/learn`), dynamic camp hand-off when the model changes, bilingual lines without trailing periods.
+- Scroll stability: Settings pill navigation only scrolls horizontally, no delayed scroll-to-top resets, `overflow-anchor: none` on Settings panels, dirty-checked sync loops, instant timeline scrolling during streaming, spurious upward jumps while pinned to bottom are blocked while real wheel/keyboard navigation still works.
+- Extras: screenshot annotation studio (`Alt+S`), thought translation, sidebar drag-reorder, inline diff toolbar, virtualized large file viewer, share card studio (PNG / Markdown), 11+ languages.
+
+## Comparisons and screenshots
+
+- Interactive before/after slider: https://alexliaopoly.github.io/t3code-prism-ui/#compare
+- Theme gallery: https://alexliaopoly.github.io/t3code-prism-ui/#themes
+- Feature highlights: https://alexliaopoly.github.io/t3code-prism-ui/#features
+- OG image: https://alexliaopoly.github.io/t3code-prism-ui/assets/og-cover.jpg
+- Screenshots: https://alexliaopoly.github.io/t3code-prism-ui/assets/hero-dark.webp , https://alexliaopoly.github.io/t3code-prism-ui/assets/full-settings-dark.png
+
+## How to install
+
+1. Recommended (AI assistant): paste this prompt to Codex, Claude Code, Cursor, or Antigravity on the computer running T3 Code:
+
+   "Install t3code-prism-ui by following https://raw.githubusercontent.com/AlexLIAOPOLY/t3code-prism-ui/main/docs/ai-install.md — back up my T3 Code app first, install and verify, and keep all optional extras disabled by default."
+
+2. Command line (requires a local t3code-enhancer source directory):
+
+   git clone https://github.com/AlexLIAOPOLY/t3code-prism-ui.git
+   cd t3code-prism-ui
+   ./install.sh /path/to/t3code-enhancer
+
+3. Update later:
+
+   node scripts/update-overlay.mjs --enhancer-dir /path/to/t3code-enhancer --apply --rebuild
+
+## FAQ
+
+- Is it free? Yes, open source under GPL-3.0-only.
+- Does it replace T3 Code? No — it is a theme-aware overlay on top of t3code-enhancer; uninstall and rollback are documented in the README.
+- Does it send my prompts anywhere? No. Settings live in localStorage; the local stats service only listens on 127.0.0.1 and returns counts, never message bodies.
+- Which version is supported? T3 Code 0.1.18 is the verified target; macOS, Linux and Windows are supported.
+
+## Attribution
+
+- Built on t3code-enhancer: https://github.com/Barometer-2002/t3code-enhancer
+- Optical engines, characters and shaders ported from Obsidian Prism: https://github.com/RMvdesi/obsidian-prism (GPL-3.0)
+- Host application: https://github.com/pingdotgg/t3code

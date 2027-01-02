@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexliaopoly.github.io/t3code-prism-ui/sitemap.xml
