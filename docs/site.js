@@ -996,19 +996,13 @@
     else if (e.key === "ArrowRight") { e.preventDefault(); stepLightbox(1); }
   });
 
-  // Floating capsule navbar, reading progress & active section indicator
+  // Floating capsule navbar & active section indicator
   const floatNav = document.getElementById("float-nav");
-  const readProgress = document.getElementById("read-progress");
   const navLinks = [...document.querySelectorAll(".float-nav-links a[href^='#']")];
   const navTargets = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const syncFloatNav = () => {
     const y = window.scrollY;
     if (floatNav) floatNav.classList.toggle("is-visible", y > 360);
-    if (readProgress) {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, y / max));
-      readProgress.style.transform = `scaleX(${p.toFixed(4)})`;
-    }
     if (navTargets.length) {
       let activeId = navTargets[0].id;
       const mark = y + Math.min(260, window.innerHeight * 0.32);

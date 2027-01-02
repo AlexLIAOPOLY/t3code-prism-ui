@@ -731,9 +731,11 @@ test("site ships optical motion elements and valid script", async () => {
   const { execFileSync } = await import("node:child_process");
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   const script = readFileSync(new URL("../docs/site.js", import.meta.url), "utf8");
-  for (const id of ["hero-prism-canvas", "theme-play", "cmp-gallery", "themes", "read-progress", "back-top", "lightbox-prev", "lightbox-next", "lightbox-count"]) {
+  for (const id of ["hero-prism-canvas", "theme-play", "cmp-gallery", "themes", "back-top", "lightbox-prev", "lightbox-next", "lightbox-count"]) {
     assert.ok(html.includes(`id="${id}"`), `missing site element: ${id}`);
   }
+  assert.ok(!html.includes("read-progress"), "reading progress line stays removed per user request");
+  assert.ok(!script.includes("read-progress") && !script.includes("readProgress"), "reading progress script stays removed");
   for (const marker of ['class="metrics"', 'data-count="11"', 'class="kicker"', 'data-i18n="kCmp"']) {
     assert.ok(html.includes(marker), `missing page polish marker: ${marker}`);
   }
