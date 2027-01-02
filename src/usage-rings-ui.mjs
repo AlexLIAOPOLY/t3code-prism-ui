@@ -6,7 +6,7 @@
 
 // --- Pure Helper Functions ---
 
-export const T3_PRISM_VERSION = "1.0.6";
+export const T3_PRISM_VERSION = "1.0.7";
 export const T3_PRISM_REPO = "AlexLIAOPOLY/t3code-prism-ui";
 
 function t3ParseSemver(raw) {
@@ -7484,7 +7484,7 @@ export function t3RoutePath(win = globalThis.window) {
 
 export const T3_LANDING_DEFAULTS = Object.freeze({
   card:true, range:"all", heat:"theme", pet:true, petKind:"crab", petColor:"theme",
-  petSize:"m", petMotion:true, petWhere:"all",
+  petSize:"m", petMotion:true, petWhere:"all", petHabitat:"auto", petWinter:"auto", petDock:true,
   greeting:"default", name:"", petName:"", petTalk:true, petTalkRate:"normal", petHex:"#e0785a", petPos:-1,
   heatmap:true, footer:true, lang:"auto", companions:"crab",
 });
@@ -7494,6 +7494,8 @@ const T3_LANDING_CHOICES = {
   petColor:["coral","theme","blue","green","gray","custom"], greeting:["default","time","off"],
   lang:["auto","zh","zh-CN","zh-TW","en","ja","ko","es","fr","de","tr","vi","pt-BR"],
   companions:["crab","quad","quad-minis","r:c1","r:k1","r:d1","r:w1","pixel"],
+  petHabitat:["auto","lamp","lantern","candle","campfire","crystal","starjar","cactus","hourglass","coffee","books","vinyl"],
+  petWinter:["auto","on","off"],
   petSize:["s","m","l"], petWhere:["all","new"], petTalkRate:["often","normal","quiet"],
 };
 const T3_LANDING_KEY = "t3e-prism-landing";
@@ -7511,6 +7513,69 @@ export function t3CleanPetLine(line) {
   const s = String(line ?? "").trim();
   if (!s) return "";
   return s.replace(/。+$/, "").replace(/(?<!\.)\.$/, "").trimEnd();
+}
+
+export function t3ResolvePetCamp(modelLabel) {
+  const s = String(modelLabel ?? "").toLowerCase();
+  if (!s) return "";
+  if (/gemini|neon|carbon|helium|hydrogen|antigravity|orchestrator/.test(s)) return "gemini";
+  if (/gpt|codex|\bo[134](?:\b|-)|openai/.test(s)) return "gpt";
+  if (/deepseek|qwen|glm|kimi|minimax|doubao/.test(s)) return "deepseek";
+  if (/claude|opus|sonnet|haiku|anthropic/.test(s)) return "claude";
+  return "";
+}
+
+const T3_SLASH_THEATERS = new Set(["plan","goal","boost","teamwork","browser","compact","schedule","grill-me","learn"]);
+export function t3ExtractSlashCmd(text) {
+  const m = String(text ?? "").trim().match(/^\/([a-z][a-z0-9-]*)(?:\s|$)/i);
+  if (!m) return "";
+  const raw = m[1].toLowerCase();
+  const norm = raw === "swarm" ? "teamwork" : raw;
+  return T3_SLASH_THEATERS.has(norm) ? norm : "";
+}
+
+export function t3StreamSpeedTier(tokPerSec) {
+  const n = Number(tokPerSec);
+  if (!Number.isFinite(n) || n <= 0) return 2;
+  if (n < 35) return 1;
+  if (n < 95) return 2;
+  return 3;
+}
+
+const T3_PET_SPECIES_LABEL = Object.freeze({
+  clawd: ["Clawd", "螃蟹"],
+  cat: ["Cat", "小猫"],
+  dragon: ["Dragon", "小龙"],
+  whale: ["Whale", "小鲸"],
+  mini: ["Mini Crab", "小螃蟹"],
+});
+export function t3FormatPetBondEvent(detail, zh = false) {
+  if (!detail || detail.hydrated) return null;
+  if (Array.isArray(detail.leveledUpSpecies) && detail.leveledUpSpecies.length) {
+    const sp = detail.leveledUpSpecies[0];
+    const [nameEn, nameZh] = T3_PET_SPECIES_LABEL[sp] || [sp, sp];
+    const xp = Number(detail.snapshot?.pets?.[sp]?.xp ?? 0);
+    const lv = typeof t3PrismBondCore !== "undefined" && typeof t3PrismBondCore?.resolveBondLevel === "function"
+      ? t3PrismBondCore.resolveBondLevel(xp).lv
+      : Math.min(5, Math.floor(Math.max(0, xp) / 100) + 1);
+    return {
+      kind: "levelUp",
+      species: sp,
+      level: lv,
+      text: t3CleanPetLine(zh ? `${nameZh} 羁绊升到 Lv.${lv} 啦！越来越默契！` : `${nameEn} reached Bond Lv.${lv}! Closer than ever!`),
+    };
+  }
+  if (detail.discoveredNew) {
+    const unlocked = Object.values(detail.snapshot?.codex || {}).filter(v => (v?.n || 0) > 0 || (v?.p?.length || 0) > 0).length;
+    const primarySp = Object.keys(detail.grantedBySpecies || {})[0] || "";
+    return {
+      kind: "codexUnlock",
+      species: primarySp,
+      unlocked,
+      text: t3CleanPetLine(zh ? `新互动图鉴点亮啦！（已解锁 ${unlocked}/18）` : `New Codex entry lit up! (${unlocked}/18 unlocked)`),
+    };
+  }
+  return null;
 }
 
 export const T3_PET_CHAT = Object.freeze({
@@ -8119,6 +8184,164 @@ export const T3_PET_INTERACT = Object.freeze({
       ["Five-minute break sounds wise", "Agreed — rest fuels great code~"],
     ]),
   }),
+  campSwitch: Object.freeze({
+    zh: Object.freeze([
+      "队长交接完毕，交给我来带队！",
+      "收到信号，新阵营闪亮登场！",
+      "换防成功，气势拉满～",
+      "旗帜已接过，全员就位！",
+      "哈，轮到我上C位发光咯",
+      "阵营切换完成，继续一起冲！",
+    ]),
+    en: Object.freeze([
+      "Captain handoff complete — I've got the helm!",
+      "Signal received — new camp stepping up!",
+      "Clean rotation, vibes locked in~",
+      "Banner passed, squad in formation!",
+      "Haha, my turn in the spotlight!",
+      "Camp switched cleanly — onward together!",
+    ]),
+  }),
+  vialHigh: Object.freeze({
+    zh: Object.freeze([
+      "上下文快满啦，要不要用 /compact 压缩一下？",
+      "记忆瓶快到顶咯，整理一下更丝滑！",
+      "有点挤啦，给对话瘦个身再继续吧",
+      "进度条变暖橙色了，提醒你及时压缩哦～",
+      "容量报警！点一下压缩我就能轻松呼吸",
+      "行囊塞得满满的，整理好再出发呗？",
+    ]),
+    en: Object.freeze([
+      "Context is getting full — try /compact soon?",
+      "Memory vial is near the top — tidy up for smooth sails!",
+      "Getting cozy in here, a quick trim will help",
+      "Running warm on context — great moment to compact~",
+      "Capacity alert! A quick squeeze helps me breathe",
+      "Backpack is stuffed — repack before the next sprint?",
+    ]),
+  }),
+  errorComfort: Object.freeze({
+    zh: Object.freeze([
+      "别慌，报错线索就在眼前，我们一起搞定它",
+      "小插曲而已，修好立马满血复活！",
+      "摸摸头，翻车一次离正解更近一步～",
+      "先深呼吸，把错误行号揪出来看一眼",
+      "没关系呀，我拿小本子帮你盯着日志呢",
+      "跌倒了拍拍灰，再试一回合就稳咯！",
+    ]),
+    en: Object.freeze([
+      "No panic — the clue is right there, we've got this",
+      "Tiny hiccup — back to full health in no time!",
+      "Deep breath, one snag puts us closer to the fix~",
+      "Let's peek at the line number together",
+      "All good, I'm keeping an eye on the logs for you",
+      "Dust off and run it back — smooth next try!",
+    ]),
+  }),
+  trickShow: Object.freeze({
+    zh: Object.freeze([
+      "看我独家小才艺，掌声在哪里！",
+      "限时加演一场，开心吗？",
+      "咚咚锵！今日份桌面小剧场开演～",
+      "来啦来啦，全套连招奉上！",
+      "表演模式启动，记得给我打满分",
+      "看仔细咯，这一招可不容易学！",
+    ]),
+    en: Object.freeze([
+      "Signature trick incoming — applause please!",
+      "Surprise encore show — loving it?",
+      "Drumroll! Desk mini-theater is live~",
+      "Here comes the full combo!",
+      "Showtime engaged — secret ten out of ten?",
+      "Watch closely, took ages to nail this move!",
+    ]),
+  }),
+  doze: Object.freeze({
+    zh: Object.freeze([
+      "先眯一小会儿，有事戳我就醒～",
+      "挂个小月亮，充电五分钟",
+      "打个小哈欠，进入省电模式",
+      "安静蜷在边缘打个盹儿",
+      "晚安一小下，随时叫我起来干活",
+    ]),
+    en: Object.freeze([
+      "Quick catnap — poke me anytime to wake up~",
+      "Hanging a tiny moon, recharging for a bit",
+      "Little yawn — power-save mode on",
+      "Curling up quietly right on the rim",
+      "Mini snooze — call whenever you're ready",
+    ]),
+  }),
+  wakeUp: Object.freeze({
+    zh: Object.freeze([
+      "哈欠——伸个懒腰，满血复活啦！",
+      "醒啦醒啦，刚刚梦到甜甜圈了",
+      "电量 100%，继续陪你打怪！",
+      "眨眨眼，立刻回到岗位报到",
+      "精神抖擞，今天还想一起做点啥？",
+    ]),
+    en: Object.freeze([
+      "Yawn — big stretch, back to full battery!",
+      "Wide awake! Just dreamed about donuts",
+      "Charge 100%, ready for the next quest!",
+      "Blink blink — right back on watch",
+      "Bright-eyed and ready — what are we building?",
+    ]),
+  }),
+  habitat: Object.freeze({
+    zh: Object.freeze([
+      "换上新摆件，桌面氛围感拉满啦！",
+      "这个小摆件好配今天的主题～",
+      "布置完毕，小角落变得更温馨咯",
+      "哇，光影一照感觉像换了个新房间",
+      "新道具就位，干活心情都变甜了！",
+    ]),
+    en: Object.freeze([
+      "Fresh desk prop — cozy vibes maxed out!",
+      "This little piece matches the theme so nicely~",
+      "All set — our corner feels extra comfy",
+      "Ooh, that glow makes it feel like a brand-new room",
+      "New prop placed — instant mood boost!",
+    ]),
+  }),
+  slashMap: Object.freeze({
+    plan: Object.freeze({
+      zh: Object.freeze(["蓝图铺开！先想清楚再动手最稳", "军师模式启动，一起画好路线图～"]),
+      en: Object.freeze(["Blueprint out! Thinking twice cuts clean", "Strategist mode on — sketching our roadmap~"]),
+    }),
+    goal: Object.freeze({
+      zh: Object.freeze(["系上小头带，锁定目标全速冲！", "决心值爆表，这次一定拿下！"]),
+      en: Object.freeze(["Headband tied — eyes locked on the finish!", "Full grit engaged — we're landing this!"]),
+    }),
+    boost: Object.freeze({
+      zh: Object.freeze(["护目镜戴好，高能模式全开！", "能量水晶蓄满，思路飙升～"]),
+      en: Object.freeze(["Goggles on — overdrive engaged!", "Crystal charged — thinking at warp speed~"]),
+    }),
+    teamwork: Object.freeze({
+      zh: Object.freeze(["小旗子挥起来，全队一起上！", "集合啦！协作效率翻倍！"]),
+      en: Object.freeze(["Flag raised — whole squad rolling out!", "Assemble! Teamwork multiplier active!"]),
+    }),
+    browser: Object.freeze({
+      zh: Object.freeze(["墨镜冲浪板就绪，上网巡逻去！", "哗啦——踩着浪花找答案去咯"]),
+      en: Object.freeze(["Shades and board ready — web surf time!", "Splash — riding the waves for fresh answers"]),
+    }),
+    compact: Object.freeze({
+      zh: Object.freeze(["呼——揉成小云团，瞬间轻盈啦！", "整理完毕，记忆空间又宽敞咯"]),
+      en: Object.freeze(["Poof — folded into a tidy little cloud!", "Freshly packed — tons of breathing room now"]),
+    }),
+    schedule: Object.freeze({
+      zh: Object.freeze(["沙漏翻过来，定时守卫已上线～", "怀表就位，到点我会准时敲你"]),
+      en: Object.freeze(["Hourglass flipped — timer watch active~", "Pocket watch set — right on the dot"]),
+    }),
+    "grill-me": Object.freeze({
+      zh: Object.freeze(["聚光灯打亮，灵魂拷问环节开始！", "小话筒递给你，咱们把细节盘透"]),
+      en: Object.freeze(["Spotlight on — deep-dive interview time!", "Mic handed over — let's sharpen every edge"]),
+    }),
+    learn: Object.freeze({
+      zh: Object.freeze(["翻开小笔记本，把经验好好记下来～", "叮！又攒到一个值得收藏的小技巧"]),
+      en: Object.freeze(["Notebook open — saving this gem for later~", "Ding! Another crisp lesson tucked away"]),
+    }),
+  }),
 });
 
 // Pick a line that has not been said recently; reuse the pool once it runs dry.
@@ -8459,15 +8682,28 @@ html.dark .t3e-pet-say::after{background:color-mix(in srgb,var(--app-theme-surfa
 .t3e-pet-say[data-speaker="dragon"]{--t3e-pet-accent:#6da8e8}
 .t3e-pet-say[data-speaker="whale"]{--t3e-pet-accent:#3b82f6}
 .t3e-pet-say[data-speaker="mini"]{--t3e-pet-accent:#d97706}
+.t3e-pet-say[data-mood="celebrate"]{border-color:color-mix(in srgb,#f59e0b 62%,var(--app-theme-border,var(--border)));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 24px color-mix(in srgb,#f59e0b 26%,rgba(15,23,42,.12))}
+.t3e-pet-say[data-mood="worry"]{border-color:color-mix(in srgb,#ef4444 52%,var(--app-theme-border,var(--border)))}
 .t3e-pet-say[data-pop="1"]:not([hidden]){animation:t3e-bubble-pop .42s cubic-bezier(.22,1,.36,1) 1,t3e-bubble-float 2.8s ease-in-out .44s infinite}
-.t3e-pet-say[data-pop="1"][data-mood="feed"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="excited"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="trick"]:not([hidden]){animation:t3e-bubble-pop .42s cubic-bezier(.22,1,.36,1) 1,t3e-bubble-wiggle .72s ease-in-out .42s 1,t3e-bubble-float 2.8s ease-in-out 1.15s infinite}
+.t3e-pet-say[data-pop="1"][data-mood="feed"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="excited"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="trick"]:not([hidden]),.t3e-pet-say[data-pop="1"][data-mood="celebrate"]:not([hidden]){animation:t3e-bubble-pop .42s cubic-bezier(.22,1,.36,1) 1,t3e-bubble-wiggle .72s ease-in-out .42s 1,t3e-bubble-float 2.8s ease-in-out 1.15s infinite}
 .t3e-pet-say[data-closing="1"]:not([hidden]){animation:t3e-bubble-out .17s ease-in forwards!important}
 .t3e-pet-say[data-motion="0"]{animation:none!important}
 @keyframes t3e-bubble-pop{0%{opacity:0;transform:translateY(8px) scale(.56,.46)}48%{opacity:1;transform:translateY(-4px) scale(1.06,1.08)}72%{transform:translateY(1.5px) scale(.97,.97)}88%{transform:translateY(-.5px) scale(1.015,1.015)}100%{opacity:1;transform:translateY(0) scale(1,1)}}
 @keyframes t3e-bubble-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-2.5px) rotate(-.35deg)}}
 @keyframes t3e-bubble-wiggle{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-2.4deg) scale(1.03)}45%{transform:rotate(2.2deg) scale(1.03)}70%{transform:rotate(-1.2deg) scale(1.01)}}
 @keyframes t3e-bubble-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(6px) scale(.62,.52)}}
-@media (prefers-reduced-motion:reduce){.t3e-pet-say,.t3e-pet-say::before,.t3e-pet-say::after{animation:none!important;transition:none!important}}
+.t3e-pet-fx{position:fixed;z-index:17;pointer-events:none;user-select:none;font-size:13px;line-height:1;will-change:transform,opacity;animation:t3e-pet-fx-rise .92s cubic-bezier(.18,.84,.32,1) forwards}
+@keyframes t3e-pet-fx-rise{0%{opacity:0;transform:translate(-50%,2px) scale(.55)}18%{opacity:1;transform:translate(calc(-50% + var(--fx-dx,0px)*.35),-10px) scale(1.12)}100%{opacity:0;transform:translate(calc(-50% + var(--fx-dx,0px)),-38px) scale(.86) rotate(var(--fx-rot,0deg))}}
+.t3e-pet-paw{position:fixed;z-index:17;width:24px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 82%,rgba(255,255,255,.4));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--background))) 88%,transparent);color:var(--app-theme-text,var(--foreground));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 10px rgba(15,23,42,.12);font-size:12px;line-height:1;cursor:pointer;opacity:.52;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1),border-color .16s ease}
+.t3e-pet-paw:hover,.t3e-pet-paw[aria-expanded="true"],.t3e-pet-paw:focus-visible{opacity:1;transform:translateY(-1.5px) scale(1.06);border-color:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 65%,var(--border))}
+.t3e-pet-paw[hidden],.t3e-pet-bar[hidden]{display:none}
+.t3e-pet-bar{position:fixed;z-index:18;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--app-theme-border,var(--border)) 78%,rgba(255,255,255,.48));background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 94%,#fff 6%);color:var(--app-theme-text,var(--foreground));backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 10px 28px rgba(15,23,42,.16);transform-origin:bottom right;animation:t3e-bubble-pop .28s cubic-bezier(.22,1,.36,1) 1}
+html.dark .t3e-pet-bar{background:color-mix(in srgb,var(--app-theme-surface-raised,var(--card,var(--popover,var(--background)))) 92%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.48)}
+.t3e-pet-bar button{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:500;padding:4px 8px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--app-theme-text,var(--foreground));cursor:pointer;white-space:nowrap;transition:background .14s ease,transform .14s ease,border-color .14s ease}
+.t3e-pet-bar button:hover{background:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 15%,transparent);border-color:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 36%,transparent);transform:translateY(-1px)}
+.t3e-pet-bar button:active{transform:scale(.95)}
+.t3e-pet-badge{font-size:10px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--app-theme-accent,var(--primary)) 18%,transparent);color:var(--app-theme-accent,var(--primary));font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.t3e-pet-say,.t3e-pet-say::before,.t3e-pet-say::after,.t3e-pet-fx,.t3e-pet-bar,.t3e-pet-paw{animation:none!important;transition:none!important}}
 .t3e-prefs input[type=text]{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;width:180px}
 .t3e-prefs input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;vertical-align:middle}
 .t3e-prefs-reset{margin-top:8px;text-align:right}
@@ -8509,6 +8745,20 @@ html.dark .t3e-search-wrap{background:rgba(255,255,255,.08);border:1px solid rgb
 .t3e-prefs-row[hidden],.t3e-cat-block[hidden],.t3e-store-wrap[hidden],.t3e-prefs-toolbar[hidden]{display:none!important}
 `;
 
+const T3_PET_HABITAT_OPTIONS = Object.freeze([
+  ["auto","Auto (by time)","自动（随昼夜）"],
+  ["campfire","Campfire","篝火"],
+  ["lantern","Lantern","灯笼"],
+  ["lamp","Desk lamp","台灯"],
+  ["candle","Candle","蜡烛"],
+  ["crystal","Crystal","水晶"],
+  ["starjar","Star jar","星瓶"],
+  ["coffee","Coffee mug","咖啡杯"],
+  ["cactus","Cactus","仙人掌"],
+  ["books","Mini books","迷你书堆"],
+  ["vinyl","Vinyl record","黑胶唱片"],
+  ["hourglass","Hourglass","沙漏"],
+]);
 const T3_PREF_ROWS = [
   ["lang","Language","语言","For Prism UI, card, pet and settings (11 languages)","Prism 界面、卡片、桌宠与设置的语言（11 种语言）","langSelect"],
   ["greeting","New chat greeting","新会话问候语","By time of day, with your name","按时间问好，带上你的称呼",[["default","Original","原样"],["time","By time","按时间"],["off","Hidden","隐藏"]]],
@@ -8527,6 +8777,9 @@ const T3_PREF_ROWS = [
   ["petColor","Pet color","桌宠颜色","","",[["theme","Theme","主题"],["coral","Coral","珊瑚"],["blue","Blue","蓝"],["green","Green","绿"],["gray","Gray","灰"],["custom","Custom","自定义"]]],
   ["petSize","Size","大小","","",[["s","S","小"],["m","M","中"],["l","L","大"]]],
   ["petMotion","Animation","动画","Also off when the system reduces motion","系统开启“减弱动态效果”时也会关闭",[[true,"On","开"],[false,"Off","关"]]],
+  ["petHabitat","Habitat prop","桌面摆件","Desk prop beside companions (Auto follows time of day)","伙伴身旁的桌面小摆件（“自动”随昼夜切换）","habitatSelect"],
+  ["petWinter","Winter outfit","冬日装扮","Santa hat & scarf for Clawd","螃蟹的冬日圣诞帽与围巾",[["auto","Auto","自动"],["on","On","开启"],["off","Off","关闭"]]],
+  ["petDock","Pet action pill","桌宠互动浮钮","Show a subtle paw button on the composer corner to feed & play (Alt+Shift+C)","在输入框右上角显示小巧互动按钮，随时喂食、看才艺与开图鉴（Alt+Shift+C）",[[true,"On","开"],[false,"Off","关"]]],
   ["petWhere","Show pet in","桌宠显示在","","",[["all","All chats","所有会话"],["new","New chat only","仅新会话"]]],
 ];
 
@@ -8566,9 +8819,15 @@ export function t3StartLanding(win = globalThis.window) {
   const card = el("section","t3e-landing"); card.setAttribute("aria-label","Usage overview");
   const pet = el("button","t3e-pet"); pet.type = "button";
   const bubble = el("div","t3e-pet-say"); bubble.setAttribute("role","status");
+  const petPaw = el("button","t3e-pet-paw","🐾"); petPaw.type = "button"; petPaw.hidden = true;
+  petPaw.setAttribute("aria-label","Pet actions"); petPaw.setAttribute("aria-expanded","false");
+  const petBar = el("div","t3e-pet-bar"); petBar.setAttribute("role","toolbar"); petBar.hidden = true;
   let nextSpeech = 0, lastActor = null, lastSpeakerKind = "", wasBusy = false, justDone = false, lastLine = "", lastTalkRate = settings.petTalkRate;
-  let bubbleRaf = 0, bubbleCloseTimer = 0, banterTimer = 0, popFlipTimer = 0, dragCheckTimer = 0;
+  let bubbleRaf = 0, bubbleCloseTimer = 0, banterTimer = 0, popFlipTimer = 0, dragCheckTimer = 0, errorClearTimer = 0;
   let lastModelLabel = "", lastTypeChimeAt = 0, lastSlashChimeAt = 0, lastCopyChimeAt = 0, lastModelChimeAt = 0, lastSendChimeAt = 0, lastRubAt = 0, lastPokeClickAt = 0, lastPokeActorId = "";
+  let activeCamp = "claude", lastAppliedHabitat = "", wasYielding = false, lastVialBubbleAt = 0, lastDiffBlockCount = 0, turnHasError = false;
+  let lastSlashKey = "", lastSlashKeyAt = 0, lastRippleAt = 0, lastRimMoveAt = 0, lastBondToastAt = 0, trickIdx = 0, petBarOpen = false, petBarLang = "", petBarSig = "";
+  const fxNodes = new Set();
   const pokeCombos = new Map();
   const rubState = new Map();
   const actorDragState = new Map();
@@ -8687,34 +8946,87 @@ export function t3StartLanding(win = globalThis.window) {
     sayUntil = now + (holdMs || rate.visibleMs);
     nextSpeech = Math.max(nextSpeech, now + rate.everyMs + Math.floor(Math.random()*rate.jitterMs));
   };
-  const say = (actor, now, working, why) => {
+  const spawnPetFx = (anchorEl, glyphs, kind = "") => {
+    if (!anchorEl || !Array.isArray(glyphs) || !glyphs.length || !settings.petMotion || win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const pos = t3MeasureSpriteAnchor(anchorEl, kind || actorKindOf(anchorEl));
+    if (!pos) return;
+    while (fxNodes.size > 12) {
+      const oldest = fxNodes.values().next().value;
+      if (!oldest) break;
+      fxNodes.delete(oldest);
+      oldest.remove?.();
+    }
+    const items = glyphs.slice(0, 4);
+    items.forEach((glyph, idx) => {
+      const n = el("span", "t3e-pet-fx", glyph);
+      const spread = items.length > 1 ? (idx - (items.length - 1) / 2) * 18 : 0;
+      const dx = Math.round(spread + (Math.random() - 0.5) * 12);
+      const rot = Math.round((Math.random() - 0.5) * 32);
+      n.style.left = Math.round(pos.centerX + spread * 0.45) + "px";
+      n.style.top = Math.round(Math.max(12, pos.headY - 4)) + "px";
+      n.style.animationDelay = (idx * 55) + "ms";
+      n.style.setProperty?.("--fx-dx", dx + "px");
+      n.style.setProperty?.("--fx-rot", rot + "deg");
+      fxNodes.add(n);
+      doc.body.append(n);
+      win.setTimeout?.(() => { fxNodes.delete(n); n.remove?.(); }, 1050 + idx * 60);
+    });
+  };
+  const readCodexCounts = () => {
+    const bc = typeof t3PrismBondCore !== "undefined" ? t3PrismBondCore : globalThis.__agPrismMascotBond;
+    try {
+      const snap = bc?.readSnapshot?.(win);
+      const unlocked = Object.values(snap?.codex || {}).filter(v => (v?.n || 0) > 0 || (v?.p?.length || 0) > 0).length;
+      return { unlocked, total: 18 };
+    } catch { return { unlocked: 0, total: 18 }; }
+  };
+  const refreshCodexBadges = () => {
+    const { unlocked, total } = readCodexCounts();
+    const label = `${unlocked}/${total}`;
+    for (const badge of doc.querySelectorAll(".t3e-pet-badge")) {
+      if (badge.textContent !== label) badge.textContent = label;
+    }
+  };
+  const say = (actor, now, working, why, extra = null) => {
     if (!settings.petTalk) return;
     const anchor = typeof actor === "function" ? actor() : actor;
     const kind = actorKindOf(anchor);
     const personaPool = T3_PET_INTERACT.persona[kind] ? pickSlotLines(T3_PET_INTERACT.persona[kind]) : [];
     const side = pickSlotLines;
-    let text = "", mood = "", startBanter = false;
+    let text = "", mood = "", startBanter = false, fx = null;
     if (why === "poke") {
       const usePersona = personaPool.length && Math.random() < 0.45;
       text = t3PetPick(usePersona ? personaPool : side(T3_PET_CHAT.poke), spoke);
-    } else if (why === "pokeCombo") { text = t3PetPick(side(T3_PET_INTERACT.pokeCombo), spoke); mood = "excited"; }
-    else if (why === "doubleClick") { text = t3PetPick(side(T3_PET_INTERACT.doubleClick), spoke); mood = "trick"; }
-    else if (why === "rub") { text = t3PetPick(side(T3_PET_INTERACT.rub), spoke); mood = "cozy"; }
-    else if (why === "feedDonut") { text = t3PetPick(side(T3_PET_INTERACT.feedDonut), spoke); mood = "feed"; }
-    else if (why === "feedCoffee") { text = t3PetPick(side(T3_PET_INTERACT.feedCoffee), spoke); mood = "feed"; }
+    } else if (why === "pokeCombo") { text = t3PetPick(side(T3_PET_INTERACT.pokeCombo), spoke); mood = "excited"; fx = ["✨","♪"]; }
+    else if (why === "doubleClick") { text = t3PetPick(side(T3_PET_INTERACT.doubleClick), spoke); mood = "trick"; fx = ["✨","★"]; }
+    else if (why === "rub") { text = t3PetPick(side(T3_PET_INTERACT.rub), spoke); mood = "cozy"; fx = ["♥","♪"]; }
+    else if (why === "feedDonut") { text = t3PetPick(side(T3_PET_INTERACT.feedDonut), spoke); mood = "feed"; fx = ["🍩","♥","✨"]; }
+    else if (why === "feedCoffee") { text = t3PetPick(side(T3_PET_INTERACT.feedCoffee), spoke); mood = "feed"; fx = ["☕","⚡","✨"]; }
     else if (why === "toss") { text = t3PetPick(side(T3_PET_INTERACT.toss), spoke); mood = "excited"; }
-    else if (why === "stack") { text = t3PetPick(side(T3_PET_INTERACT.stack), spoke); mood = "trick"; }
-    else if (why === "mini") {
+    else if (why === "stack") { text = t3PetPick(side(T3_PET_INTERACT.stack), spoke); mood = "trick"; fx = ["★","✨"]; }
+    else if (why === "trickShow") { text = t3PetPick(side(T3_PET_INTERACT.trickShow), spoke); mood = "trick"; fx = ["✨","★"]; }
+    else if (why === "campSwitch") { text = t3PetPick(side(T3_PET_INTERACT.campSwitch), spoke); mood = "excited"; fx = ["✨","★"]; }
+    else if (why === "vialHigh") { text = t3PetPick(side(T3_PET_INTERACT.vialHigh), spoke); mood = "worry"; }
+    else if (why === "errorComfort") { text = t3PetPick(side(T3_PET_INTERACT.errorComfort), spoke); mood = "cozy"; }
+    else if (why === "doze") { text = t3PetPick(side(T3_PET_INTERACT.doze), spoke); mood = "cozy"; }
+    else if (why === "wakeUp") { text = t3PetPick(side(T3_PET_INTERACT.wakeUp), spoke); mood = "excited"; fx = ["✨"]; }
+    else if (why === "habitat") {
+      const propLabel = extra?.label ? (extra.label + " · ") : "";
+      text = propLabel + t3PetPick(side(T3_PET_INTERACT.habitat), spoke); mood = "cozy"; fx = ["✨"];
+    } else if (why === "mini") {
       const miniPool = side(T3_PET_INTERACT.mini).concat(side(T3_PET_INTERACT.persona.mini));
-      text = t3PetPick(miniPool, spoke); mood = "excited";
+      text = t3PetPick(miniPool, spoke); mood = "excited"; fx = ["★"];
     } else if (why === "typingQ") text = t3PetPick(side(T3_PET_INTERACT.typingQ), spoke);
     else if (why === "typingBang") { text = t3PetPick(side(T3_PET_INTERACT.typingBang), spoke); mood = "excited"; }
-    else if (why === "slashCmd") text = t3PetPick(side(T3_PET_INTERACT.slashCmd), spoke);
-    else if (why === "send") { text = t3PetPick(side(T3_PET_INTERACT.send), spoke); mood = "excited"; }
+    else if (why === "slashCmd") {
+      const scSlot = extra?.cmd && T3_PET_INTERACT.slashMap?.[extra.cmd];
+      text = t3PetPick(side(scSlot || T3_PET_INTERACT.slashCmd), spoke);
+      mood = scSlot ? "excited" : "";
+    } else if (why === "send") { text = t3PetPick(side(T3_PET_INTERACT.send), spoke); mood = "excited"; }
     else if (why === "copied") text = t3PetPick(side(T3_PET_INTERACT.copied), spoke);
     else if (why === "modelShift") text = t3PetPick(side(T3_PET_INTERACT.modelShift), spoke);
     else if (why === "rate") text = t3PetPick(side(T3_PET_CHAT.rate[settings.petTalkRate] || T3_PET_CHAT.rate.normal), spoke);
-    else if (why === "done") { text = t3PetPick(side(T3_PET_CHAT.done), spoke); mood = "excited"; }
+    else if (why === "done") { text = t3PetPick(side(T3_PET_CHAT.done), spoke); mood = "excited"; fx = ["✨"]; }
     else if (why === "busy") text = t3PetPick(side(T3_PET_CHAT.busy), spoke);
     else {
       const peers = rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
@@ -8745,9 +9057,21 @@ export function t3StartLanding(win = globalThis.window) {
     }
     if (startBanter || !text) return;
     cancelBanter();
-    showDirectLine(anchor || lastActor, text, now, mood);
+    const targetEl = anchor || lastActor;
+    if (fx && targetEl) spawnPetFx(targetEl, fx, kind);
+    showDirectLine(targetEl, text, now, mood);
   };
-  const updateSpeech = (actor, working, force, why) => {
+  const countDiffBlocks = () => doc.querySelectorAll('[data-diff-line-type],[data-line-type],.t3e-diff-bar').length;
+  const detectTurnError = () => {
+    const scope = [...doc.querySelectorAll('[data-message-role="assistant"]')].at(-1) || doc.querySelector('[data-chat-composer-form]');
+    if (!scope) return false;
+    return [...scope.querySelectorAll('[role="alert"],[data-turn-error]')].some(n => {
+      if (n.closest?.(".t3e-pet-say")) return false;
+      const r = n.getBoundingClientRect?.();
+      return Boolean(r && r.width > 0 && r.height > 0 && String(n.textContent || "").trim());
+    });
+  };
+  const updateSpeech = (actor, working, force, why, extra = null) => {
     const now = Date.now();
     const rate = speechRate();
     const anchor = typeof actor === "function" ? actor() : actor;
@@ -8760,27 +9084,45 @@ export function t3StartLanding(win = globalThis.window) {
     if (!nextSpeech) nextSpeech = now + rate.firstMs;
     const wasWorking = wasBusy;
     wasBusy = working;
-    if (wasWorking && !working) {
-      justDone = true;
-      try { rig?.notify?.("streamDone"); rig?.notify?.("aura-complete"); } catch {}
+    if (!wasWorking && working) {
+      lastDiffBlockCount = countDiffBlocks();
+      turnHasError = false;
+      if (errorClearTimer) { win.clearTimeout?.(errorClearTimer); errorClearTimer = 0; }
     }
-    if (force) { cancelBanter(); say(actor,now,working,why || "poke"); justDone = false; }
-    else if (justDone && now >= sayUntil) { say(actor,now,working,"done"); justDone = false; }
+    if (wasWorking && !working) {
+      if (detectTurnError()) {
+        turnHasError = true;
+        if (errorClearTimer) win.clearTimeout?.(errorClearTimer);
+        errorClearTimer = win.setTimeout?.(() => { errorClearTimer = 0; turnHasError = false; }, 8000) ?? 0;
+        justDone = "error";
+        try { rig?.notify?.("streamDone", { error: true }); } catch {}
+      } else {
+        turnHasError = false;
+        justDone = "done";
+        try {
+          rig?.notify?.("streamDone", { error: false });
+          rig?.notify?.("aura-complete");
+          if (countDiffBlocks() > lastDiffBlockCount) rig?.notify?.("files-changed");
+        } catch {}
+      }
+    }
+    if (force) { cancelBanter(); say(actor,now,working,why || "poke",extra); justDone = false; }
+    else if (justDone && now >= sayUntil) { say(actor,now,working,justDone === "error" ? "errorComfort" : "done"); justDone = false; }
     else if (now >= nextSpeech || (!wasWorking && working && now >= sayUntil + 600)) say(actor,now,working,!wasWorking && working ? "busy" : "");
     if (now >= sayUntil) { hideBubble(false); return; }
     positionBubble();
     startBubbleFollow();
   };
-  const pokePixel = (why = "poke") => {
+  const pokePixel = (why = "poke", extra = null) => {
     lastInput = Date.now(); jumpUntil = lastInput+550;
-    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true,why); }
+    if (settings.petTalk) { refresh(); updateSpeech(pet,false,true,why,extra); }
     tick();
   };
-  const triggerActorSpeech = (actorEl, why) => {
+  const triggerActorSpeech = (actorEl, why, extra = null) => {
     if (!actorEl || !settings.petTalk) return;
     lastInput = Date.now();
     refresh();
-    updateSpeech(actorEl, false, true, why);
+    updateSpeech(actorEl, false, true, why, extra);
   };
   const handlePixelPokeClick = () => {
     const now = Date.now();
@@ -8830,8 +9172,8 @@ export function t3StartLanding(win = globalThis.window) {
   });
   const trim = el("style"); doc.head.appendChild(trim);
   let trimAt = 0;
-  card.hidden = pet.hidden = bubble.hidden = true;
-  doc.body.append(card,pet,bubble);
+  card.hidden = pet.hidden = bubble.hidden = petPaw.hidden = petBar.hidden = true;
+  doc.body.append(card,pet,bubble,petPaw,petBar);
 
   const timeout = ms => win.AbortSignal?.timeout?.(ms);
   const refresh = async () => {
@@ -8994,20 +9336,168 @@ export function t3StartLanding(win = globalThis.window) {
       triggerActorSpeech(actor, rec.count >= 3 ? "pokeCombo" : "poke");
     }, true);
   };
-  const showRig = (stack,shell,working) => {
-    const winter = Boolean(doc.documentElement.dataset.themeId?.includes("xmas") || /xmas|winter|snow/i.test(doc.documentElement.className) || trim.textContent.length > 0 || [11,0,1].includes(new Date().getMonth()));
-    const state = { mascot:settings.companions, streaming:working, winter, camp:"claude",
+  const findCampLeaderEl = campName => {
+    if (!rigHost || rigHost.hidden) return null;
+    const prefix = campName === "gemini" ? "cat" : campName === "gpt" ? "dragon" : campName === "deepseek" ? "whale" : "clawd";
+    const list = [...rigHost.querySelectorAll(".ag-v2-mascot-actor")];
+    return list.find(n => String(n.getAttribute("data-mascot-id") || "").toLowerCase().startsWith(prefix)) || list[0] || null;
+  };
+  const detectComposerPopover = (shell, stack) => {
+    if (!shell || !stack) return false;
+    for (const pop of doc.querySelectorAll('[role="listbox"],[role="menu"],[data-slot="popover-popup"],[data-slot="autocomplete-popup"],[data-composer-menu]')) {
+      if (pop.closest?.(".t3e-pet-bar,.t3e-pet-paw,.t3e-pet-say,.t3e-rig,.t3e-landing,.t3e-ctx-menu")) continue;
+      const r = visible(pop);
+      if (r && r.right > shell.left && r.left < shell.right && r.bottom >= stack.top - 104 && r.top <= stack.top + 36) return true;
+    }
+    return false;
+  };
+  const readLiveSpeedTier = working => {
+    if (!working) return 2;
+    const speedTxt = String(doc.querySelector(".t3e-ctx-speed")?.textContent || "");
+    const m = speedTxt.match(/([\d.]+)\s*tok\/s/i);
+    return m ? t3StreamSpeedTier(Number(m[1])) : 2;
+  };
+  const showRig = (stack,shell,working,yielding = false) => {
+    const winter = settings.petWinter === "on" ? true : settings.petWinter === "off" ? false
+      : Boolean(doc.documentElement.dataset.themeId?.includes("xmas") || /xmas|winter|snow/i.test(doc.documentElement.className) || trim.textContent.length > 0 || [11,0,1].includes(new Date().getMonth()));
+    const streamTier = readLiveSpeedTier(working);
+    const state = { mascot:settings.companions, streaming:working, streamTier, winter, camp:activeCamp,
+      hasError:turnHasError, yieldMode:yielding ? "peek" : "none",
       reducedMotion:!settings.petMotion || Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) };
     if (!rigHost) {
       rigHost = el("div","t3e-rig");
       bindRigInteractions(rigHost);
       doc.body.append(rigHost);
+      lastAppliedHabitat = "";
     }
     Object.assign(rigHost.style,{ left:Math.round(shell.left)+"px", width:Math.round(shell.width)+"px", top:Math.round(stack.top-84+2)+"px" });
     rigHost.hidden = false;
-    if (!rig) { rig = rigModule.mountDualMascotStage(rigHost,state); rigSpec = JSON.stringify(state); }
-    else if (rigSpec !== JSON.stringify(state)) { rig.setState?.(state); rigSpec = JSON.stringify(state); }
+    const spec = JSON.stringify(state);
+    if (!rig) { rig = rigModule.mountDualMascotStage(rigHost,state); rigSpec = spec; lastAppliedHabitat = ""; }
+    else if (rigSpec !== spec) { rig.setState?.(state); rigSpec = spec; }
+    const desiredHab = settings.petHabitat || "auto";
+    if (lastAppliedHabitat !== desiredHab) {
+      lastAppliedHabitat = desiredHab;
+      try { rig?.setHabitatPreview?.(desiredHab); } catch {}
+    }
+    if (wasYielding && !yielding) {
+      try { rig?.notify?.("roof-land"); } catch {}
+    }
+    wasYielding = yielding;
   };
+  const PET_TRICK_DEMOS = ["theater","cheer","crabRide","bump","fire","toss","leapfrog"];
+  const runPetAction = action => {
+    lastInput = Date.now();
+    const hasRig = Boolean(rig && rigHost && !rigHost.hidden && useRig());
+    const actors = hasRig ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
+    const target = actors.length ? (findCampLeaderEl(activeCamp) || actors[0]) : (!pet.hidden ? pet : null);
+    const targetId = target?.getAttribute?.("data-mascot-id") || undefined;
+    if (action === "feedDonut") {
+      if (hasRig) { try { rig.feed?.(targetId, "donut"); } catch {} if (target) triggerActorSpeech(target, "feedDonut"); }
+      else pokePixel("feedDonut");
+    } else if (action === "feedCoffee") {
+      if (hasRig) { try { rig.feed?.(targetId, "coffee"); } catch {} if (target) triggerActorSpeech(target, "feedCoffee"); }
+      else pokePixel("feedCoffee");
+    } else if (action === "trick") {
+      if (hasRig) {
+        const demo = PET_TRICK_DEMOS[trickIdx % PET_TRICK_DEMOS.length];
+        trickIdx++;
+        try { rig.triggerDemo?.(demo); } catch {}
+        if (target) triggerActorSpeech(target, "trickShow");
+      } else pokePixel("trickShow");
+    } else if (action === "stack") {
+      if (hasRig) {
+        const stacked = Boolean(rig.getLayoutSnapshot?.()?.towers?.length > 0);
+        try { rig.triggerDemo?.(stacked ? "unstack" : "stack"); } catch {}
+        if (target) triggerActorSpeech(target, stacked ? "toss" : "stack");
+      } else pokePixel("doubleClick");
+    } else if (action === "nap") {
+      if (hasRig) {
+        const dozing = Boolean(rig.getLayoutSnapshot?.()?.dozing);
+        try { rig.triggerDemo?.(dozing ? "wake" : "doze"); } catch {}
+        if (target) triggerActorSpeech(target, dozing ? "wakeUp" : "doze");
+      } else pokePixel("poke");
+    } else if (action === "habitat") {
+      const list = T3_LANDING_CHOICES.petHabitat;
+      const curIdx = list.indexOf(settings.petHabitat || "auto");
+      const nextMode = list[(curIdx + 1) % list.length];
+      lastAppliedHabitat = nextMode;
+      save("petHabitat", nextMode);
+      try { rig?.setHabitatPreview?.(nextMode); } catch {}
+      const opt = T3_PET_HABITAT_OPTIONS.find(([id]) => id === nextMode);
+      const label = opt ? t(opt[1], opt[2]) : nextMode;
+      if (target) {
+        if (hasRig) triggerActorSpeech(target, "habitat", { label });
+        else pokePixel("habitat", { label });
+      }
+    } else if (action === "codex") {
+      petBarOpen = false;
+      petBar.hidden = true;
+      petPaw.setAttribute("aria-expanded", "false");
+      try { win.dispatchEvent(new win.Event("t3e-prism-open-codex")); } catch {}
+      return;
+    }
+    if (petBarOpen) renderPetBar(true);
+  };
+  const renderPetBar = (force = false) => {
+    const curLang = lang();
+    const hasRig = Boolean(rig && rigHost && !rigHost.hidden && useRig());
+    const snap = hasRig ? rig?.getLayoutSnapshot?.() : null;
+    const stacked = Boolean(snap?.towers?.length > 0);
+    const dozing = Boolean(snap?.dozing);
+    const { unlocked, total } = readCodexCounts();
+    const sig = JSON.stringify([curLang, hasRig, stacked, dozing, unlocked, settings.petHabitat]);
+    if (!force && petBarLang === curLang && petBarSig === sig) return;
+    petBarLang = curLang;
+    petBarSig = sig;
+    const mk = (emoji, label, act, badgeTxt = "") => {
+      const b = el("button", ""); b.type = "button"; b.dataset.petAct = act;
+      b.append(doc.createTextNode(emoji + " " + label));
+      if (badgeTxt) b.append(el("span", "t3e-pet-badge", badgeTxt));
+      b.addEventListener("click", ev => { ev.stopPropagation(); runPetAction(act); });
+      return b;
+    };
+    const items = [
+      mk("🍩", t("Donut","甜甜圈"), "feedDonut"),
+      mk("☕", t("Coffee","咖啡"), "feedCoffee"),
+      mk("🎭", t("Show","才艺"), "trick"),
+    ];
+    if (hasRig) {
+      items.push(mk(stacked ? "↘" : "🗼", stacked ? t("Unstack","散开") : t("Stack","叠叠乐"), "stack"));
+      items.push(mk(dozing ? "☀" : "🌙", dozing ? t("Wake","唤醒") : t("Nap","小憩"), "nap"));
+      items.push(mk("🪴", t("Prop","摆件"), "habitat"));
+    }
+    items.push(mk("📖", t("Codex","图鉴"), "codex", `${unlocked}/${total}`));
+    petBar.replaceChildren(...items);
+  };
+  const positionPetControls = (shell, stack, show) => {
+    petPaw.hidden = !show;
+    if (!show) {
+      petBar.hidden = true;
+      petPaw.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const pawLeft = Math.round(Math.max(8, Math.min(win.innerWidth - 32, shell.right - 26)));
+    const pawTop = Math.round(Math.max(8, stack.top - 26));
+    petPaw.style.left = pawLeft + "px";
+    petPaw.style.top = pawTop + "px";
+    petPaw.title = t("Pet actions (Alt+Shift+C)", "桌宠互动（Alt+Shift+C）");
+    petPaw.setAttribute("aria-expanded", String(petBarOpen));
+    if (!petBarOpen) { petBar.hidden = true; return; }
+    renderPetBar();
+    petBar.hidden = false;
+    const bw = petBar.offsetWidth || 320;
+    const bh = petBar.offsetHeight || 34;
+    const barLeft = Math.round(Math.max(8, Math.min(win.innerWidth - bw - 8, shell.right - bw)));
+    const barTop = Math.round(Math.max(8, stack.top - 32 - bh));
+    petBar.style.left = barLeft + "px";
+    petBar.style.top = barTop + "px";
+  };
+  petPaw.addEventListener("click", ev => {
+    ev.stopPropagation();
+    petBarOpen = !petBarOpen;
+    tick();
+  });
   const petColor = () => settings.petColor === "custom" ? settings.petHex : T3_PET_COLORS[settings.petColor];
   // The greeting is drawn with CSS so React keeps owning the title's text.
   const greet = title => {
@@ -9288,6 +9778,12 @@ export function t3StartLanding(win = globalThis.window) {
         if (sel && doc.activeElement !== sel && sel.value !== cur) sel.value = cur;
         continue;
       }
+      if (choices === "habitatSelect") {
+        const sel = box.querySelector('select[data-pref="petHabitat"]');
+        const cur = settings.petHabitat || "auto";
+        if (sel && doc.activeElement !== sel && sel.value !== cur) sel.value = cur;
+        continue;
+      }
       if (choices === "text") {
         const inp = box.querySelector(`input[data-pref="${key}"]`);
         if (inp && doc.activeElement !== inp && inp.value !== settings[key]) inp.value = settings[key];
@@ -9368,6 +9864,17 @@ export function t3StartLanding(win = globalThis.window) {
         row.append(label, sel); targetRows.append(row);
         continue;
       }
+      if (choices === "habitatSelect") {
+        const sel = el("select"); sel.dataset.pref = "petHabitat"; sel.setAttribute("aria-label",t(en,cn));
+        const cur = settings.petHabitat || "auto";
+        for (const [code, a, b] of T3_PET_HABITAT_OPTIONS) {
+          const opt = el("option","",t(a,b));
+          opt.value = code; opt.selected = cur === code; sel.append(opt);
+        }
+        sel.addEventListener("change", () => save("petHabitat", sel.value));
+        row.append(label, sel); targetRows.append(row);
+        continue;
+      }
       if (choices === "text") {
         const input = el("input"); input.type = "text"; input.maxLength = 24; input.value = settings[key];
         input.dataset.pref = key; input.setAttribute("aria-label",t(en,cn));
@@ -9388,9 +9895,16 @@ export function t3StartLanding(win = globalThis.window) {
       row.append(label,group); targetRows.append(row);
     }
     const codexRow = el("div","t3e-prefs-row"); codexRow.dataset.cat = "overview";
+    const codexLbl = el("div","");
+    const { unlocked: cxDone, total: cxTotal } = readCodexCounts();
+    codexLbl.append(doc.createTextNode(t("Companion Codex","伙伴图鉴") + " "), el("span","t3e-pet-badge",`${cxDone}/${cxTotal}`));
     const codexGrp = el("div","t3e-prefs-group");
-    codexGrp.append(button(t("Open","打开"), false, () => { try { win.dispatchEvent(new win.Event("t3e-prism-open-codex")); } catch {} }));
-    codexRow.append(el("div","",t("Companion Codex","伙伴图鉴")), codexGrp);
+    codexGrp.append(
+      button(t("Feed 🍩","喂甜甜圈"), false, () => { try { win.dispatchEvent(new win.CustomEvent("t3e-prism-pet-action",{detail:"feedDonut"})); } catch {} }),
+      button(t("Show 🎭","才艺秀"), false, () => { try { win.dispatchEvent(new win.CustomEvent("t3e-prism-pet-action",{detail:"trick"})); } catch {} }),
+      button(t("Open Codex","打开图鉴"), false, () => { try { win.dispatchEvent(new win.Event("t3e-prism-open-codex")); } catch {} })
+    );
+    codexRow.append(codexLbl, codexGrp);
     overviewRows.append(codexRow);
     overviewBlk.append(el("h3","t3e-cat-head",tr("catOverview","Overview & Companions")), overviewRows);
     const reset = el("div","t3e-prefs-reset");
@@ -9458,25 +9972,45 @@ export function t3StartLanding(win = globalThis.window) {
       }
       if (!showCard) heroWrap?.removeAttribute("data-t3e-has-card");
       card.hidden = !showCard;
-      // Detect model switch softly to trigger companion reaction.
+      // Detect model switch & dynamic provider camp handoff.
       const modelLbl = (doc.querySelector("[data-chat-provider-model-picker-label]")?.innerText || "").trim().slice(0, 80);
+      const prevCamp = activeCamp;
+      const resolvedCamp = t3ResolvePetCamp(modelLbl);
+      const campChanged = Boolean(resolvedCamp && resolvedCamp !== prevCamp && lastModelLabel);
+      if (resolvedCamp) activeCamp = resolvedCamp;
       if (modelLbl && lastModelLabel && modelLbl !== lastModelLabel) {
         const nowM = Date.now();
         try { rig?.notify?.("model-shift"); } catch {}
-        if (settings.petTalk && nowM - lastModelChimeAt > 25000 && nowM >= sayUntil + 400) {
+        if (settings.petTalk && (campChanged || nowM - lastModelChimeAt > 25000) && nowM >= sayUntil + 400) {
           lastModelChimeAt = nowM;
-          const pool = rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
-          const pick = pool.length ? pool[sayIndex % pool.length] : (pet.hidden ? null : pet);
-          if (pick) updateSpeech(pick, false, true, "modelShift");
+          const pick = campChanged ? (findCampLeaderEl(activeCamp) || (pet.hidden ? null : pet))
+            : ((() => { const pool = rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : []; return pool.length ? pool[sayIndex % pool.length] : (pet.hidden ? null : pet); })());
+          if (pick) updateSpeech(pick, false, true, campChanged ? "campSwitch" : "modelShift");
         }
       }
       if (modelLbl) lastModelLabel = modelLbl;
       // Desk pet on the composer's top edge.
       const showPet = !blocked && settings.pet && shell && (settings.petWhere === "all" || hero);
+      const yielding = showPet && useRig() ? detectComposerPopover(shell, stack) : false;
+      positionPetControls(shell, stack, Boolean(showPet && settings.petDock && !yielding));
+      // Context capacity alert (>= 80%, 10 min cooldown).
+      if (showPet && !yielding) {
+        const ctxBtn = [...doc.querySelectorAll('button,[role="button"]')].find(b => /^(Context|上下文)\s*([\d.]+)%/i.test(b.getAttribute("aria-label") || ""));
+        const ctxPct = Number(ctxBtn?.getAttribute("aria-label")?.match(/([\d.]+)%/)?.[1] || 0);
+        const nowC = Date.now();
+        if (ctxPct >= 80 && nowC - lastVialBubbleAt > 600000) {
+          lastVialBubbleAt = nowC;
+          try { rig?.notify?.("vial-high"); } catch {}
+          if (settings.petTalk) {
+            const leftEl = rigHost && !rigHost.hidden ? (rigHost.querySelector(".ag-v2-mascot-actor") || null) : (pet.hidden ? null : pet);
+            if (leftEl) updateSpeech(leftEl, false, true, "vialHigh");
+          }
+        }
+      }
       if (showPet && useRig()) {
         pet.hidden = true;
         const busy = Boolean(form.querySelector('button[aria-label*="Stop" i],button[aria-label*="Interrupt" i],button[aria-label*="Cancel" i],button[aria-label*="停止"],button[aria-label*="中断"],button[aria-label*="取消"]'));
-        showRig(stack,shell,busy);
+        showRig(stack,shell,busy,yielding);
         const pickActor = () => {
           const list = rigHost ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")] : [];
           return list.length ? list[sayIndex % list.length] : rigHost;
@@ -9484,6 +10018,7 @@ export function t3StartLanding(win = globalThis.window) {
         updateSpeech(pickActor,busy,takeRateFeedback(),"rate");
         return;
       }
+      wasYielding = false;
       if (!useRig()) dropRig(); else if (rigHost) rigHost.hidden = true;
       pet.hidden = !showPet;
       if (!showPet) { updateSpeech(null,false); return; }
@@ -9507,7 +10042,7 @@ export function t3StartLanding(win = globalThis.window) {
       pet.style.transition = drag ? "none" : "";
       pet.style.transform = "translateX("+walk+"px)";
       updateSpeech(pet,working,takeRateFeedback(),"rate");
-    } catch { card.hidden = pet.hidden = bubble.hidden = true; }
+    } catch { card.hidden = pet.hidden = bubble.hidden = petPaw.hidden = petBar.hidden = true; }
   };
 
   const touch = () => { lastInput = Date.now(); };
@@ -9527,12 +10062,19 @@ export function t3StartLanding(win = globalThis.window) {
     lastTypeFwdAt = now;
     const txt = String(ed.innerText ?? ed.value ?? "").trim();
     try { rig?.onUserType?.(txt); } catch {}
-    if (!settings.petTalk || !txt || now < sayUntil - 400) return;
+    if (!txt) return;
+    const slashCmd = t3ExtractSlashCmd(txt);
     const actor = pickActivePetEl();
-    if (!actor) return;
+    if (slashCmd && (slashCmd !== lastSlashKey || now - lastSlashKeyAt > 8000)) {
+      lastSlashKey = slashCmd; lastSlashKeyAt = now; lastSlashChimeAt = now;
+      try { rig?.notify?.("slash-cmd", { cmd: slashCmd }); } catch {}
+      if (settings.petTalk && actor) updateSpeech(actor, false, true, "slashCmd", { cmd: slashCmd });
+      return;
+    }
+    if (!settings.petTalk || now < sayUntil - 400 || !actor) return;
     if (/^\/[a-z]/i.test(txt) && txt.length <= 24 && now - lastSlashChimeAt > 12000) {
       lastSlashChimeAt = now;
-      try { rig?.notify?.("slash-cmd"); } catch {}
+      try { rig?.notify?.("slash-cmd", {}); } catch {}
       updateSpeech(actor, false, true, "slashCmd");
     } else if (/[?？]$/.test(txt) && txt.length >= 6 && now - lastTypeChimeAt > 18000) {
       lastTypeChimeAt = now;
@@ -9546,6 +10088,18 @@ export function t3StartLanding(win = globalThis.window) {
     const now = Date.now();
     if (now - lastSendChimeAt < 1200) return;
     lastSendChimeAt = now;
+    const ed = doc.querySelector('[data-chat-composer-form] [contenteditable="true"], [data-chat-composer-form] textarea');
+    const txt = String(ed?.innerText ?? ed?.value ?? "").trim();
+    const slashCmd = t3ExtractSlashCmd(txt);
+    if (slashCmd && (slashCmd !== lastSlashKey || now - lastSlashKeyAt > 4000)) {
+      lastSlashKey = slashCmd; lastSlashKeyAt = now;
+      try { rig?.notify?.("slash-cmd", { cmd: slashCmd }); } catch {}
+      if (settings.petTalk && now >= sayUntil - 200) {
+        const actor = pickActivePetEl();
+        if (actor) updateSpeech(actor, true, true, "slashCmd", { cmd: slashCmd });
+      }
+      return;
+    }
     try { rig?.notify?.("send"); } catch {}
     if (settings.petTalk && now >= sayUntil - 200 && Math.random() < 0.4) {
       const actor = pickActivePetEl();
@@ -9570,12 +10124,87 @@ export function t3StartLanding(win = globalThis.window) {
       if (actor) updateSpeech(actor, false, true, "copied");
     }
   };
+  const onBondUpdated = ev => {
+    refreshCodexBadges();
+    const info = t3FormatPetBondEvent(ev?.detail, zh());
+    if (!info || !settings.petTalk) return;
+    const now = Date.now();
+    if (info.kind !== "levelUp" && now - lastBondToastAt <= 2500) return;
+    lastBondToastAt = now;
+    const actor = (info.species && rigHost && !rigHost.hidden ? [...rigHost.querySelectorAll(".ag-v2-mascot-actor")].find(n => String(n.getAttribute("data-mascot-id") || "").toLowerCase().startsWith(info.species)) : null) || pickActivePetEl();
+    if (!actor) return;
+    spawnPetFx(actor, ["★","✨","♥"], info.species);
+    showDirectLine(actor, info.text, now, "celebrate", 5800);
+  };
+  const onPetActionEvent = ev => {
+    const act = typeof ev?.detail === "string" ? ev.detail : ev?.detail?.action;
+    if (act) runPetAction(act);
+  };
+  const onPetShortcut = e => {
+    if (e.key === "Escape" && petBarOpen) {
+      petBarOpen = false; tick(); return;
+    }
+    if (e.altKey && e.shiftKey && String(e.key || "").toLowerCase() === "c") {
+      if (petPaw.hidden) return;
+      e.preventDefault();
+      petBarOpen = !petBarOpen;
+      tick();
+    }
+  };
+  const onDocPointerDownPet = e => {
+    if (petBarOpen && !petBar.contains?.(e.target) && !petPaw.contains?.(e.target)) {
+      petBarOpen = false;
+      petBar.hidden = true;
+      petPaw.setAttribute("aria-expanded", "false");
+    }
+    if (!rig || !rigHost || rigHost.hidden || wasYielding) return;
+    if (rigHost.contains?.(e.target) || petBar.contains?.(e.target) || petPaw.contains?.(e.target)) return;
+    const now = Date.now();
+    if (now - lastRippleAt <= 900) return;
+    const form = doc.querySelector("[data-chat-composer-form]");
+    const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
+    const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
+    if (!shell || !stack || Math.abs(e.clientY - stack.top) >= 260) return;
+    lastRippleAt = now;
+    try { rig.notify?.("ripple", { x: e.clientX - shell.left }); } catch {}
+  };
+  const onDocEffortClick = e => {
+    const btn = e.target?.closest?.('[data-model-picker-effort] button, [data-effort-row] button, button[data-effort-level], [data-effort-level], button[data-effort]');
+    if (!btn || !rig) return;
+    const raw = String(btn.getAttribute?.("data-effort-level") || btn.getAttribute?.("data-effort") || btn.innerText || "").trim();
+    if (/xhigh|极高/i.test(raw)) { try { rig.notify?.("effort-tier", { tier: "xhigh" }); } catch {} }
+    else if (/high|高/i.test(raw)) { try { rig.notify?.("effort-tier", { tier: "high" }); } catch {} }
+  };
+  const onDocRimMove = e => {
+    if (!rig || !rigHost || rigHost.hidden || !settings.petMotion || wasYielding) return;
+    const now = Date.now();
+    if (now - lastRimMoveAt < 85) return;
+    lastRimMoveAt = now;
+    const form = doc.querySelector("[data-chat-composer-form]");
+    const shell = visible(form?.closest('[data-slot="composer-shell"]') ?? form);
+    const stack = visible(doc.querySelector('[data-chat-composer-stack="true"]')) ?? shell;
+    if (!shell || !stack) { try { rig.setRimLight?.(null); } catch {} return; }
+    const dy = Math.abs(e.clientY - stack.top);
+    const insideX = e.clientX >= shell.left - 60 && e.clientX <= shell.right + 60;
+    if (dy <= 170 && insideX) {
+      const strength = Math.max(0.08, Math.min(1, 1 - dy / 170));
+      try { rig.setRimLight?.({ active: true, localX: e.clientX - shell.left, strength, toneKey: "default", dark: doc.documentElement.classList.contains("dark") }); } catch {}
+    } else {
+      try { rig.setRimLight?.(null); } catch {}
+    }
+  };
   doc.addEventListener("keydown",touch,{capture:true,passive:true});
   doc.addEventListener("pointerdown",touch,{capture:true,passive:true});
+  doc.addEventListener("pointerdown",onDocPointerDownPet,{capture:true,passive:true});
+  doc.addEventListener("pointermove",onDocRimMove,{passive:true});
+  doc.addEventListener("keydown",onPetShortcut,true);
   doc.addEventListener("input",onComposerInput,{capture:true,passive:true});
   doc.addEventListener("keydown",onComposerKey,{capture:true,passive:true});
   doc.addEventListener("click",onComposerSendClick,{capture:true,passive:true});
+  doc.addEventListener("click",onDocEffortClick,{capture:true,passive:true});
   doc.addEventListener("copy",onChatCopy,{capture:true,passive:true});
+  win.addEventListener("ag-prism:mascot-bond-updated", onBondUpdated);
+  win.addEventListener("t3e-prism-pet-action", onPetActionEvent);
   const refreshTrim = () => {
     trimAt = Date.now();
     const css = t3ThemeTrim(win,doc);
@@ -9605,7 +10234,7 @@ export function t3StartLanding(win = globalThis.window) {
   win.addEventListener("t3e-prism-prefs-filter",applySettingsFilter);
   const timer = win.setInterval(tick,300);
   tick();
-  return { tick, stop:() => { win.clearInterval(timer); cancelBanter(); stopBubbleFollow(); if (bubbleCloseTimer) win.clearTimeout?.(bubbleCloseTimer); if (popFlipTimer) win.clearTimeout?.(popFlipTimer); if (dragCheckTimer) win.clearTimeout?.(dragCheckTimer); if (spyRaf) win.cancelAnimationFrame?.(spyRaf); trimMo?.disconnect(); detachSpy(); doc.removeEventListener("keydown",touch,true); doc.removeEventListener("pointerdown",touch,true); doc.removeEventListener("input",onComposerInput,true); doc.removeEventListener("keydown",onComposerKey,true); doc.removeEventListener("click",onComposerSendClick,true); doc.removeEventListener("copy",onChatCopy,true); win.removeEventListener("t3e-prism-open-ai", onOpenAiCfg); win.removeEventListener("resize",tick); win.removeEventListener("hashchange",tick); win.removeEventListener("storage",onLandingStorage); win.removeEventListener("t3e-prism-landing-sync",onLandingSync); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove(); win.__t3ePrismLanding = false; } };
+  return { tick, stop:() => { win.clearInterval(timer); cancelBanter(); stopBubbleFollow(); if (bubbleCloseTimer) win.clearTimeout?.(bubbleCloseTimer); if (popFlipTimer) win.clearTimeout?.(popFlipTimer); if (dragCheckTimer) win.clearTimeout?.(dragCheckTimer); if (errorClearTimer) win.clearTimeout?.(errorClearTimer); if (spyRaf) win.cancelAnimationFrame?.(spyRaf); trimMo?.disconnect(); detachSpy(); for (const fxEl of fxNodes) fxEl.remove?.(); fxNodes.clear(); doc.removeEventListener("keydown",touch,true); doc.removeEventListener("pointerdown",touch,true); doc.removeEventListener("pointerdown",onDocPointerDownPet,true); doc.removeEventListener("pointermove",onDocRimMove); doc.removeEventListener("keydown",onPetShortcut,true); doc.removeEventListener("input",onComposerInput,true); doc.removeEventListener("keydown",onComposerKey,true); doc.removeEventListener("click",onComposerSendClick,true); doc.removeEventListener("click",onDocEffortClick,true); doc.removeEventListener("copy",onChatCopy,true); win.removeEventListener("ag-prism:mascot-bond-updated", onBondUpdated); win.removeEventListener("t3e-prism-pet-action", onPetActionEvent); win.removeEventListener("t3e-prism-open-ai", onOpenAiCfg); win.removeEventListener("resize",tick); win.removeEventListener("hashchange",tick); win.removeEventListener("storage",onLandingStorage); win.removeEventListener("t3e-prism-landing-sync",onLandingSync); win.removeEventListener("t3e-prism-prefs-filter",applySettingsFilter); card.remove(); trim.remove(); pet.remove(); bubble.remove(); petPaw.remove(); petBar.remove(); dropRig(); style.remove(); doc.querySelector(".t3e-prefs")?.remove(); doc.querySelector('.t3e-prefs-toolbar[data-t3e-prism-toolbar="1"]')?.remove(); win.__t3ePrismLanding = false; } };
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && window.location &&

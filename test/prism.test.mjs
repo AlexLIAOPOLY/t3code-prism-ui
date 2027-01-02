@@ -957,9 +957,13 @@ test("desk pet speech bubble hugs sprite head, stays bouncy, omits trailing peri
   for (const slot of [ui.T3_PET_CHAT.poke, ui.T3_PET_CHAT.busy, ui.T3_PET_CHAT.done, ui.T3_PET_CHAT.ambient, ...Object.values(ui.T3_PET_CHAT.rate)]) {
     for (const line of [...slot.zh, ...slot.en]) checkNoPeriod(line, "T3_PET_CHAT");
   }
-  for (const key of ["pokeCombo","doubleClick","rub","feedDonut","feedCoffee","toss","stack","mini","typingQ","typingBang","slashCmd","send","copied","modelShift"]) {
+  for (const key of ["pokeCombo","doubleClick","rub","feedDonut","feedCoffee","toss","stack","mini","typingQ","typingBang","slashCmd","send","copied","modelShift","campSwitch","vialHigh","errorComfort","trickShow","doze","wakeUp","habitat"]) {
     assert.equal(ui.T3_PET_INTERACT[key].zh.length, ui.T3_PET_INTERACT[key].en.length);
     for (const line of [...ui.T3_PET_INTERACT[key].zh, ...ui.T3_PET_INTERACT[key].en]) checkNoPeriod(line, key);
+  }
+  for (const [cmd, slot] of Object.entries(ui.T3_PET_INTERACT.slashMap)) {
+    assert.equal(slot.zh.length, slot.en.length, "slashMap." + cmd);
+    for (const line of [...slot.zh, ...slot.en]) checkNoPeriod(line, "slashMap." + cmd);
   }
   for (const [pk, slot] of Object.entries(ui.T3_PET_INTERACT.persona)) {
     for (const line of [...slot.zh, ...slot.en]) checkNoPeriod(line, "persona." + pk);
@@ -967,8 +971,23 @@ test("desk pet speech bubble hugs sprite head, stays bouncy, omits trailing peri
   for (const pair of [...ui.T3_PET_INTERACT.banter.zh, ...ui.T3_PET_INTERACT.banter.en]) {
     checkNoPeriod(pair[0], "banter[0]"); checkNoPeriod(pair[1], "banter[1]");
   }
+  assert.equal(ui.T3_LANDING_DEFAULTS.petHabitat, "auto");
+  assert.equal(ui.T3_LANDING_DEFAULTS.petWinter, "auto");
+  assert.equal(ui.T3_LANDING_DEFAULTS.petDock, true);
+  assert.equal(ui.t3LandingSettings(JSON.stringify({ petHabitat: "campfire", petWinter: "on", petDock: false })).petHabitat, "campfire");
+  assert.equal(ui.t3LandingSettings(JSON.stringify({ petHabitat: "bad" })).petHabitat, "auto");
+  assert.equal(ui.t3ResolvePetCamp("Claude Opus 4"), "claude");
+  assert.equal(ui.t3ResolvePetCamp("Orchestrator (Neon)"), "gemini");
+  assert.equal(ui.t3ResolvePetCamp("gpt-5-codex"), "gpt");
+  assert.equal(ui.t3ResolvePetCamp("DeepSeek-R1"), "deepseek");
+  assert.equal(ui.t3ExtractSlashCmd("/swarm team"), "teamwork");
+  assert.equal(ui.t3ExtractSlashCmd("/plan now"), "plan");
+  assert.equal(ui.t3StreamSpeedTier(131), 3);
+  assert.equal(ui.t3FormatPetBondEvent({ hydrated: true, discoveredNew: true }, true), null);
+  checkNoPeriod(ui.t3FormatPetBondEvent({ leveledUpSpecies: ["cat"], snapshot: { pets: { cat: { xp: 140 } } } }, true).text, "bondLevelUp");
+  checkNoPeriod(ui.t3FormatPetBondEvent({ discoveredNew: true, grantedBySpecies: { dragon: 10 }, snapshot: { codex: { poke: { n: 1, p: ["dragon"] } } } }, false).text, "codexUnlock");
   const src = fs.readFileSync(new URL("../src/usage-rings-ui.mjs", import.meta.url), "utf8");
-  for (const marker of ["--t3e-tail-x", "t3e-bubble-pop", "t3e-bubble-float", "t3e-bubble-wiggle", "t3e-bubble-out", "feedDonut", "feedCoffee", "doubleClick", "banter"]) {
+  for (const marker of ["--t3e-tail-x", "t3e-bubble-pop", "t3e-bubble-float", "t3e-bubble-wiggle", "t3e-bubble-out", "feedDonut", "feedCoffee", "doubleClick", "banter", "t3e-pet-paw", "t3e-pet-bar", "t3e-pet-fx", "ag-prism:mascot-bond-updated", "setHabitatPreview", "setRimLight", "yieldMode", "roof-land", "vial-high", "files-changed", "effort-tier", "slash-cmd"]) {
     assert.ok(src.includes(marker), "missing marker: " + marker);
   }
 });
